@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velluna – Akadálymentes Közösségi Tér</title>
+  <style>
+    :root {
+      --bg-dark: #0a0f24;
+      --bg-card: #131b3b;
+      --bg-elevated: #1b254e;
+      --lavender: #9e7cf7;
+      --lavender-soft: #cbbaff;
+      --accent-mint: #5ce1c6;
+      --text-main: #f5f7ff;
+      --text-muted: #b6c0e6;
+      --border: rgba(158, 124, 247, 0.32);
+      --focus-color: #ffe066;
+      --font-scale: 1;
+      --radius: 16px;
+    }
+
+    body.high-contrast {
+      --bg-dark: #000000;
+      --bg-card: #0d1226;
+      --bg-elevated: #171f3d;
+      --lavender: #d0bfff;
+      --lavender-soft: #ffffff;
+      --accent-mint: #7ef9e0;
+      --text-main: #ffffff;
+      --text-muted: #e6ecff;
+      --border: rgba(255, 255, 255, 0.65);
+    }
+
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1f1b52 0%, var(--bg-dark) 62%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--focus-color);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -120px;
+      left: 16px;
+      background: var(--focus-color);
+      color: #000000;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 10px;
+      z-index: 1000;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .a11y-bar {
+      background: #060917;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 5%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .a11y-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .a11y-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .a11y-btn[aria-pressed="true"] {
+      background: var(--lavender);
+      color: #090d1f;
+      border-color: var(--lavender);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 15, 36, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 5%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--lavender-soft);
+    }
+
+    .brand-tagline {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-tab[aria-selected="true"] {
+      background: linear-gradient(135deg, #7452e8, var(--lavender));
+      color: #090d1f;
+      border-color: transparent;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(158, 124, 247, 0.16), rgba(19, 27, 59, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 1.9rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: var(--lavender-soft);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 72ch;
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--accent-mint);
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+      color: var(--lavender-soft);
+    }
+
+    .auth-grid,
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #7a58eb, var(--lavender));
+      color: #090d1f;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .rooms-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .room-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .room-btn[aria-pressed="true"] {
+      background: var(--lavender);
+      color: #090d1f;
+      border-color: var(--lavender);
+    }
+
+    .post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--lavender-soft);
+      margin-bottom: 10px;
+    }
+
+    .post-body {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    .post-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .comments-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 8px;
+    }
+
+    .comment-item {
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .comment-form input {
+      flex: 1;
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .quiz-option[aria-checked="true"] {
+      border-color: var(--accent-mint);
+      background: rgba(92, 225, 198, 0.16);
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 900;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-card);
+      border: 2px solid var(--lavender-soft);
+      border-radius: var(--radius);
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px 36px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ugrás a fő tartalomra</a>
+
+  <div class="a11y-bar" role="region" aria-label="Akadálymentességi beállítások">
+    <div class="a11y-group">
+      <strong>Akadálymentesség:</strong>
+      <button type="button" class="a11y-btn" id="fontDecBtn" aria-label="Betűméret csökkentése">A-</button>
+      <button type="button" class="a11y-btn" id="fontResetBtn" aria-label="Alap betűméret visszaállítása">100%</button>
+      <button type="button" class="a11y-btn" id="fontIncBtn" aria-label="Betűméret növelése">A+</button>
+    </div>
+    <div class="a11y-group">
+      <button type="button" class="a11y-btn" id="contrastBtn" aria-pressed="false">Magas kontraszt</button>
+      <button type="button" class="a11y-btn" id="motionBtn" aria-pressed="false">Mozgáscsökkentés</button>
+      <button type="button" class="a11y-btn" id="stopSpeechBtn" aria-label="Felolvasás leállítása">🔇 Némítás</button>
+    </div>
+  </div>
+
+  <header>
+    <a class="brand" href="#top" id="top">
+      <svg width="42" height="42" viewBox="0 0 64 64" role="img" aria-label="Velluna logó">
+        <defs>
+          <linearGradient id="vGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#29489e" />
+            <stop offset="55%" stop-color="#8b63f5" />
+            <stop offset="100%" stop-color="#cbbaff" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#0e1533" stroke="#9e7cf7" stroke-width="2.5" />
+        <path d="M14 15 L28 50 L36 50 L50 15 L41 15 L32 39 L23 15 Z" fill="url(#vGrad)" />
+        <ellipse cx="32" cy="36" rx="23" ry="8" transform="rotate(-14 32 36)" fill="none" stroke="#cbbaff" stroke-width="2.5" />
+      </svg>
+      <span>
+        <span class="brand-name">Velluna</span>
+        <span class="brand-tagline">Ingyenes, akadálymentes közösségi tér</span>
+      </span>
+    </a>
+
+    <nav aria-label="Fő navigáció">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab" role="tab" id="tab-feed" aria-selected="true" aria-controls="panel-feed">Közösségi fal</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">Napi kvíz</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile">Profilom</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules">Szabályzat</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Üdv a Vellunán</h1>
+      <p>Nyugodt, átlátható, ingyenes közösségi oldal reklámok és követőverseny nélkül – billentyűzetről, képernyőolvasóval, nagyított betűvel és magyar felolvasással is kényelmesen használható.</p>
+      <div class="status-banner" id="liveStatus" role="status" aria-live="polite">
+        Betöltés folyamatban...
+      </div>
+    </section>
+
+    <section class="card" id="authSection" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Fiók és belépés</h2>
+      <div id="signedOutBox">
+        <div class="auth-grid">
+          <div>
+            <label for="authEmail">E-mail cím</label>
+            <input type="email" id="authEmail" autocomplete="email" placeholder="pelda@email.hu" />
+          </div>
+          <div>
+            <label for="authPassword">Jelszó (legalább 6 karakter)</label>
+            <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <div>
+            <label for="authNickname">Becenév (regisztrációhoz)</label>
+            <input type="text" id="authNickname" maxlength="30" placeholder="pl. Csillagfény" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="loginBtn">Bejelentkezés</button>
+          <button type="button" class="btn-secondary" id="registerBtn">Regisztráció</button>
+        </div>
+      </div>
+
+      <div id="signedInBox" style="display: none;">
+        <p id="currentUserInfo" style="margin-bottom: 12px;"></p>
+        <button type="button" class="btn-secondary" id="logoutBtn">Kijelentkezés</button>
+      </div>
+    </section>
+
+    <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <section class="card" aria-labelledby="composer-heading">
+        <h2 id="composer-heading">Új bejegyzés írása</h2>
+        <form id="postForm">
+          <div class="form-row">
+            <div>
+              <label for="postRoom">Vibe-szoba</label>
+              <select id="postRoom">
+                <option value="Esti gondolatok">🌙 Esti gondolatok</option>
+                <option value="Kreatív sarok">✍️ Kreatív sarok</option>
+                <option value="Zene és film">🎧 Zene és film</option>
+                <option value="Közösségi beszélgetés">💬 Közösségi beszélgetés</option>
+              </select>
+            </div>
+            <div>
+              <label for="postMood">Hangulatjelző</label>
+              <select id="postMood">
+                <option value="✨ Nyugodt">✨ Nyugodt</option>
+                <option value="🌙 Esti">🌙 Esti</option>
+                <option value="💡 Ötletelős">💡 Ötletelős</option>
+                <option value="💜 Barátságos">💜 Barátságos</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="postText">Bejegyzés szövege</label>
+            <textarea id="postText" maxlength="1000" placeholder="Írd le a gondolatodat, történetedet vagy kérdésedet..." required></textarea>
+          </div>
+          <div class="btn-row" style="margin-top: 12px;">
+            <button type="submit" class="btn" id="publishPostBtn">Közzététel</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="rooms-heading">
+        <h2 id="rooms-heading" class="sr-only">Szobák szűrése</h2>
+        <div class="rooms-bar" id="roomsBar">
+          <button type="button" class="room-btn" data-room="Összes" aria-pressed="true">✨ Összes szoba</button>
+          <button type="button" class="room-btn" data-room="Esti gondolatok" aria-pressed="false">🌙 Esti gondolatok</button>
+          <button type="button" class="room-btn" data-room="Kreatív sarok" aria-pressed="false">✍️ Kreatív sarok</button>
+          <button type="button" class="room-btn" data-room="Zene és film" aria-pressed="false">🎧 Zene és film</button>
+          <button type="button" class="room-btn" data-room="Közösségi beszélgetés" aria-pressed="false">💬 Közösségi beszélgetés</button>
+        </div>
+      </section>
+
+      <section id="postsContainer" aria-label="Bejegyzések listája"></section>
+    </div>
+
+    <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <section class="card" aria-labelledby="quiz-title">
+        <h2 id="quiz-title">Napi közösségi kérdés és villámkvíz</h2>
+        <p style="margin-bottom: 14px;">Milyen közösségi élmény hiányzik neked leginkább a mai online terekből?</p>
+        <div role="radiogroup" aria-label="Válaszlehetőségek" id="quizOptions">
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="A">A) Személyesebb, saját ízlésre formálható profilok</button>
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="B">B) Zajtalan, reklámmentes, barátságos beszélgetések</button>
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="C">C) Közös játékok, kvízek és kreatív megosztások</button>
+        </div>
+        <p id="quizResult" class="status-banner" role="status" aria-live="polite">Még nem választottál – kattints egy lehetőségre a szavazáshoz.</p>
+      </section>
+    </div>
+
+    <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+      <section class="card" aria-labelledby="profile-title">
+        <h2 id="profile-title">Saját profilom (helyi névjegy)</h2>
+        <form id="profileForm">
+          <div class="form-row">
+            <div>
+              <label for="profileNick">Megjelenített név</label>
+              <input type="text" id="profileNick" maxlength="40" placeholder="Pl. Velluna Tag" />
+            </div>
+            <div>
+              <label for="profileQuote">Kedvenc mottó vagy idézet</label>
+              <input type="text" id="profileQuote" maxlength="120" placeholder="Pl. Egy jó szó is elég egy jobb estéhez." />
+            </div>
+          </div>
+          <div>
+            <label for="profileBio">Bemutatkozás</label>
+            <textarea id="profileBio" maxlength="400" placeholder="Írj magadról néhány sort..."></textarea>
+          </div>
+          <div class="btn-row" style="margin-top: 12px;">
+            <button type="submit" class="btn">Profil mentése</button>
+          </div>
+        </form>
+        <p id="profileSavedMsg" class="status-banner" style="display: none;" role="status" aria-live="polite">A profilbeállításaid elmentve ebben a böngészőben.</p>
+      </section>
+    </div>
+
+    <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <section class="card" aria-labelledby="rules-title">
+        <h2 id="rules-title">Közösségi szabályzat és működési elvek</h2>
+        <ul style="padding-left: 20px; display: grid; gap: 10px;">
+          <li><strong>Ingyenesség és bevételmentesség:</strong> A Velluna ingyenes közösségi térként tervezett, személyes bevételszerzés nélkül.</li>
+          <li><strong>Tiszteletteljes hangnem:</strong> Személyeskedés, zaklatás, gyűlöletbeszéd és kéretlen reklám nem engedélyezett.</li>
+          <li><strong>Szerzői jogok:</strong> Csak olyan szöveget, idézetet vagy tartalmat ossz meg, amelyre van jogosultságod, vagy megfelelően megjelölöd a forrást.</li>
+          <li><strong>Bejelentés:</strong> Bármely be
