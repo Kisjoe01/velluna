@@ -625,3 +625,148 @@
           <li><strong>Tiszteletteljes hangnem:</strong> Személyeskedés, zaklatás, gyűlöletbeszéd és kéretlen reklám nem engedélyezett.</li>
           <li><strong>Szerzői jogok:</strong> Csak olyan szöveget, idézetet vagy tartalmat ossz meg, amelyre van jogosultságod, vagy megfelelően megjelölöd a forrást.</li>
           <li><strong>Bejelentés:</strong> Bármely be
+            <script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  // IDE ÍRD BE A SAJÁT ADATAIDAT (a jelszót és a secret kulcsot NE használd itt):
+  const SUPABASE_URL = '[https://iyzancuquycqnvazwuqw.supabase.co](https://iyzancuquycqnvazwuqw.supabase.co)';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_lFp_sLnl_HYfFNYFqRAmrw_tC-sIv11';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  const postForm = document.getElementById('postForm');
+  const postRoom = document.getElementById('postRoom');
+  const postMood = document.getElementById('postMood');
+  const postText = document.getElementById('postText');
+  const publishPostBtn = document.getElementById('publishPostBtn');
+  const postsContainer = document.getElementById('postsContainer');
+  const roomsBar = document.getElementById('roomsBar');
+  const liveStatus = document.getElementById('liveStatus');
+
+  let activeRoom = 'Összes';
+
+  function setStatus(msg) {
+    if (liveStatus) liveStatus.textContent = msg;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  function formatDate(isoString) {
+    try {
+      return new Date(isoString).toLocaleString('hu-HU', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch {
+      return '';
+    }
+  }
+
+  function renderPosts(posts) {
+    if (!postsContainer) return;
+
+    if (!posts || posts.length === 0) {
+      postsContainer.innerHTML = `
+        <article class="post-card">
+          <p class="post-body">Még nincs bejegyzés ebben a szobában. Írj egyet az űrlapon!</p>
+        </article>
+      `;
+      return;
+    }
+
+    postsContainer.innerHTML = posts.map((post) => `
+      <article class="post-card">
+        <div class="post-meta">
+          <span><strong>${escapeHtml(post.room || 'Közösségi beszélgetés')}</strong> · ${escapeHtml(post.mood || '✨ Nyugodt')}</span>
+          <span>${escapeHtml(formatDate(post.created_at))}</span>
+        </div>
+        <p class="post-body">${escapeHtml(post.content)}</p>
+      </article>
+    `).join('');
+  }
+
+  async function loadPosts() {
+    setStatus('Bejegyzések betöltése...');
+
+    let query = supabase
+      .from('velluna')
+      .select('id, created_at, room, mood, content')
+      .order('created_at', { ascending: false });
+
+    if (activeRoom && activeRoom !== 'Összes') {
+      query = query.eq('room', activeRoom);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('Betöltési hiba:', error);
+      setStatus('Nem sikerült betölteni a bejegyzéseket. Ellenőrizd a Supabase beállításokat.');
+      return;
+    }
+
+    renderPosts(data);
+    setStatus(
+      activeRoom === 'Összes'
+        ? `Közösségi fal betöltve (${data.length} bejegyzés).`
+        : `Szoba: ${activeRoom} (${data.length} bejegyzés).`
+    );
+  }
+
+  if (roomsBar) {
+    roomsBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.room-btn');
+      if (!btn) return;
+
+      activeRoom = btn.dataset.room || 'Összes';
+
+      roomsBar.querySelectorAll('.room-btn').forEach((b) => {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+
+      loadPosts();
+    });
+  }
+
+  if (postForm) {
+    postForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const content = (postText?.value || '').trim();
+      if (!content) return;
+
+      const room = postRoom?.value || 'Közösségi beszélgetés';
+      const mood = postMood?.value || '✨ Nyugodt';
+
+      if (publishPostBtn) publishPostBtn.disabled = true;
+      setStatus('Bejegyzés mentése...');
+
+      const { error } = await supabase
+        .from('velluna')
+        .insert([{ room, mood, content }]);
+
+      if (publishPostBtn) publishPostBtn.disabled = false;
+
+      if (error) {
+        console.error('Mentési hiba:', error);
+        setStatus('Hiba történt a közzétételkor. Próbáld újra!');
+        return;
+      }
+
+      if (postText) postText.value = '';
+      setStatus('Bejegyzés közzétéve!');
+      await loadPosts();
+    });
+  }
+
+  loadPosts();
+</script>
