@@ -492,4 +492,1199 @@
       padding: 12px 14px;
       margin-bottom: 10px;
       font-size: 0.95rem;
-      cursor
+      cursor: pointer;
+    }
+
+    .quiz-option[aria-checked="true"] {
+      border-color: var(--accent-mint);
+      background: rgba(92, 225, 198, 0.16);
+      font-weight: 700;
+    }
+
+    .profile-preview {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar-img {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--lavender-soft);
+      background: var(--bg-dark);
+    }
+
+    .avatar-placeholder {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: var(--bg-dark);
+      color: var(--lavender-soft);
+      border: 2px solid var(--lavender-soft);
+    }
+
+    .profile-preview-text {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .profile-preview h3 {
+      font-size: 1.15rem;
+      color: var(--lavender-soft);
+      margin-bottom: 6px;
+    }
+
+    .profile-quote {
+      font-style: italic;
+      color: var(--accent-mint);
+      margin-bottom: 8px;
+    }
+
+    .profile-bio {
+      color: var(--text-muted);
+      white-space: pre-line;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px 36px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ugrás a fő tartalomra</a>
+
+  <div class="a11y-bar" role="region" aria-label="Akadálymentességi beállítások">
+    <div class="a11y-group">
+      <strong>Akadálymentesség:</strong>
+      <button type="button" class="a11y-btn" id="fontDecBtn" aria-label="Betűméret csökkentése">A-</button>
+      <button type="button" class="a11y-btn" id="fontResetBtn" aria-label="Alap betűméret visszaállítása">100%</button>
+      <button type="button" class="a11y-btn" id="fontIncBtn" aria-label="Betűméret növelése">A+</button>
+    </div>
+    <div class="a11y-group">
+      <button type="button" class="a11y-btn" id="contrastBtn" aria-pressed="false">Magas kontraszt</button>
+      <button type="button" class="a11y-btn" id="motionBtn" aria-pressed="false">Mozgáscsökkentés</button>
+      <button type="button" class="a11y-btn" id="stopSpeechBtn" aria-label="Felolvasás leállítása">🔇 Némítás</button>
+    </div>
+  </div>
+
+  <header>
+    <a class="brand" href="#top" id="top">
+      <svg width="42" height="42" viewBox="0 0 64 64" role="img" aria-label="Velluna logó">
+        <defs>
+          <linearGradient id="vGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#29489e" />
+            <stop offset="55%" stop-color="#8b63f5" />
+            <stop offset="100%" stop-color="#cbbaff" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#0e1533" stroke="#9e7cf7" stroke-width="2.5" />
+        <path d="M14 15 L28 50 L36 50 L50 15 L41 15 L32 39 L23 15 Z" fill="url(#vGrad)" />
+        <ellipse cx="32" cy="36" rx="23" ry="8" transform="rotate(-14 32 36)" fill="none" stroke="#cbbaff" stroke-width="2.5" />
+      </svg>
+      <span>
+        <span class="brand-name">Velluna</span>
+        <span class="brand-tagline">Ingyenes, akadálymentes közösségi tér</span>
+      </span>
+    </a>
+
+    <nav aria-label="Fő navigáció">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab" role="tab" id="tab-feed" aria-selected="true" aria-controls="panel-feed">Közösségi fal</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">Kvíz és párbaj</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile">Profilom</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules">Szabályzat</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Üdv a Vellunán</h1>
+      <p>Nyugodt, nosztalgikus közösségi magazin- és beszélgetőtér reklámok és követőverseny nélkül – billentyűzetről, képernyőolvasóval, nagyított betűvel és magyar felolvasással is kényelmesen használható.</p>
+      <div class="status-banner" id="liveStatus" role="status" aria-live="polite">
+        Készen áll – jelentkezz be vagy válassz szobát.
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="radio-heading">
+      <div class="radio-box">
+        <div>
+          <h2 id="radio-heading" style="margin-bottom: 4px;">📻 Best FM internetes rádió</h2>
+          <p class="radio-state" id="radioStatus" role="status" aria-live="polite">Kikapcsolva – kattints a gombra a hallgatáshoz.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="radioToggleBtn" aria-pressed="false">▶ Best FM bekapcsolása</button>
+          <button type="button" class="btn-secondary" id="radioStopBtn">⏹ Kikapcsolás</button>
+          <a class="btn-secondary" href="https://bestfmbudapest.hu/" target="_blank" rel="noopener noreferrer">↗ Best FM weboldal</a>
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <label for="radioStreamUrl">Rádió stream-cím (ha a szolgáltató változtat rajta, itt cserélheted)</label>
+        <input type="url" id="radioStreamUrl" placeholder="https://..." />
+      </div>
+      <audio id="radioAudio" preload="none"></audio>
+    </section>
+
+    <section class="card" id="authSection" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Fiók és belépés</h2>
+      <div id="signedOutBox">
+        <div class="auth-grid">
+          <div>
+            <label for="authEmail">E-mail cím</label>
+            <input type="email" id="authEmail" autocomplete="email" placeholder="pelda@email.hu" />
+          </div>
+          <div>
+            <label for="authPassword">Jelszó (legalább 6 karakter)</label>
+            <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <div>
+            <label for="authNickname">Becenév (regisztrációhoz)</label>
+            <input type="text" id="authNickname" maxlength="30" placeholder="pl. Csillagfény" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="loginBtn">Bejelentkezés</button>
+          <button type="button" class="btn-secondary" id="registerBtn">Regisztráció</button>
+        </div>
+      </div>
+
+      <div id="signedInBox" style="display: none;">
+        <p id="currentUserInfo" style="margin-bottom: 12px;"></p>
+        <button type="button" class="btn-secondary" id="logoutBtn">Kijelentkezés</button>
+      </div>
+    </section>
+
+    <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <section class="card" aria-labelledby="rooms-heading">
+        <h2 id="rooms-heading">Szobák élő üzenetfolyama</h2>
+        <div class="rooms-bar" id="roomsBar" role="group" aria-label="Szobák kiválasztása">
+          <button type="button" class="room-btn" data-room="Esti gondolatok" aria-pressed="true">🌙 Esti gondolatok</button>
+          <button type="button" class="room-btn" data-room="Kreatív sarok" aria-pressed="false">✍️ Kreatív sarok</button>
+          <button type="button" class="room-btn" data-room="Zene és film" aria-pressed="false">🎧 Zene és film</button>
+          <button type="button" class="room-btn" data-room="Közösségi beszélgetés" aria-pressed="false">💬 Közösségi beszélgetés</button>
+          <button type="button" class="room-btn" data-room="Összes" aria-pressed="false">✨ Összes szoba</button>
+        </div>
+
+        <div class="room-chat-header">
+          <div class="room-active-badge" id="activeRoomBadge">Aktív szoba: Esti gondolatok</div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="toggleSoundBtn" aria-pressed="true">🔔 Hangjelzés: Be</button>
+            <button type="button" class="btn-secondary" id="refreshChatBtn">🔄 Frissítés</button>
+          </div>
+        </div>
+
+        <div class="chat-stream" id="chatStream" role="log" aria-live="polite" aria-label="Szoba üzenetei">
+          <div class="chat-empty">Üzenetek betöltése...</div>
+        </div>
+
+        <form id="chatForm">
+          <div class="form-row">
+            <div>
+              <label for="chatRoomSelect">Üzenet küldése ebbe a szobába</label>
+              <select id="chatRoomSelect">
+                <option value="Esti gondolatok">🌙 Esti gondolatok</option>
+                <option value="Kreatív sarok">✍️ Kreatív sarok</option>
+                <option value="Zene és film">🎧 Zene és film</option>
+                <option value="Közösségi beszélgetés">💬 Közösségi beszélgetés</option>
+              </select>
+            </div>
+            <div>
+              <label for="chatNickPreview">Megjelenő beceneved</label>
+              <input type="text" id="chatNickPreview" readonly value="Velluna Tag" />
+            </div>
+          </div>
+          <div>
+            <label for="chatMessageInput">Üzenet szövege (Enter: küldés, Shift+Enter: új sor)</label>
+            <textarea id="chatMessageInput" maxlength="600" placeholder="Írj üzenetet a kiválasztott szobába..." required></textarea>
+          </div>
+          <div class="btn-row" style="margin-top: 12px;">
+            <button type="submit" class="btn" id="sendChatBtn">Üzenet küldése</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="mag-heading">
+        <h2 id="mag-heading">Közösségi rovatok és ajánlók</h2>
+        <div class="mag-grid">
+          <article class="mag-item">
+            <span class="mag-tag">MAGAZIN & TÖRTÉNET</span>
+            <h3>Esti történetek és gondolatok</h3>
+            <p>Oszd meg a saját írásaidat, idézeteidet és élményeidet a Kreatív sarok vagy az Esti gondolatok szobában.</p>
+          </article>
+          <article class="mag-item">
+            <span class="mag-tag">ZENE & FILM</span>
+            <h3>Kedvenc dallamok és filmek</h3>
+            <p>Hallgasd a Best FM adását, és ajánlj zenét, sorozatot vagy filmet a többieknek.</p>
+          </article>
+          <article class="mag-item">
+            <span class="mag-tag">KÖZÖSSÉG</span>
+            <h3>Nyugodt, barátságos társalgás</h3>
+            <p>Saját becenévvel, idézettel és bemutatkozással alakíthatod a profilodat versengés nélkül.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <section class="card" aria-labelledby="duel-title">
+        <h2 id="duel-title">Melyiket szereted jobban? – Napi párbaj</h2>
+        <p style="margin-bottom: 12px;">Gyors közösségi szavazás: melyik hangulat esik jobban egy délutáni vagy esti beszélgetéshez?</p>
+        <div class="duel-grid" id="duelOptions">
+          <button type="button" class="duel-btn" data-duel="Csendes, meghitt beszélgetés" aria-pressed="false">🌙 Csendes, meghitt beszélgetés</button>
+          <button type="button" class="duel-btn" data-duel="Pörgős zene és jókedv" aria-pressed="false">🎧 Pörgős zene és jókedv</button>
+        </div>
+        <p id="duelResult" class="status-banner" role="status" aria-live="polite">Még nem szavaztál a napi párbajban.</p>
+      </section>
+
+      <section class="card" aria-labelledby="quiz-title">
+        <h2 id="quiz-title">Napi közösségi körkérdés</h2>
+        <p style="margin-bottom: 14px;">Milyen közösségi élmény hiányzik neked leginkább a mai online terekből?</p>
+        <div role="radiogroup" aria-label="Válaszlehetőségek" id="quizOptions">
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="A">A) Személyesebb, saját ízlésre formálható profilok</button>
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="B">B) Zajtalan, reklámmentes, barátságos beszélgetések</button>
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="C">C) Közös játékok, kvízek és kreatív megosztások</button>
+        </div>
+        <p id="quizResult" class="status-banner" role="status" aria-live="polite">Még nem választottál – kattints egy lehetőségre a szavazáshoz.</p>
+      </section>
+    </div>
+
+    <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+      <section class="card" aria-labelledby="profile-title">
+        <h2 id="profile-title">Saját profilom</h2>
+        <form id="profileForm">
+          <div class="form-row">
+            <div>
+              <label for="profileNick">Megjelenített név (becenév)</label>
+              <input type="text" id="profileNick" maxlength="30" placeholder="Pl. Velluna Tag" />
+            </div>
+            <div>
+              <label for="profileQuote">Kedvenc mottó vagy idézet</label>
+              <input type="text" id="profileQuote" maxlength="120" placeholder="Pl. Egy jó szó is elég egy jobb estéhez." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="profileAvatarFile">Profilkép feltöltése (JPG, PNG, WEBP, max. 2 MB)</label>
+              <input type="file" id="profileAvatarFile" accept="image/jpeg,image/png,image/webp,image/gif" />
+            </div>
+          </div>
+          <div>
+            <label for="profileBio">Bemutatkozás</label>
+            <textarea id="profileBio" maxlength="400" placeholder="Írj magadról néhány sort..."></textarea>
+          </div>
+          <div class="btn-row" style="margin-top: 12px;">
+            <button type="submit" class="btn">Profil mentése</button>
+          </div>
+        </form>
+        <p id="profileSavedMsg" class="status-banner" style="display: none;" role="status" aria-live="polite">A profilbeállításaid mentve.</p>
+
+        <div class="profile-preview" id="profilePreview" aria-label="Mentett profil előnézete">
+          <img id="previewAvatarImg" class="avatar-img" alt="Profilkép" hidden />
+          <span id="previewAvatarFallback" class="avatar-placeholder" aria-hidden="true">V</span>
+          <div class="profile-preview-text">
+            <h3 id="previewNick">Velluna Tag</h3>
+            <p class="profile-quote" id="previewQuote" hidden></p>
+            <p class="profile-bio" id="previewBio">Még nincs kitöltött bemutatkozás.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <section class="card" aria-labelledby="rules-title">
+        <h2 id="rules-title">Közösségi szabályzat és működési elvek</h2>
+        <ul style="padding-left: 20px; display: grid; gap: 10px;">
+          <li><strong>Ingyenesség és bevételmentesség:</strong> A Velluna ingyenes közösségi térként tervezett, személyes bevételszerzés nélkül.</li>
+          <li><strong>Tiszteletteljes hangnem:</strong> Személyeskedés, zaklatás, gyűlöletbeszéd és kéretlen reklám nem engedélyezett.</li>
+          <li><strong>Szerzői jogok:</strong> Csak olyan szöveget, idézetet vagy tartalmat ossz meg, amelyre van jogosultságod, vagy megfelelően megjelölöd a forrást.</li>
+          <li><strong>Bejelentés:</strong> Bármely bejegyzésnél vagy hozzászólásnál jelezheted, ha valami sérti a közösségi elveket.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Velluna – Közösségi tér • Akadálymentes, nyugodt, ingyenes
+  </footer>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://iyzancuquycqnvazwuqw.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_lFp_sLnl_HYfFNYFqRAmrw_tC-sIv11';
+
+    const liveStatus = document.getElementById('liveStatus');
+    const signedOutBox = document.getElementById('signedOutBox');
+    const signedInBox = document.getElementById('signedInBox');
+    const currentUserInfo = document.getElementById('currentUserInfo');
+
+    const authEmail = document.getElementById('authEmail');
+    const authPassword = document.getElementById('authPassword');
+    const authNickname = document.getElementById('authNickname');
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const profileForm = document.getElementById('profileForm');
+    const profileNick = document.getElementById('profileNick');
+    const profileQuote = document.getElementById('profileQuote');
+    const profileAvatarFile = document.getElementById('profileAvatarFile');
+    const profileBio = document.getElementById('profileBio');
+    const profileSavedMsg = document.getElementById('profileSavedMsg');
+
+    const previewAvatarImg = document.getElementById('previewAvatarImg');
+    const previewAvatarFallback = document.getElementById('previewAvatarFallback');
+    const previewNick = document.getElementById('previewNick');
+    const previewQuote = document.getElementById('previewQuote');
+    const previewBio = document.getElementById('previewBio');
+
+    const roomsBar = document.getElementById('roomsBar');
+    const activeRoomBadge = document.getElementById('activeRoomBadge');
+    const chatStream = document.getElementById('chatStream');
+    const chatForm = document.getElementById('chatForm');
+    const chatRoomSelect = document.getElementById('chatRoomSelect');
+    const chatNickPreview = document.getElementById('chatNickPreview');
+    const chatMessageInput = document.getElementById('chatMessageInput');
+    const sendChatBtn = document.getElementById('sendChatBtn');
+    const refreshChatBtn = document.getElementById('refreshChatBtn');
+    const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+
+    const radioAudio = document.getElementById('radioAudio');
+    const radioToggleBtn = document.getElementById('radioToggleBtn');
+    const radioStopBtn = document.getElementById('radioStopBtn');
+    const radioStatus = document.getElementById('radioStatus');
+    const radioStreamUrl = document.getElementById('radioStreamUrl');
+
+    const duelOptions = document.querySelectorAll('#duelOptions .duel-btn');
+    const duelResult = document.getElementById('duelResult');
+
+    const DEFAULT_RADIO_URL = localStorage.getItem('velluna_bestfm_url') || 'https://icast.connectmedia.hu/5101/live.mp3';
+    if (radioStreamUrl) {
+      radioStreamUrl.value = DEFAULT_RADIO_URL;
+    }
+
+    let supabase = null;
+    let currentUser = null;
+    let currentNickname = '';
+    let currentAvatarUrl = '';
+    let activeRoom = 'Esti gondolatok';
+    let fontScale = 1;
+    let soundEnabled = localStorage.getItem('velluna_sound_enabled') !== 'false';
+    let lastSeenMessageId = null;
+    let initialMessagesLoaded = false;
+
+    function normalizeRoom(name) {
+      return (name || '').trim();
+    }
+
+    function getDisplayNickname() {
+      const clean = (currentNickname || (profileNick ? profileNick.value : '') || '').trim();
+      return clean || 'Velluna Tag';
+    }
+
+    function syncNickPreview() {
+      if (chatNickPreview) {
+        chatNickPreview.value = getDisplayNickname();
+      }
+    }
+
+    function formatTimeHu(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      if (Number.isNaN(d.getTime())) return '00:00:00';
+      return d.toLocaleTimeString('hu-HU', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hu-HU';
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setStatus(msg, shouldSpeak = false) {
+      if (liveStatus) {
+        liveStatus.textContent = msg;
+      }
+      if (shouldSpeak) speak(msg);
+    }
+
+    function reportError(prefix, err) {
+      const msg = err?.message || String(err || 'ismeretlen hiba');
+      console.error(prefix, err);
+      setStatus(`${prefix}: ${msg}`);
+    }
+
+    function ensureSupabaseClient() {
+      if (supabase) return supabase;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        return supabase;
+      }
+      return null;
+    }
+
+    function syncSoundButton() {
+      if (!toggleSoundBtn) return;
+      toggleSoundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      toggleSoundBtn.textContent = soundEnabled ? '🔔 Hangjelzés: Be' : '🔕 Hangjelzés: Ki';
+    }
+
+    function playHotdogStyleChime() {
+      if (!soundEnabled) return;
+      if (document.body.classList.contains('reduced-motion')) return;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.15);
+
+      osc.onended = () => {
+        ctx.close().catch(() => {});
+      };
+    }
+
+    syncSoundButton();
+    if (toggleSoundBtn) {
+      toggleSoundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('velluna_sound_enabled', String(soundEnabled));
+        syncSoundButton();
+        if (soundEnabled) {
+          playHotdogStyleChime();
+        }
+        setStatus(soundEnabled ? 'Üzenet hangjelzés bekapcsolva.' : 'Üzenet hangjelzés kikapcsolva.');
+      });
+    }
+
+    function stopRadio() {
+      if (!radioAudio || !radioToggleBtn || !radioStatus) return;
+      radioAudio.pause();
+      radioAudio.removeAttribute('src');
+      radioAudio.load();
+      radioToggleBtn.setAttribute('aria-pressed', 'false');
+      radioToggleBtn.textContent = '▶ Best FM bekapcsolása';
+      radioStatus.textContent = 'Kikapcsolva – kattints a gombra a hallgatáshoz.';
+    }
+
+    async function startRadio() {
+      if (!radioAudio || !radioToggleBtn || !radioStatus || !radioStreamUrl) return;
+      const url = radioStreamUrl.value.trim();
+      if (!url) {
+        radioStatus.textContent = 'Adj meg érvényes stream-címet a lejátszáshoz.';
+        return;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      localStorage.setItem('velluna_bestfm_url', url);
+      radioStatus.textContent = 'Kapcsolódás a Best FM adásához...';
+      radioAudio.src = url;
+      try {
+        await radioAudio.play();
+        radioToggleBtn.setAttribute('aria-pressed', 'true');
+        radioToggleBtn.textContent = '⏸ Best FM szól (kattints a szüneteltetéshez)';
+        radioStatus.textContent = 'Élő adás szól. A Kikapcsolás gombbal bármikor leállíthatod.';
+      } catch (_err) {
+        stopRadio();
+        radioStatus.textContent = 'A megadott stream-cím jelenleg nem játszható le közvetlenül a böngészőben. Használd a Best FM weboldal gombot vagy illessz be közvetlen stream-címet.';
+      }
+    }
+
+    if (radioToggleBtn) {
+      radioToggleBtn.addEventListener('click', () => {
+        if (radioAudio && !radioAudio.paused) {
+          stopRadio();
+        } else {
+          startRadio();
+        }
+      });
+    }
+
+    if (radioStopBtn) {
+      radioStopBtn.addEventListener('click', () => {
+        stopRadio();
+      });
+    }
+
+    if (radioAudio) {
+      radioAudio.addEventListener('error', () => {
+        if (radioAudio.getAttribute('src')) {
+          stopRadio();
+          if (radioStatus) {
+            radioStatus.textContent = 'A rádióstream megszakadt vagy nem elérhető.';
+          }
+        }
+      });
+    }
+
+    function renderProfilePreview(nick, quote, bio, avatarUrl) {
+      const cleanNick = (nick || '').trim() || 'Velluna Tag';
+      if (previewNick) previewNick.textContent = cleanNick;
+      if (previewAvatarFallback) previewAvatarFallback.textContent = cleanNick.charAt(0).toUpperCase() || 'V';
+      syncNickPreview();
+
+      if (previewAvatarImg && previewAvatarFallback) {
+        if (avatarUrl) {
+          previewAvatarImg.src = avatarUrl;
+          previewAvatarImg.hidden = false;
+          previewAvatarFallback.hidden = true;
+        } else {
+          previewAvatarImg.removeAttribute('src');
+          previewAvatarImg.hidden = true;
+          previewAvatarFallback.hidden = false;
+        }
+      }
+
+      const cleanQuote = (quote || '').trim();
+      if (previewQuote) {
+        if (cleanQuote) {
+          previewQuote.textContent = `„${cleanQuote}”`;
+          previewQuote.hidden = false;
+        } else {
+          previewQuote.textContent = '';
+          previewQuote.hidden = true;
+        }
+      }
+
+      const cleanBio = (bio || '').trim();
+      if (previewBio) {
+        previewBio.textContent = cleanBio || 'Még nincs kitöltött bemutatkozás.';
+      }
+    }
+
+    if (previewAvatarImg) {
+      previewAvatarImg.addEventListener('error', () => {
+        previewAvatarImg.hidden = true;
+        if (previewAvatarFallback) previewAvatarFallback.hidden = false;
+      });
+    }
+
+    const fontDecBtn = document.getElementById('fontDecBtn');
+    const fontResetBtn = document.getElementById('fontResetBtn');
+    const fontIncBtn = document.getElementById('fontIncBtn');
+    const contrastBtn = document.getElementById('contrastBtn');
+    const motionBtn = document.getElementById('motionBtn');
+    const stopSpeechBtn = document.getElementById('stopSpeechBtn');
+
+    if (fontDecBtn) {
+      fontDecBtn.addEventListener('click', () => {
+        fontScale = Math.max(0.85, Number((fontScale - 0.1).toFixed(2)));
+        document.documentElement.style.setProperty('--font-scale', String(fontScale));
+        setStatus(`Betűméret: ${Math.round(fontScale * 100)}%`);
+      });
+    }
+
+    if (fontResetBtn) {
+      fontResetBtn.addEventListener('click', () => {
+        fontScale = 1;
+        document.documentElement.style.setProperty('--font-scale', '1');
+        setStatus('Betűméret visszaállítva 100%-ra.');
+      });
+    }
+
+    if (fontIncBtn) {
+      fontIncBtn.addEventListener('click', () => {
+        fontScale = Math.min(1.5, Number((fontScale + 0.1).toFixed(2)));
+        document.documentElement.style.setProperty('--font-scale', String(fontScale));
+        setStatus(`Betűméret: ${Math.round(fontScale * 100)}%`);
+      });
+    }
+
+    if (contrastBtn) {
+      contrastBtn.addEventListener('click', () => {
+        const active = document.body.classList.toggle('high-contrast');
+        contrastBtn.setAttribute('aria-pressed', String(active));
+        setStatus(active ? 'Magas kontraszt bekapcsolva.' : 'Magas kontraszt kikapcsolva.');
+      });
+    }
+
+    if (motionBtn) {
+      motionBtn.addEventListener('click', () => {
+        const active = document.body.classList.toggle('reduced-motion');
+        motionBtn.setAttribute('aria-pressed', String(active));
+        setStatus(active ? 'Mozgáscsökkentés bekapcsolva.' : 'Mozgáscsökkentés kikapcsolva.');
+      });
+    }
+
+    if (stopSpeechBtn) {
+      stopSpeechBtn.addEventListener('click', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        setStatus('Felolvasás leállítva.');
+      });
+    }
+
+    const tabs = document.querySelectorAll('.nav-tab[role="tab"]');
+    const panels = document.querySelectorAll('[role="tabpanel"]');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.getAttribute('aria-controls');
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        panels.forEach((p) => {
+          p.hidden = p.id !== targetId;
+        });
+      });
+    });
+
+    duelOptions.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        duelOptions.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        const choice = btn.dataset.duel;
+        localStorage.setItem('velluna_duel_choice', choice);
+        if (duelResult) duelResult.textContent = `Párbaj szavazatod mentve: ${choice}`;
+      });
+    });
+
+    const savedDuel = localStorage.getItem('velluna_duel_choice');
+    if (savedDuel) {
+      duelOptions.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.duel === savedDuel)));
+      if (duelResult) duelResult.textContent = `Legutóbbi párbaj szavazatod: ${savedDuel}`;
+    }
+
+    const quizOptions = document.querySelectorAll('#quizOptions .quiz-option');
+    const quizResult = document.getElementById('quizResult');
+    quizOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        quizOptions.forEach((o) => o.setAttribute('aria-checked', String(o === opt)));
+        if (quizResult) quizResult.textContent = `Választásod rögzítve: ${opt.textContent}`;
+      });
+    });
+
+    if (chatMessageInput && chatForm) {
+      chatMessageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+    }
+
+    function renderChatMessages(rows) {
+      if (!chatStream) return;
+      chatStream.innerHTML = '';
+      const filteredRows = activeRoom === 'Összes'
+        ? (rows || [])
+        : (rows || []).filter((r) => normalizeRoom(r.room_name) === activeRoom);
+
+      if (!filteredRows || filteredRows.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'chat-empty';
+        empty.textContent = activeRoom === 'Összes'
+          ? 'Még nincs üzenet a szobákban. Írj te először!'
+          : `Még nincs üzenet a(z) „${activeRoom}” szobában. Írj te először!`;
+        chatStream.appendChild(empty);
+        return;
+      }
+
+      filteredRows.forEach((row) => {
+        const line = document.createElement('div');
+        line.className = 'chat-line';
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'chat-time';
+        timeSpan.textContent = formatTimeHu(row.created_at);
+
+        const nickSpan = document.createElement('span');
+        const isSelf = Boolean(currentUser && row.user_id && row.user_id === currentUser.id);
+        nickSpan.className = isSelf ? 'chat-nick is-self' : 'chat-nick';
+        nickSpan.textContent = `${row.author_nick || 'Velluna Tag'}:`;
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = ` ${row.message_text}`;
+
+        line.appendChild(timeSpan);
+        line.appendChild(nickSpan);
+        line.appendChild(textSpan);
+
+        if (activeRoom === 'Összes' && row.room_name) {
+          const roomSpan = document.createElement('span');
+          roomSpan.className = 'chat-room-tag';
+          roomSpan.textContent = `[${row.room_name}]`;
+          line.appendChild(roomSpan);
+        }
+
+        chatStream.appendChild(line);
+      });
+
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
+
+    async function loadRoomMessages() {
+      const client = ensureSupabaseClient();
+      if (!client || !chatStream) return;
+
+      let query = client
+        .from('room_messages')
+        .select('id, room_name, user_id, author_nick, message_text, created_at')
+        .order('created_at', { ascending: true })
+        .limit(120);
+
+      if (activeRoom !== 'Összes') {
+        query = query.eq('room_name', activeRoom);
+      }
+
+      const { data, error } = await query;
+      if (error) {
+        chatStream.innerHTML = '';
+        const errDiv = document.createElement('div');
+        errDiv.className = 'chat-empty';
+        errDiv.textContent = `Nem sikerült betölteni a szoba üzeneteit (${error.message}).`;
+        chatStream.appendChild(errDiv);
+        return;
+      }
+
+      const rows = data || [];
+      const newestRow = rows.length > 0 ? rows[rows.length - 1] : null;
+      if (newestRow) {
+        if (initialMessagesLoaded && lastSeenMessageId !== null && newestRow.id !== lastSeenMessageId) {
+          playHotdogStyleChime();
+        }
+        lastSeenMessageId = newestRow.id;
+        initialMessagesLoaded = true;
+      }
+
+      renderChatMessages(rows);
+    }
+
+    function selectRoom(roomName) {
+      activeRoom = normalizeRoom(roomName) || 'Esti gondolatok';
+      lastSeenMessageId = null;
+      initialMessagesLoaded = false;
+      if (activeRoomBadge) {
+        activeRoomBadge.textContent = activeRoom === 'Összes'
+          ? 'Aktív nézet: Összes szoba'
+          : `Aktív szoba: ${activeRoom}`;
+      }
+      if (roomsBar) {
+        roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.room === activeRoom));
+        });
+      }
+      if (activeRoom !== 'Összes' && chatRoomSelect) {
+        chatRoomSelect.value = activeRoom;
+      }
+      loadRoomMessages();
+    }
+
+    if (roomsBar) {
+      roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectRoom(btn.dataset.room);
+        });
+      });
+    }
+
+    if (refreshChatBtn) {
+      refreshChatBtn.addEventListener('click', () => {
+        loadRoomMessages();
+      });
+    }
+
+    if (chatForm) {
+      chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const client = ensureSupabaseClient();
+        if (!client) {
+          setStatus('A Supabase kliens még nem áll készen.');
+          return;
+        }
+        const text = chatMessageInput ? chatMessageInput.value.trim() : '';
+        if (!text) return;
+
+        if (!currentUser) {
+          setStatus('Üzenet küldéséhez jelentkezz be a Fiók és belépés részben.');
+          return;
+        }
+
+        const targetRoom = normalizeRoom(
+          activeRoom !== 'Összes' ? activeRoom : ((chatRoomSelect && chatRoomSelect.value) || 'Esti gondolatok')
+        );
+        if (chatRoomSelect) chatRoomSelect.value = targetRoom;
+        const nick = getDisplayNickname();
+
+        if (sendChatBtn) sendChatBtn.disabled = true;
+        const { error } = await client
+          .from('room_messages')
+          .insert({
+            room_name: targetRoom,
+            user_id: currentUser.id,
+            author_nick: nick,
+            message_text: text
+          });
+        if (sendChatBtn) sendChatBtn.disabled = false;
+
+        if (error) {
+          reportError('Üzenet küldési hiba', error);
+          return;
+        }
+
+        if (chatMessageInput) chatMessageInput.value = '';
+        if (activeRoom !== 'Összes' && activeRoom !== targetRoom) {
+          selectRoom(targetRoom);
+        } else {
+          await loadRoomMessages();
+        }
+        setStatus(`Üzenet elküldve a(z) „${targetRoom}” szobába (${nick}).`);
+      });
+    }
+
+    async function loadUserProfile(user) {
+      if (!user) {
+        currentNickname = '';
+        currentAvatarUrl = '';
+        const guestNick = localStorage.getItem('velluna_guest_nick') || '';
+        const guestQuote = localStorage.getItem('velluna_guest_quote') || '';
+        const guestBio = localStorage.getItem('velluna_guest_bio') || '';
+        if (profileNick) profileNick.value = guestNick;
+        if (profileQuote) profileQuote.value = guestQuote;
+        if (profileBio) profileBio.value = guestBio;
+        renderProfilePreview(guestNick, guestQuote, guestBio, '');
+        return;
+      }
+
+      const client = ensureSupabaseClient();
+      if (!client) return;
+
+      const { data, error } = await client
+        .from('profiles')
+        .select('nickname, quote, bio, avatar_url')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Profil lekérdezési hiba:', error);
+      }
+
+      const metaNick = (user.user_metadata?.nickname || '').trim();
+      currentNickname = (data?.nickname || metaNick || (user.email ? user.email.split('@')[0] : '') || 'Velluna Tag').trim();
+      const loadedQuote = (data?.quote || '').trim();
+      const loadedBio = (data?.bio || '').trim();
+      currentAvatarUrl = (data?.avatar_url || '').trim();
+
+      if (profileNick) profileNick.value = currentNickname;
+      if (profileQuote) profileQuote.value = loadedQuote;
+      if (profileBio) profileBio.value = loadedBio;
+      renderProfilePreview(currentNickname, loadedQuote, loadedBio, currentAvatarUrl);
+    }
+
+    async function updateAuthUI(user) {
+      currentUser = user;
+      if (user) {
+        await loadUserProfile(user);
+        if (signedOutBox) signedOutBox.style.display = 'none';
+        if (signedInBox) signedInBox.style.display = 'block';
+        if (currentUserInfo) currentUserInfo.textContent = `Bejelentkezve mint: ${currentNickname} (${user.email})`;
+        setStatus(`Bejelentkezve: ${currentNickname}`);
+      } else {
+        currentNickname = '';
+        currentAvatarUrl = '';
+        if (signedOutBox) signedOutBox.style.display = 'block';
+        if (signedInBox) signedInBox.style.display = 'none';
+        if (currentUserInfo) currentUserInfo.textContent = '';
+        await loadUserProfile(null);
+        setStatus('Készen áll – bejelentkezéssel küldhetsz üzenetet a szobákba.');
+      }
+      syncNickPreview();
+      await loadRoomMessages();
+    }
+
+    async function uploadAvatarIfSelected(userId) {
+      const client = ensureSupabaseClient();
+      const file = profileAvatarFile?.files?.[0];
+      if (!file || !client) return currentAvatarUrl;
+
+      const maxBytes = 2 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        throw new Error('A profilkép legfeljebb 2 MB lehet.');
+      }
+
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const filePath = `${userId}/avatar.${ext}`;
+
+      const { error: uploadError } = await client
+        .storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true, contentType: file.type });
+
+      if (uploadError) {
+        throw new Error(`Profilkép feltöltési hiba: ${uploadError.message}`);
+      }
+
+      const { data: publicData } = client
+        .storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      return `${publicData.publicUrl}?t=${Date.now()}`;
+    }
+
+    if (registerBtn) {
+      registerBtn.addEventListener('click', async () => {
+        setStatus('Regisztráció gomb megnyomva...');
+        const client = ensureSupabaseClient();
+        if (!client) {
+          setStatus('A Supabase könyvtár nem érhető el. Frissítsd az oldalt (Ctrl + Shift + R).');
+          return;
+        }
+
+        const email = authEmail ? authEmail.value.trim() : '';
+        const password = authPassword ? authPassword.value : '';
+        const nickname = ((authNickname ? authNickname.value.trim() : '') || email.split('@')[0] || 'Velluna Tag').slice(0, 30);
+
+        if (!email || password.length < 6) {
+          setStatus('Add meg az e-mail címedet és legalább 6 karakteres jelszót a regisztrációhoz.');
+          return;
+        }
+
+        registerBtn.disabled = true;
+        setStatus('Regisztráció folyamatban...');
+
+        try {
+          const { data, error } = await client.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { nickname }
+            }
+          });
+
+          if (error) {
+            reportError('Regisztrációs hiba', error);
+            return;
+          }
+
+          if (data.user && data.session) {
+            const { error: profileError } = await client
+              .from('profiles')
+              .upsert({ id: data.user.id, nickname, quote: '', bio: '', avatar_url: '' }, { onConflict: 'id' });
+
+            if (profileError) {
+              reportError('Becenév mentési hiba', profileError);
+              return;
+            }
+            if (authPassword) authPassword.value = '';
+            if (authNickname) authNickname.value = '';
+            await updateAuthUI(data.user);
+            setStatus(`Sikeres regisztráció! Üdv, ${nickname}!`);
+          } else {
+            if (authPassword) authPassword.value = '';
+            if (authNickname) authNickname.value = '';
+            setStatus('Regisztráció elindítva! Ha be van kapcsolva az e-mail megerősítés, erősítsd meg a címedet, majd lépj be.');
+          }
+        } catch (err) {
+          reportError('Regisztrációs hiba', err);
+        } finally {
+          registerBtn.disabled = false;
+        }
+      });
+    }
+
+    if (loginBtn) {
+      loginBtn.addEventListener('click', async () => {
+        setStatus('Bejelentkezés gomb megnyomva...');
+        const client = ensureSupabaseClient();
+        if (!client) {
+          setStatus('A Supabase könyvtár nem érhető el. Frissítsd az oldalt (Ctrl + Shift + R).');
+          return;
+        }
+
+        const email = authEmail ? authEmail.value.trim() : '';
+        const password = authPassword ? authPassword.value : '';
+
+        if (!email || !password) {
+          setStatus('Add meg az e-mail címedet és a jelszavadat a belépéshez.');
+          return;
+        }
+
+        loginBtn.disabled = true;
+        setStatus('Bejelentkezés folyamatban...');
+
+        try {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+
+          if (error) {
+            reportError('Bejelentkezési hiba', error);
+            return;
+          }
+
+          if (authPassword) authPassword.value = '';
+          await updateAuthUI(data.user);
+        } catch (err) {
+          reportError('Bejelentkezési hiba', err);
+        } finally {
+          loginBtn.disabled = false;
+        }
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        setStatus('Kijelentkezés folyamatban...');
+        const client = ensureSupabaseClient();
+        if (!client) return;
+
+        logoutBtn.disabled = true;
+        try {
+          const { error } = await client.auth.signOut();
+          if (error) {
+            reportError('Kijelentkezési hiba', error);
+            return;
+          }
+          await updateAuthUI(null);
+        } catch (err) {
+          reportError('Kijelentkezési hiba', err);
+        } finally {
+          logoutBtn.disabled = false;
+        }
+      });
+    }
+
+    if (profileForm) {
+      profileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cleanNick = (profileNick ? profileNick.value.trim() : '').slice(0, 30);
+        const cleanQuote = (profileQuote ? profileQuote.value.trim() : '').slice(0, 120);
+        const cleanBio = (profileBio ? profileBio.value.trim() : '').slice(0, 400);
+
+        if (!cleanNick) {
+          setStatus('A megjelenített név (becenév) nem lehet üres.');
+          return;
+        }
+
+        if (!currentUser) {
+          localStorage.setItem('velluna_guest_nick', cleanNick);
+          localStorage.setItem('velluna_guest_quote', cleanQuote);
+          localStorage.setItem('velluna_guest_bio', cleanBio);
+          currentNickname = cleanNick;
+          renderProfilePreview(cleanNick, cleanQuote, cleanBio, '');
+          if (profileSavedMsg) {
+            profileSavedMsg.textContent = 'Helyi profiladatok mentve ebben a böngészőben. (Profilkép feltöltéséhez lépj be fiókba.)';
+            profileSavedMsg.style.display = 'block';
+          }
+          setStatus(`Helyi profil elmentve: ${cleanNick}`);
+          return;
+        }
+
+        const client = ensureSupabaseClient();
+        if (!client) {
+          setStatus('A Supabase kliens nem érhető el.');
+          return;
+        }
+
+        try {
+          setStatus('Profil mentése folyamatban...');
+          const nextAvatarUrl = await uploadAvatarIfSelected(currentUser.id);
+
+          const { error } = await client
+            .from('profiles')
+            .upsert({
+              id: currentUser.id,
+              nickname: cleanNick,
+              quote: cleanQuote,
+              bio: cleanBio,
+              avatar_url: nextAvatarUrl
+            }, { onConflict: 'id' });
+
+          if (error) {
+            reportError('Profil mentési hiba', error);
+            return;
+          }
+
+          currentAvatarUrl = nextAvatarUrl;
+          currentNickname = cleanNick;
+          if (profileAvatarFile) profileAvatarFile.value = '';
+          if (currentUserInfo) currentUserInfo.textContent = `Bejelentkezve mint: ${currentNickname} (${currentUser.email})`;
+          renderProfilePreview(cleanNick, cleanQuote, cleanBio, currentAvatarUrl);
+          if (profileSavedMsg) {
+            profileSavedMsg.textContent = 'Profil mentve a Supabase-ben.';
+            profileSavedMsg.style.display = 'block';
+          }
+          setStatus(`Profil elmentve! Új beceneved: ${currentNickname}`);
+        } catch (err) {
+          reportError('Profil mentési hiba', err);
+        }
+      });
+    }
+
+    const client = ensureSupabaseClient();
+    if (!client) {
+      setStatus('A Supabase könyvtár nem töltődött be. A bejelentkezés gomb kattintásra jelez, de a szerverkapcsolathoz frissítsd az oldalt.');
+    } else {
+      client
+        .channel('velluna-room-messages')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages' }, () => {
+          loadRoomMessages();
+        })
+        .subscribe();
+
+      setInterval(() => {
+        if (!document.hidden) {
+          loadRoomMessages();
+        }
+      }, 6000);
+
+      client.auth.onAuthStateChange(async (_event, session) => {
+        try {
+          await updateAuthUI(session?.user || null);
+        } catch (err) {
+          reportError('Állapotfrissítési hiba', err);
+        }
+      });
+
+      (async () => {
+        try {
+          const sessionPromise = client.auth.getSession();
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Időtúllépés (3 mp)')), 3000)
+          );
+          const { data, error } = await Promise.race([sessionPromise, timeoutPromise]);
+          if (error) throw error;
+          await updateAuthUI(data?.session?.user || null);
+        } catch (err) {
+          console.warn('Indítási megjegyzés:', err?.message || err);
+          try {
+            await updateAuthUI(null);
+          } catch (_e) {}
+          setStatus('Készen áll – add meg az adataidat a belépéshez.');
+        }
+      })();
+    }
+  </script>
+</body>
+</html>
