@@ -514,12 +514,12 @@
 
     <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
       <section class="card" aria-labelledby="profile-title">
-        <h2 id="profile-title">Saját profilom (helyi névjegy)</h2>
+        <h2 id="profile-title">Saját profilom</h2>
         <form id="profileForm">
           <div class="form-row">
             <div>
-              <label for="profileNick">Megjelenített név</label>
-              <input type="text" id="profileNick" maxlength="40" placeholder="Pl. Velluna Tag" />
+              <label for="profileNick">Megjelenített név (becenév)</label>
+              <input type="text" id="profileNick" maxlength="30" placeholder="Pl. Velluna Tag" />
             </div>
             <div>
               <label for="profileQuote">Kedvenc mottó vagy idézet</label>
@@ -534,7 +534,7 @@
             <button type="submit" class="btn">Profil mentése</button>
           </div>
         </form>
-        <p id="profileSavedMsg" class="status-banner" style="display: none;" role="status" aria-live="polite">A profilbeállításaid elmentve ebben a böngészőben.</p>
+        <p id="profileSavedMsg" class="status-banner" style="display: none;" role="status" aria-live="polite">A profilbeállításaid mentve.</p>
       </section>
     </div>
 
@@ -583,19 +583,15 @@
 
     let currentUser = null;
     let currentNickname = '';
+    let fontScale = 1;
 
-    function setStatus(msg) {
-      liveStatus.textContent = msg;
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hu-HU';
+      window.speechSynthesis.speak(utter);
     }
 
-    async function loadUserProfile(user) {
-      if (!user) {
-        currentNickname = '';
-        profileNick.value = '';
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('nickname')
-        .eq
+    function setStatus(msg, shouldSpeak = false) {
+      liveStatus.textContent = msg;
