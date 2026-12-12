@@ -337,61 +337,6 @@
       border-color: var(--lavender);
     }
 
-    .post-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .post-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.88rem;
-      color: var(--lavender-soft);
-      margin-bottom: 10px;
-    }
-
-    .post-body {
-      font-size: 1rem;
-      margin-bottom: 14px;
-      white-space: pre-line;
-    }
-
-    .post-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .comments-box {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      margin-top: 8px;
-    }
-
-    .comment-item {
-      background: var(--bg-elevated);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-    }
-
-    .comment-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .comment-form input {
-      flex: 1;
-    }
-
     .quiz-option {
       display: block;
       width: 100%;
@@ -410,30 +355,6 @@
       border-color: var(--accent-mint);
       background: rgba(92, 225, 198, 0.16);
       font-weight: 700;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 900;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-dialog {
-      background: var(--bg-card);
-      border: 2px solid var(--lavender-soft);
-      border-radius: var(--radius);
-      max-width: 480px;
-      width: 100%;
-      padding: 24px;
     }
 
     footer {
@@ -624,149 +545,57 @@
           <li><strong>Ingyenesség és bevételmentesség:</strong> A Velluna ingyenes közösségi térként tervezett, személyes bevételszerzés nélkül.</li>
           <li><strong>Tiszteletteljes hangnem:</strong> Személyeskedés, zaklatás, gyűlöletbeszéd és kéretlen reklám nem engedélyezett.</li>
           <li><strong>Szerzői jogok:</strong> Csak olyan szöveget, idézetet vagy tartalmat ossz meg, amelyre van jogosultságod, vagy megfelelően megjelölöd a forrást.</li>
-          <li><strong>Bejelentés:</strong> Bármely be
-            <script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+          <li><strong>Bejelentés:</strong> Bármely bejegyzésnél vagy hozzászólásnál jelezheted, ha valami sérti a közösségi elveket.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
 
-  // IDE ÍRD BE A SAJÁT ADATAIDAT (a jelszót és a secret kulcsot NE használd itt):
-  const SUPABASE_URL = 'https://iyzancuquycqnvazwuqw.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_lFp_sLnl_HYfFNYFqRAmrw_tC-sIv11';
+  <footer>
+    Velluna – Közösségi tér • Akadálymentes, nyugodt, ingyenes
+  </footer>
 
-  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  const postForm = document.getElementById('postForm');
-  const postRoom = document.getElementById('postRoom');
-  const postMood = document.getElementById('postMood');
-  const postText = document.getElementById('postText');
-  const publishPostBtn = document.getElementById('publishPostBtn');
-  const postsContainer = document.getElementById('postsContainer');
-  const roomsBar = document.getElementById('roomsBar');
-  const liveStatus = document.getElementById('liveStatus');
+    const SUPABASE_URL = 'https://iyzancuquycqnvazwuqw.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_lFp_sLnl_HYfFNYFqRAmrw_tC-sIv11';
 
-  let activeRoom = 'Összes';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-  function setStatus(msg) {
-    if (liveStatus) liveStatus.textContent = msg;
-  }
+    const liveStatus = document.getElementById('liveStatus');
+    const signedOutBox = document.getElementById('signedOutBox');
+    const signedInBox = document.getElementById('signedInBox');
+    const currentUserInfo = document.getElementById('currentUserInfo');
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#039;');
-  }
+    const authEmail = document.getElementById('authEmail');
+    const authPassword = document.getElementById('authPassword');
+    const authNickname = document.getElementById('authNickname');
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
 
-  function formatDate(isoString) {
-    try {
-      return new Date(isoString).toLocaleString('hu-HU', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch {
-      return '';
-    }
-  }
+    const profileForm = document.getElementById('profileForm');
+    const profileNick = document.getElementById('profileNick');
+    const profileQuote = document.getElementById('profileQuote');
+    const profileBio = document.getElementById('profileBio');
+    const profileSavedMsg = document.getElementById('profileSavedMsg');
 
-  function renderPosts(posts) {
-    if (!postsContainer) return;
+    let currentUser = null;
+    let currentNickname = '';
 
-    if (!posts || posts.length === 0) {
-      postsContainer.innerHTML = `
-        <article class="post-card">
-          <p class="post-body">Még nincs bejegyzés ebben a szobában. Írj egyet az űrlapon!</p>
-        </article>
-      `;
-      return;
+    function setStatus(msg) {
+      liveStatus.textContent = msg;
     }
 
-    postsContainer.innerHTML = posts.map((post) => `
-      <article class="post-card">
-        <div class="post-meta">
-          <span><strong>${escapeHtml(post.room || 'Közösségi beszélgetés')}</strong> · ${escapeHtml(post.mood || '✨ Nyugodt')}</span>
-          <span>${escapeHtml(formatDate(post.created_at))}</span>
-        </div>
-        <p class="post-body">${escapeHtml(post.content)}</p>
-      </article>
-    `).join('');
-  }
-
-  async function loadPosts() {
-    setStatus('Bejegyzések betöltése...');
-
-    let query = supabase
-      .from('velluna')
-      .select('id, created_at, room, mood, content')
-      .order('created_at', { ascending: false });
-
-    if (activeRoom && activeRoom !== 'Összes') {
-      query = query.eq('room', activeRoom);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('Betöltési hiba:', error);
-      setStatus('Nem sikerült betölteni a bejegyzéseket. Ellenőrizd a Supabase beállításokat.');
-      return;
-    }
-
-    renderPosts(data);
-    setStatus(
-      activeRoom === 'Összes'
-        ? `Közösségi fal betöltve (${data.length} bejegyzés).`
-        : `Szoba: ${activeRoom} (${data.length} bejegyzés).`
-    );
-  }
-
-  if (roomsBar) {
-    roomsBar.addEventListener('click', (e) => {
-      const btn = e.target.closest('.room-btn');
-      if (!btn) return;
-
-      activeRoom = btn.dataset.room || 'Összes';
-
-      roomsBar.querySelectorAll('.room-btn').forEach((b) => {
-        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-      });
-
-      loadPosts();
-    });
-  }
-
-  if (postForm) {
-    postForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const content = (postText?.value || '').trim();
-      if (!content) return;
-
-      const room = postRoom?.value || 'Közösségi beszélgetés';
-      const mood = postMood?.value || '✨ Nyugodt';
-
-      if (publishPostBtn) publishPostBtn.disabled = true;
-      setStatus('Bejegyzés mentése...');
-
-      const { error } = await supabase
-        .from('velluna')
-        .insert([{ room, mood, content }]);
-
-      if (publishPostBtn) publishPostBtn.disabled = false;
-
-      if (error) {
-        console.error('Mentési hiba:', error);
-        setStatus('Hiba történt a közzétételkor. Próbáld újra!');
+    async function loadUserProfile(user) {
+      if (!user) {
+        currentNickname = '';
+        profileNick.value = '';
         return;
       }
 
-      if (postText) postText.value = '';
-      setStatus('Bejegyzés közzétéve!');
-      await loadPosts();
-    });
-  }
-
-  loadPosts();
-</script>
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('nickname')
+        .eq
