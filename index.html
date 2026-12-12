@@ -720,7 +720,7 @@
         </form>
       </section>
 
-     <section class="card" aria-labelledby="mag-heading">
+      <section class="card" aria-labelledby="mag-heading">
         <h2 id="mag-heading">Közösségi rovatok és ajánlók</h2>
         <p style="color: var(--text-muted); margin-bottom: 14px;">
           Politikamentes, 18+-mentes közösségi magazinrovatok: történetek, zene, film és nyugodt ajánlók.
@@ -796,6 +796,61 @@
         <p id="quizResult" class="status-banner" role="status" aria-live="polite">Még nem választottál – kattints egy lehetőségre a szavazáshoz.</p>
       </section>
     </div>
+
+    <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+      <section class="card" aria-labelledby="profile-heading">
+        <h2 id="profile-heading">Saját profilom</h2>
+        <form id="profileForm">
+          <div class="form-row">
+            <div>
+              <label for="profileNick">Megjelenő becenév</label>
+              <input type="text" id="profileNick" maxlength="30" placeholder="pl. Csillagfény" />
+            </div>
+            <div>
+              <label for="profileQuote">Kedvenc idézet / mottó</label>
+              <input type="text" id="profileQuote" maxlength="140" placeholder="Egy gondolat, ami fontos neked..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="profileAvatarFile">Profilkép feltöltése</label>
+              <input type="file" id="profileAvatarFile" accept="image/*" />
+            </div>
+            <div>
+              <label for="profileBio">Bemutatkozás</label>
+              <textarea id="profileBio" maxlength="500" placeholder="Írj pár sort magadról..."></textarea>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn">Profil mentése</button>
+          </div>
+          <p id="profileSavedMsg" class="status-banner" role="status" aria-live="polite" style="display: none;"></p>
+        </form>
+
+        <div class="profile-preview" id="profilePreview">
+          <img id="previewAvatarImg" class="avatar-img" alt="Profilkép előnézete" style="display: none;" />
+          <div id="previewAvatarFallback" class="avatar-placeholder" aria-hidden="true">V</div>
+          <div class="profile-preview-text">
+            <h3 id="previewNick">Velluna Tag</h3>
+            <p class="profile-quote" id="previewQuote">Még nincs beállított idézet.</p>
+            <p class="profile-bio" id="previewBio">Még nincs kitöltött bemutatkozás.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <section class="card" aria-labelledby="rules-title">
+        <h2 id="rules-title">Közösségi szabályzat és működési elvek</h2>
+        <ul style="padding-left: 20px; display: grid; gap: 10px;">
+          <li><strong>Ingyenesség és bevételmentesség:</strong> A Velluna ingyenes közösségi térként tervezett, személyes bevételszerzés vagy reklámverseny nélkül.</li>
+          <li><strong>Tiszteletteljes hangnem:</strong> Személyeskedés, zaklatás, gyűlöletbeszéd és kéretlen reklám nem engedélyezett.</li>
+          <li><strong>Szerzői jogok:</strong> Csak olyan szöveget, idézetet vagy tartalmat ossz meg, amelyre van jogosultságod, vagy megfelel a közösségi irányelveknek.</li>
+          <li><strong>Bejelentés:</strong> Bármely bejegyzésnél vagy hozzászólásnál jelezheted, ha valami sérti a közösségi elveket.</li>
+          <li><strong>Politikamentesség:</strong> A Velluna nem pártpolitikai vagy közéleti vitatér – politikai kampány, pártállás és politikai uszítás nem megengedett.</li>
+          <li><strong>18+-mentes tartalom:</strong> Szigorúan tilos a pornográfia, erotikus vagy 18 éven aluliaknak nem való tartalom megosztása.</li>
+        </ul>
+      </section>
     </div>
   </main>
 
@@ -852,6 +907,18 @@
 
     const duelOptions = document.querySelectorAll('#duelOptions .duel-btn');
     const duelResult = document.getElementById('duelResult');
+    const quizOptions = document.querySelectorAll('#quizOptions .quiz-option');
+    const quizResult = document.getElementById('quizResult');
+
+    const fontDecBtn = document.getElementById('fontDecBtn');
+    const fontResetBtn = document.getElementById('fontResetBtn');
+    const fontIncBtn = document.getElementById('fontIncBtn');
+    const contrastBtn = document.getElementById('contrastBtn');
+    const motionBtn = document.getElementById('motionBtn');
+    const stopSpeechBtn = document.getElementById('stopSpeechBtn');
+
+    const tabs = document.querySelectorAll('[role="tab"]');
+    const panels = document.querySelectorAll('[role="tabpanel"]');
 
     const DEFAULT_RADIO_URL = localStorage.getItem('velluna_bestfm_url') || 'https://icast.connectmedia.hu/5101/live.mp3';
     if (radioStreamUrl) {
@@ -914,14 +981,14 @@
       setStatus(`${prefix}: ${msg}`);
     }
 
-   function ensureSupabaseClient() {
-  if (supabaseClient) return supabaseClient;
-  if (window.supabase && typeof window.supabase.createClient === 'function') {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    return supabaseClient;
-  }
-  return null;
-}
+    function ensureSupabaseClient() {
+      if (supabaseClient) return supabaseClient;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        return supabaseClient;
+      }
+      return null;
+    }
 
     function syncSoundButton() {
       if (!toggleSoundBtn) return;
@@ -983,363 +1050,125 @@
       radioStatus.textContent = 'Kikapcsolva – kattints a gombra a hallgatáshoz.';
     }
 
-    async function startRadio() {
-      if (!radioAudio || !radioToggleBtn || !radioStatus || !radioStreamUrl) return;
-      const url = radioStreamUrl.value.trim();
-      if (!url) {
-        radioStatus.textContent = 'Adj meg érvényes stream-címet a lejátszáshoz.';
+    async function toggleRadio() {
+      if (!radioAudio || !radioToggleBtn || !radioStatus) return;
+      const isPlaying = radioToggleBtn.getAttribute('aria-pressed') === 'true';
+      if (isPlaying) {
+        stopRadio();
+        setStatus('Best FM rádió kikapcsolva.');
         return;
       }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      const url = (radioStreamUrl ? radioStreamUrl.value : '').trim() || 'https://icast.connectmedia.hu/5101/live.mp3';
       localStorage.setItem('velluna_bestfm_url', url);
-      radioStatus.textContent = 'Kapcsolódás a Best FM adásához...';
-      radioAudio.src = url;
+      radioStatus.textContent = 'Csatlakozás a Best FM adásához...';
+
       try {
+        radioAudio.src = url;
         await radioAudio.play();
         radioToggleBtn.setAttribute('aria-pressed', 'true');
-        radioToggleBtn.textContent = '⏸ Best FM szól (kattints a szüneteltetéshez)';
-        radioStatus.textContent = 'Élő adás szól. A Kikapcsolás gombbal bármikor leállíthatod.';
-      } catch (_err) {
+        radioToggleBtn.textContent = '⏸ Szüneteltetés';
+        radioStatus.textContent = 'Élő adás szól: Best FM';
+        setStatus('Best FM rádió elindult.');
+      } catch (err) {
         stopRadio();
-        radioStatus.textContent = 'A megadott stream-cím jelenleg nem játszható le közvetlenül a böngészőben. Használd a Best FM weboldal gombot vagy illessz be közvetlen stream-címet.';
+        radioStatus.textContent = 'A stream nem indítható el közvetlenül – próbáld meg a Best FM weboldalt vagy ellenőrizd a stream-címet.';
+        reportError('Rádió hiba', err);
       }
     }
 
-    if (radioToggleBtn) {
-      radioToggleBtn.addEventListener('click', () => {
-        if (radioAudio && !radioAudio.paused) {
-          stopRadio();
-        } else {
-          startRadio();
-        }
-      });
-    }
-
+    if (radioToggleBtn) radioToggleBtn.addEventListener('click', toggleRadio);
     if (radioStopBtn) {
       radioStopBtn.addEventListener('click', () => {
         stopRadio();
+        setStatus('Best FM rádió leállítva.');
       });
     }
 
-    if (radioAudio) {
-      radioAudio.addEventListener('error', () => {
-        if (radioAudio.getAttribute('src')) {
-          stopRadio();
-          if (radioStatus) {
-            radioStatus.textContent = 'A rádióstream megszakadt vagy nem elérhető.';
-          }
-        }
-      });
+    function setFontScale(val) {
+      fontScale = Math.min(1.4, Math.max(0.85, Number(val.toFixed(2))));
+      document.documentElement.style.setProperty('--font-scale', String(fontScale));
+      setStatus(`Betűméret: ${Math.round(fontScale * 100)}%.`);
     }
 
-    function renderProfilePreview(nick, quote, bio, avatarUrl) {
-      const cleanNick = (nick || '').trim() || 'Velluna Tag';
-      if (previewNick) previewNick.textContent = cleanNick;
-      if (previewAvatarFallback) previewAvatarFallback.textContent = cleanNick.charAt(0).toUpperCase() || 'V';
-      syncNickPreview();
-
-      if (previewAvatarImg && previewAvatarFallback) {
-        if (avatarUrl) {
-          previewAvatarImg.src = avatarUrl;
-          previewAvatarImg.hidden = false;
-          previewAvatarFallback.hidden = true;
-        } else {
-          previewAvatarImg.removeAttribute('src');
-          previewAvatarImg.hidden = true;
-          previewAvatarFallback.hidden = false;
-        }
-      }
-
-      const cleanQuote = (quote || '').trim();
-      if (previewQuote) {
-        if (cleanQuote) {
-          previewQuote.textContent = `„${cleanQuote}”`;
-          previewQuote.hidden = false;
-        } else {
-          previewQuote.textContent = '';
-          previewQuote.hidden = true;
-        }
-      }
-
-      const cleanBio = (bio || '').trim();
-      if (previewBio) {
-        previewBio.textContent = cleanBio || 'Még nincs kitöltött bemutatkozás.';
-      }
-    }
-
-    if (previewAvatarImg) {
-      previewAvatarImg.addEventListener('error', () => {
-        previewAvatarImg.hidden = true;
-        if (previewAvatarFallback) previewAvatarFallback.hidden = false;
-      });
-    }
-
-    const fontDecBtn = document.getElementById('fontDecBtn');
-    const fontResetBtn = document.getElementById('fontResetBtn');
-    const fontIncBtn = document.getElementById('fontIncBtn');
-    const contrastBtn = document.getElementById('contrastBtn');
-    const motionBtn = document.getElementById('motionBtn');
-    const stopSpeechBtn = document.getElementById('stopSpeechBtn');
-
-    if (fontDecBtn) {
-      fontDecBtn.addEventListener('click', () => {
-        fontScale = Math.max(0.85, Number((fontScale - 0.1).toFixed(2)));
-        document.documentElement.style.setProperty('--font-scale', String(fontScale));
-        setStatus(`Betűméret: ${Math.round(fontScale * 100)}%`);
-      });
-    }
-
-    if (fontResetBtn) {
-      fontResetBtn.addEventListener('click', () => {
-        fontScale = 1;
-        document.documentElement.style.setProperty('--font-scale', '1');
-        setStatus('Betűméret visszaállítva 100%-ra.');
-      });
-    }
-
-    if (fontIncBtn) {
-      fontIncBtn.addEventListener('click', () => {
-        fontScale = Math.min(1.5, Number((fontScale + 0.1).toFixed(2)));
-        document.documentElement.style.setProperty('--font-scale', String(fontScale));
-        setStatus(`Betűméret: ${Math.round(fontScale * 100)}%`);
-      });
-    }
+    if (fontDecBtn) fontDecBtn.addEventListener('click', () => setFontScale(fontScale - 0.1));
+    if (fontResetBtn) fontResetBtn.addEventListener('click', () => setFontScale(1));
+    if (fontIncBtn) fontIncBtn.addEventListener('click', () => setFontScale(fontScale + 0.1));
 
     if (contrastBtn) {
       contrastBtn.addEventListener('click', () => {
-        const active = document.body.classList.toggle('high-contrast');
-        contrastBtn.setAttribute('aria-pressed', String(active));
-        setStatus(active ? 'Magas kontraszt bekapcsolva.' : 'Magas kontraszt kikapcsolva.');
+        const next = contrastBtn.getAttribute('aria-pressed') !== 'true';
+        contrastBtn.setAttribute('aria-pressed', String(next));
+        document.body.classList.toggle('high-contrast', next);
+        setStatus(next ? 'Magas kontraszt bekapcsolva.' : 'Magas kontraszt kikapcsolva.');
       });
     }
 
     if (motionBtn) {
       motionBtn.addEventListener('click', () => {
-        const active = document.body.classList.toggle('reduced-motion');
-        motionBtn.setAttribute('aria-pressed', String(active));
-        setStatus(active ? 'Mozgáscsökkentés bekapcsolva.' : 'Mozgáscsökkentés kikapcsolva.');
+        const next = motionBtn.getAttribute('aria-pressed') !== 'true';
+        motionBtn.setAttribute('aria-pressed', String(next));
+        document.body.classList.toggle('reduced-motion', next);
+        setStatus(next ? 'Mozgáscsökkentés bekapcsolva.' : 'Mozgáscsökkentés kikapcsolva.');
       });
     }
 
     if (stopSpeechBtn) {
       stopSpeechBtn.addEventListener('click', () => {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
         setStatus('Felolvasás leállítva.');
       });
     }
 
-    const tabs = document.querySelectorAll('.nav-tab[role="tab"]');
-    const panels = document.querySelectorAll('[role="tabpanel"]');
+    function activateTab(tabId) {
+      tabs.forEach((t) => {
+        const selected = t.id === tabId;
+        t.setAttribute('aria-selected', String(selected));
+      });
+      panels.forEach((p) => {
+        const controls = p.getAttribute('aria-labelledby');
+        p.hidden = controls !== tabId;
+      });
+    }
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        const targetId = tab.getAttribute('aria-controls');
-        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-        panels.forEach((p) => {
-          p.hidden = p.id !== targetId;
-        });
+        activateTab(tab.id);
+        setStatus(`Megnyitva: ${tab.textContent.trim()}.`);
       });
     });
 
-    duelOptions.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        duelOptions.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        const choice = btn.dataset.duel;
-        localStorage.setItem('velluna_duel_choice', choice);
-        if (duelResult) duelResult.textContent = `Párbaj szavazatod mentve: ${choice}`;
-      });
-    });
+    function renderProfilePreview({ nick, quote, bio, avatarUrl }) {
+      const cleanNick = (nick || '').trim() || 'Velluna Tag';
+      const cleanQuote = (quote || '').trim() || 'Még nincs beállított idézet.';
+      const cleanBio = (bio || '').trim() || 'Még nincs kitöltött bemutatkozás.';
 
-    const savedDuel = localStorage.getItem('velluna_duel_choice');
-    if (savedDuel) {
-      duelOptions.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.duel === savedDuel)));
-      if (duelResult) duelResult.textContent = `Legutóbbi párbaj szavazatod: ${savedDuel}`;
-    }
+      if (previewNick) previewNick.textContent = cleanNick;
+      if (previewQuote) previewQuote.textContent = cleanQuote;
+      if (previewBio) previewBio.textContent = cleanBio;
 
-    const quizOptions = document.querySelectorAll('#quizOptions .quiz-option');
-    const quizResult = document.getElementById('quizResult');
-    quizOptions.forEach((opt) => {
-      opt.addEventListener('click', () => {
-        quizOptions.forEach((o) => o.setAttribute('aria-checked', String(o === opt)));
-        if (quizResult) quizResult.textContent = `Választásod rögzítve: ${opt.textContent}`;
-      });
-    });
-
-    if (chatMessageInput && chatForm) {
-      chatMessageInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          chatForm.requestSubmit();
-        }
-      });
-    }
-
-    function renderChatMessages(rows) {
-      if (!chatStream) return;
-      chatStream.innerHTML = '';
-      const filteredRows = activeRoom === 'Összes'
-        ? (rows || [])
-        : (rows || []).filter((r) => normalizeRoom(r.room_name) === activeRoom);
-
-      if (!filteredRows || filteredRows.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'chat-empty';
-        empty.textContent = activeRoom === 'Összes'
-          ? 'Még nincs üzenet a szobákban. Írj te először!'
-          : `Még nincs üzenet a(z) „${activeRoom}” szobában. Írj te először!`;
-        chatStream.appendChild(empty);
-        return;
+      if (avatarUrl && previewAvatarImg && previewAvatarFallback) {
+        previewAvatarImg.src = avatarUrl;
+        previewAvatarImg.style.display = 'block';
+        previewAvatarFallback.style.display = 'none';
+      } else if (previewAvatarImg && previewAvatarFallback) {
+        previewAvatarImg.removeAttribute('src');
+        previewAvatarImg.style.display = 'none';
+        previewAvatarFallback.style.display = 'inline-flex';
+        previewAvatarFallback.textContent = cleanNick.charAt(0).toUpperCase() || 'V';
       }
 
-      filteredRows.forEach((row) => {
-        const line = document.createElement('div');
-        line.className = 'chat-line';
-
-        const timeSpan = document.createElement('span');
-        timeSpan.className = 'chat-time';
-        timeSpan.textContent = formatTimeHu(row.created_at);
-
-        const nickSpan = document.createElement('span');
-        const isSelf = Boolean(currentUser && row.user_id && row.user_id === currentUser.id);
-        nickSpan.className = isSelf ? 'chat-nick is-self' : 'chat-nick';
-        nickSpan.textContent = `${row.author_nick || 'Velluna Tag'}:`;
-
-        const textSpan = document.createElement('span');
-        textSpan.textContent = ` ${row.message_text}`;
-
-        line.appendChild(timeSpan);
-        line.appendChild(nickSpan);
-        line.appendChild(textSpan);
-
-        if (activeRoom === 'Összes' && row.room_name) {
-          const roomSpan = document.createElement('span');
-          roomSpan.className = 'chat-room-tag';
-          roomSpan.textContent = `[${row.room_name}]`;
-          line.appendChild(roomSpan);
-        }
-
-        chatStream.appendChild(line);
-      });
-
-      chatStream.scrollTop = chatStream.scrollHeight;
+      syncNickPreview();
     }
 
-    async function loadRoomMessages() {
-      const client = ensureSupabaseClient();
-      if (!client || !chatStream) return;
-
-      let query = client
-        .from('room_messages')
-        .select('id, room_name, user_id, author_nick, message_text, created_at')
-        .order('created_at', { ascending: true })
-        .limit(120);
-
-      if (activeRoom !== 'Összes') {
-        query = query.eq('room_name', activeRoom);
-      }
-
-      const { data, error } = await query;
-      if (error) {
-        chatStream.innerHTML = '';
-        const errDiv = document.createElement('div');
-        errDiv.className = 'chat-empty';
-        errDiv.textContent = `Nem sikerült betölteni a szoba üzeneteit (${error.message}).`;
-        chatStream.appendChild(errDiv);
-        return;
-      }
-
-      const rows = data || [];
-      const newestRow = rows.length > 0 ? rows[rows.length - 1] : null;
-      if (newestRow) {
-        if (initialMessagesLoaded && lastSeenMessageId !== null && newestRow.id !== lastSeenMessageId) {
-          playHotdogStyleChime();
-        }
-        lastSeenMessageId = newestRow.id;
-        initialMessagesLoaded = true;
-      }
-
-      renderChatMessages(rows);
-    }
-
-    function selectRoom(roomName) {
-      activeRoom = normalizeRoom(roomName) || 'Esti gondolatok';
-      lastSeenMessageId = null;
-      initialMessagesLoaded = false;
-      if (activeRoomBadge) {
-        activeRoomBadge.textContent = activeRoom === 'Összes'
-          ? 'Aktív nézet: Összes szoba'
-          : `Aktív szoba: ${activeRoom}`;
-      }
-      if (roomsBar) {
-        roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
-          btn.setAttribute('aria-pressed', String(btn.dataset.room === activeRoom));
-        });
-      }
-      if (activeRoom !== 'Összes' && chatRoomSelect) {
-        chatRoomSelect.value = activeRoom;
-      }
-      loadRoomMessages();
-    }
-
-    if (roomsBar) {
-      roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectRoom(btn.dataset.room);
-        });
-      });
-    }
-
-    if (refreshChatBtn) {
-      refreshChatBtn.addEventListener('click', () => {
-        loadRoomMessages();
-      });
-    }
-
-    if (chatForm) {
-      chatForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const client = ensureSupabaseClient();
-        if (!client) {
-          setStatus('A Supabase kliens még nem áll készen.');
-          return;
-        }
-        const text = chatMessageInput ? chatMessageInput.value.trim() : '';
-        if (!text) return;
-
-        if (!currentUser) {
-          setStatus('Üzenet küldéséhez jelentkezz be a Fiók és belépés részben.');
-          return;
-        }
-
-        const targetRoom = normalizeRoom(
-          activeRoom !== 'Összes' ? activeRoom : ((chatRoomSelect && chatRoomSelect.value) || 'Esti gondolatok')
-        );
-        if (chatRoomSelect) chatRoomSelect.value = targetRoom;
-        const nick = getDisplayNickname();
-
-        if (sendChatBtn) sendChatBtn.disabled = true;
-        const { error } = await client
-          .from('room_messages')
-          .insert({
-            room_name: targetRoom,
-            user_id: currentUser.id,
-            author_nick: nick,
-            message_text: text
-          });
-        if (sendChatBtn) sendChatBtn.disabled = false;
-
-        if (error) {
-          reportError('Üzenet küldési hiba', error);
-          return;
-        }
-
-        if (chatMessageInput) chatMessageInput.value = '';
-        if (activeRoom !== 'Összes' && activeRoom !== targetRoom) {
-          selectRoom(targetRoom);
-        } else {
-          await loadRoomMessages();
-        }
-        setStatus(`Üzenet elküldve a(z) „${targetRoom}” szobába (${nick}).`);
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(reader.error || new Error('Fájlolvasási hiba'));
+        reader.readAsDataURL(file);
       });
     }
 
@@ -1347,209 +1176,142 @@
       if (!user) {
         currentNickname = '';
         currentAvatarUrl = '';
-        const guestNick = localStorage.getItem('velluna_guest_nick') || '';
-        const guestQuote = localStorage.getItem('velluna_guest_quote') || '';
-        const guestBio = localStorage.getItem('velluna_guest_bio') || '';
-        if (profileNick) profileNick.value = guestNick;
-        if (profileQuote) profileQuote.value = guestQuote;
-        if (profileBio) profileBio.value = guestBio;
-        renderProfilePreview(guestNick, guestQuote, guestBio, '');
-        return;
+        if (profileNick) profileNick.value = '';
+        if (profileQuote) profileQuote.value = '';
+        if (profileBio) profileBio.value = '';
+        renderProfilePreview({ nick: 'Velluna Tag', quote: '', bio: '', avatarUrl: '' });
+        return false;
       }
 
       const client = ensureSupabaseClient();
-      if (!client) return;
+      if (!client) return false;
 
-      const { data, error } = await client
-        .from('profiles')
-        .select('nickname, quote, bio, avatar_url')
-        .eq('id', user.id)
-        .maybeSingle();
+      try {
+        const { data, error } = await client
+          .from('profiles')
+          .select('nickname, quote, bio, avatar_url, role')
+          .eq('id', user.id)
+          .maybeSingle();
 
-      if (error) {
-        console.error('Profil lekérdezési hiba:', error);
+        if (error) {
+          console.warn('Profil betöltési megjegyzés:', error.message);
+        }
+
+        const metaNick = user.user_metadata?.nickname || '';
+        currentNickname = (data?.nickname || metaNick || '').trim();
+        currentAvatarUrl = (data?.avatar_url || '').trim();
+
+        if (profileNick) profileNick.value = currentNickname;
+        if (profileQuote) profileQuote.value = data?.quote || '';
+        if (profileBio) profileBio.value = data?.bio || '';
+
+        renderProfilePreview({
+          nick: currentNickname,
+          quote: data?.quote || '',
+          bio: data?.bio || '',
+          avatarUrl: currentAvatarUrl
+        });
+
+        return String(data?.role || '').toLowerCase() === 'owner';
+      } catch (err) {
+        console.warn('Profil lekérdezési hiba:', err);
+        return false;
       }
+    }
 
-      const metaNick = (user.user_metadata?.nickname || '').trim();
-      currentNickname = (data?.nickname || metaNick || (user.email ? user.email.split('@')[0] : '') || 'Velluna Tag').trim();
-      const loadedQuote = (data?.quote || '').trim();
-      const loadedBio = (data?.bio || '').trim();
-      currentAvatarUrl = (data?.avatar_url || '').trim();
+    let isOwner = false;
 
-      if (profileNick) profileNick.value = currentNickname;
-      if (profileQuote) profileQuote.value = loadedQuote;
-      if (profileBio) profileBio.value = loadedBio;
-      renderProfilePreview(currentNickname, loadedQuote, loadedBio, currentAvatarUrl);
+    function syncOwnerUI() {
+      const ownerBox = document.getElementById('ownerMagBox');
+      if (ownerBox) {
+        ownerBox.style.display = isOwner ? 'block' : 'none';
+      }
     }
 
     async function updateAuthUI(user) {
-      currentUser = user;
-      if (user) {
-        await loadUserProfile(user);
+      currentUser = user || null;
+      if (currentUser) {
         if (signedOutBox) signedOutBox.style.display = 'none';
         if (signedInBox) signedInBox.style.display = 'block';
-        if (currentUserInfo) currentUserInfo.textContent = `Bejelentkezve mint: ${currentNickname} (${user.email})`;
-        setStatus(`Bejelentkezve: ${currentNickname}`);
+        isOwner = await loadUserProfile(currentUser);
+        syncOwnerUI();
+        const roleLabel = isOwner ? ' • 👑 Tulajdonos' : '';
+        if (currentUserInfo) {
+          currentUserInfo.textContent = `Bejelentkezve mint: ${getDisplayNickname()} (${currentUser.email || 'tag'})${roleLabel}`;
+        }
+        setStatus(`Bejelentkezve mint ${getDisplayNickname()}${roleLabel}.`);
       } else {
-        currentNickname = '';
-        currentAvatarUrl = '';
+        isOwner = false;
+        syncOwnerUI();
         if (signedOutBox) signedOutBox.style.display = 'block';
         if (signedInBox) signedInBox.style.display = 'none';
         if (currentUserInfo) currentUserInfo.textContent = '';
         await loadUserProfile(null);
-        setStatus('Készen áll – bejelentkezéssel küldhetsz üzenetet a szobákba.');
       }
       syncNickPreview();
-      await loadRoomMessages();
-    }
-
-    async function uploadAvatarIfSelected(userId) {
-      const client = ensureSupabaseClient();
-      const file = profileAvatarFile?.files?.[0];
-      if (!file || !client) return currentAvatarUrl;
-
-      const maxBytes = 2 * 1024 * 1024;
-      if (file.size > maxBytes) {
-        throw new Error('A profilkép legfeljebb 2 MB lehet.');
-      }
-
-      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-      const filePath = `${userId}/avatar.${ext}`;
-
-      const { error: uploadError } = await client
-        .storage
-        .from('avatars')
-        .upload(filePath, file, { upsert: true, contentType: file.type });
-
-      if (uploadError) {
-        throw new Error(`Profilkép feltöltési hiba: ${uploadError.message}`);
-      }
-
-      const { data: publicData } = client
-        .storage
-        .from('avatars')
-        .getPublicUrl(filePath);
-
-      return `${publicData.publicUrl}?t=${Date.now()}`;
-    }
-
-    if (registerBtn) {
-      registerBtn.addEventListener('click', async () => {
-        setStatus('Regisztráció gomb megnyomva...');
-        const client = ensureSupabaseClient();
-        if (!client) {
-          setStatus('A Supabase könyvtár nem érhető el. Frissítsd az oldalt (Ctrl + Shift + R).');
-          return;
-        }
-
-        const email = authEmail ? authEmail.value.trim() : '';
-        const password = authPassword ? authPassword.value : '';
-        const nickname = ((authNickname ? authNickname.value.trim() : '') || email.split('@')[0] || 'Velluna Tag').slice(0, 30);
-
-        if (!email || password.length < 6) {
-          setStatus('Add meg az e-mail címedet és legalább 6 karakteres jelszót a regisztrációhoz.');
-          return;
-        }
-
-        registerBtn.disabled = true;
-        setStatus('Regisztráció folyamatban...');
-
-        try {
-          const { data, error } = await client.auth.signUp({
-            email,
-            password,
-            options: {
-              data: { nickname }
-            }
-          });
-
-          if (error) {
-            reportError('Regisztrációs hiba', error);
-            return;
-          }
-
-          if (data.user && data.session) {
-            const { error: profileError } = await client
-              .from('profiles')
-              .upsert({ id: data.user.id, nickname, quote: '', bio: '', avatar_url: '' }, { onConflict: 'id' });
-
-            if (profileError) {
-              reportError('Becenév mentési hiba', profileError);
-              return;
-            }
-            if (authPassword) authPassword.value = '';
-            if (authNickname) authNickname.value = '';
-            await updateAuthUI(data.user);
-            setStatus(`Sikeres regisztráció! Üdv, ${nickname}!`);
-          } else {
-            if (authPassword) authPassword.value = '';
-            if (authNickname) authNickname.value = '';
-            setStatus('Regisztráció elindítva! Ha be van kapcsolva az e-mail megerősítés, erősítsd meg a címedet, majd lépj be.');
-          }
-        } catch (err) {
-          reportError('Regisztrációs hiba', err);
-        } finally {
-          registerBtn.disabled = false;
-        }
-      });
     }
 
     if (loginBtn) {
       loginBtn.addEventListener('click', async () => {
-        setStatus('Bejelentkezés gomb megnyomva...');
         const client = ensureSupabaseClient();
-        if (!client) {
-          setStatus('A Supabase könyvtár nem érhető el. Frissítsd az oldalt (Ctrl + Shift + R).');
-          return;
-        }
-
-        const email = authEmail ? authEmail.value.trim() : '';
+        if (!client) return reportError('Belépési hiba', 'A Supabase kliens nem érhető el.');
+        const email = (authEmail ? authEmail.value : '').trim();
         const password = authPassword ? authPassword.value : '';
-
         if (!email || !password) {
-          setStatus('Add meg az e-mail címedet és a jelszavadat a belépéshez.');
+          setStatus('Add meg az e-mail címed és a jelszavad.');
           return;
         }
-
-        loginBtn.disabled = true;
-        setStatus('Bejelentkezés folyamatban...');
-
         try {
           const { data, error } = await client.auth.signInWithPassword({ email, password });
-
-          if (error) {
-            reportError('Bejelentkezési hiba', error);
-            return;
-          }
-
-          if (authPassword) authPassword.value = '';
+          if (error) throw error;
           await updateAuthUI(data.user);
         } catch (err) {
-          reportError('Bejelentkezési hiba', err);
-        } finally {
-          loginBtn.disabled = false;
+          reportError('Sikertelen belépés', err);
+        }
+      });
+    }
+
+    if (registerBtn) {
+      registerBtn.addEventListener('click', async () => {
+        const client = ensureSupabaseClient();
+        if (!client) return reportError('Regisztrációs hiba', 'A Supabase kliens nem érhető el.');
+        const email = (authEmail ? authEmail.value : '').trim();
+        const password = authPassword ? authPassword.value : '';
+        const nick = (authNickname ? authNickname.value : '').trim() || 'Velluna Tag';
+        if (!email || password.length < 6) {
+          setStatus('Add meg az e-mail címed és egy legalább 6 karakteres jelszót.');
+          return;
+        }
+        try {
+          const { data, error } = await client.auth.signUp({
+            email,
+            password,
+            options: { data: { nickname: nick } }
+          });
+          if (error) throw error;
+          if (data.user && client) {
+            await client.from('profiles').upsert({
+              id: data.user.id,
+              nickname: nick
+            }, { onConflict: 'id' });
+          }
+          setStatus('Regisztráció sikeres! Ha szükséges, erősítsd meg az e-mail címed, majd lépj be.');
+        } catch (err) {
+          reportError('Regisztrációs hiba', err);
         }
       });
     }
 
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
-        setStatus('Kijelentkezés folyamatban...');
         const client = ensureSupabaseClient();
         if (!client) return;
-
-        logoutBtn.disabled = true;
         try {
-          const { error } = await client.auth.signOut();
-          if (error) {
-            reportError('Kijelentkezési hiba', error);
-            return;
-          }
+          await client.auth.signOut();
           await updateAuthUI(null);
+          setStatus('Kijelentkeztél.');
         } catch (err) {
           reportError('Kijelentkezési hiba', err);
-        } finally {
-          logoutBtn.disabled = false;
         }
       });
     }
@@ -1557,484 +1319,395 @@
     if (profileForm) {
       profileForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const cleanNick = (profileNick ? profileNick.value.trim() : '').slice(0, 30);
-        const cleanQuote = (profileQuote ? profileQuote.value.trim() : '').slice(0, 120);
-        const cleanBio = (profileBio ? profileBio.value.trim() : '').slice(0, 400);
-
-        if (!cleanNick) {
-          setStatus('A megjelenített név (becenév) nem lehet üres.');
-          return;
-        }
-
         if (!currentUser) {
-          localStorage.setItem('velluna_guest_nick', cleanNick);
-          localStorage.setItem('velluna_guest_quote', cleanQuote);
-          localStorage.setItem('velluna_guest_bio', cleanBio);
-          currentNickname = cleanNick;
-          renderProfilePreview(cleanNick, cleanQuote, cleanBio, '');
-          if (profileSavedMsg) {
-            profileSavedMsg.textContent = 'Helyi profiladatok mentve ebben a böngészőben. (Profilkép feltöltéséhez lépj be fiókba.)';
-            profileSavedMsg.style.display = 'block';
-          }
-          setStatus(`Helyi profil elmentve: ${cleanNick}`);
+          setStatus('A profil mentéséhez előbb jelentkezz be.');
           return;
         }
-
         const client = ensureSupabaseClient();
-        if (!client) {
-          setStatus('A Supabase kliens nem érhető el.');
-          return;
-        }
+        if (!client) return reportError('Mentési hiba', 'A Supabase kliens nem érhető el.');
+
+        const nick = (profileNick ? profileNick.value : '').trim() || 'Velluna Tag';
+        const quote = (profileQuote ? profileQuote.value : '').trim();
+        const bio = (profileBio ? profileBio.value : '').trim();
+        let avatarUrl = currentAvatarUrl;
 
         try {
-          setStatus('Profil mentése folyamatban...');
-          const nextAvatarUrl = await uploadAvatarIfSelected(currentUser.id);
-
-          const { error } = await client
-            .from('profiles')
-            .upsert({
-              id: currentUser.id,
-              nickname: cleanNick,
-              quote: cleanQuote,
-              bio: cleanBio,
-              avatar_url: nextAvatarUrl
-            }, { onConflict: 'id' });
-
-          if (error) {
-            reportError('Profil mentési hiba', error);
-            return;
+          if (profileAvatarFile && profileAvatarFile.files && profileAvatarFile.files[0]) {
+            avatarUrl = await readFileAsDataUrl(profileAvatarFile.files[0]);
           }
 
-          currentAvatarUrl = nextAvatarUrl;
-          currentNickname = cleanNick;
-          if (profileAvatarFile) profileAvatarFile.value = '';
-          if (currentUserInfo) currentUserInfo.textContent = `Bejelentkezve mint: ${currentNickname} (${currentUser.email})`;
-          renderProfilePreview(cleanNick, cleanQuote, cleanBio, currentAvatarUrl);
+          const payload = {
+            id: currentUser.id,
+            nickname: nick,
+            quote,
+            bio,
+            avatar_url: avatarUrl,
+            updated_at: new Date().toISOString()
+          };
+
+          const { error } = await client.from('profiles').upsert(payload, { onConflict: 'id' });
+          if (error) throw error;
+
+          currentNickname = nick;
+          currentAvatarUrl = avatarUrl;
+          renderProfilePreview({ nick, quote, bio, avatarUrl });
           if (profileSavedMsg) {
-            profileSavedMsg.textContent = 'Profil mentve a Supabase-ben.';
+            profileSavedMsg.textContent = 'Profil sikeresen elmentve.';
             profileSavedMsg.style.display = 'block';
           }
-          setStatus(`Profil elmentve! Új beceneved: ${currentNickname}`);
+          setStatus('Profil elmentve.');
         } catch (err) {
           reportError('Profil mentési hiba', err);
         }
       });
     }
 
-    const client = ensureSupabaseClient();
-    if (!client) {
-      setStatus('A Supabase könyvtár nem töltődött be. A bejelentkezés gomb kattintásra jelez, de a szerverkapcsolathoz frissítsd az oldalt.');
-    } else {
-      client
-        .channel('velluna-room-messages')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages' }, () => {
-          loadRoomMessages();
-        })
-        .subscribe();
+    function renderChatMessages(messages) {
+      if (!chatStream) return;
+      chatStream.innerHTML = '';
 
-      setInterval(() => {
-        if (!document.hidden) {
-          loadRoomMessages();
-        }
-      }, 6000);
+      if (!messages || messages.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'chat-empty';
+        empty.textContent = activeRoom === 'Összes'
+          ? 'Még nincs üzenet a szobákban.'
+          : `Még nincs üzenet a(z) „${activeRoom}” szobában.`;
+        chatStream.appendChild(empty);
+        return;
+      }
 
-      client.auth.onAuthStateChange(async (_event, session) => {
-        try {
-          await updateAuthUI(session?.user || null);
-        } catch (err) {
-          reportError('Állapotfrissítési hiba', err);
+      messages.forEach((msg) => {
+        const row = document.createElement('div');
+        row.className = 'chat-line';
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'chat-time';
+        timeSpan.textContent = `[${formatTimeHu(msg.created_at)}]`;
+
+        const nickSpan = document.createElement('span');
+        const isSelf = Boolean(currentUser && msg.user_id === currentUser.id);
+        nickSpan.className = isSelf ? 'chat-nick is-self' : 'chat-nick';
+        nickSpan.textContent = `${msg.nickname || 'Velluna Tag'}:`;
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = ` ${msg.content || ''}`;
+
+        row.appendChild(timeSpan);
+        row.appendChild(nickSpan);
+        row.appendChild(textSpan);
+
+        if (activeRoom === 'Összes' && msg.room) {
+          const roomTag = document.createElement('span');
+          roomTag.className = 'chat-room-tag';
+          roomTag.textContent = `(${msg.room})`;
+          row.appendChild(roomTag);
         }
+
+        chatStream.appendChild(row);
       });
 
-      (async () => {
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
+
+    async function loadRoomMessages() {
+      const client = ensureSupabaseClient();
+      if (!client) {
+        renderChatMessages([]);
+        return;
+      }
+
+      try {
+        let query = client
+          .from('room_messages')
+          .select('id, room, nickname, content, user_id, created_at')
+          .order('created_at', { ascending: true })
+          .limit(80);
+
+        if (activeRoom !== 'Összes') {
+          query = query.eq('room', activeRoom);
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        const rows = data || [];
+        const newestId = rows.length > 0 ? rows[rows.length - 1].id : null;
+
+        if (initialMessagesLoaded && newestId && newestId !== lastSeenMessageId) {
+          const lastMsg = rows[rows.length - 1];
+          if (!currentUser || lastMsg.user_id !== currentUser.id) {
+            playHotdogStyleChime();
+          }
+        }
+
+        if (newestId) {
+          lastSeenMessageId = newestId;
+        }
+        initialMessagesLoaded = true;
+
+        renderChatMessages(rows);
+      } catch (err) {
+        console.warn('Üzenetek betöltési hiba:', err);
+        renderChatMessages([]);
+      }
+    }
+
+    function selectRoom(roomName) {
+      activeRoom = normalizeRoom(roomName) || 'Esti gondolatok';
+      if (activeRoomBadge) {
+        activeRoomBadge.textContent = `Aktív szoba: ${activeRoom}`;
+      }
+      if (roomsBar) {
+        roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
+          const pressed = btn.getAttribute('data-room') === activeRoom;
+          btn.setAttribute('aria-pressed', String(pressed));
+        });
+      }
+      if (chatRoomSelect && activeRoom !== 'Összes') {
+        chatRoomSelect.value = activeRoom;
+      }
+      initialMessagesLoaded = false;
+      loadRoomMessages();
+    }
+
+    if (roomsBar) {
+      roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectRoom(btn.getAttribute('data-room'));
+        });
+      });
+    }
+
+    if (refreshChatBtn) {
+      refreshChatBtn.addEventListener('click', () => {
+        loadRoomMessages();
+        setStatus('Üzenetek frissítve.');
+      });
+    }
+
+    async function submitChatMessage() {
+      if (!currentUser) {
+        setStatus('Üzenet küldéséhez előbb jelentkezz be.');
+        return;
+      }
+      const client = ensureSupabaseClient();
+      if (!client) return reportError('Küldési hiba', 'A Supabase kliens nem érhető el.');
+
+      const content = (chatMessageInput ? chatMessageInput.value : '').trim();
+      if (!content) return;
+
+      const targetRoom = normalizeRoom(chatRoomSelect ? chatRoomSelect.value : activeRoom) || 'Esti gondolatok';
+      const nick = getDisplayNickname();
+
+      if (sendChatBtn) sendChatBtn.disabled = true;
+      try {
+        const { error } = await client.from('room_messages').insert({
+          room: targetRoom,
+          nickname: nick,
+          content,
+          user_id: currentUser.id
+        });
+        if (error) throw error;
+        if (chatMessageInput) chatMessageInput.value = '';
+        await loadRoomMessages();
+        setStatus(`Üzenet elküldve ide: ${targetRoom}.`);
+      } catch (err) {
+        reportError('Üzenetküldési hiba', err);
+      } finally {
+        if (sendChatBtn) sendChatBtn.disabled = false;
+      }
+    }
+
+    if (chatForm) {
+      chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitChatMessage();
+      });
+    }
+
+    if (chatMessageInput) {
+      chatMessageInput.addEventListener('keydown', async (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          await submitChatMessage();
+        }
+      });
+    }
+
+    duelOptions.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const choice = btn.getAttribute('data-duel');
+        duelOptions.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (duelResult) {
+          duelResult.textContent = `Szavazatod rögzítve: „${choice}”.`;
+        }
+        setStatus(`Napi párbaj szavazat: ${choice}.`);
+      });
+    });
+
+    quizOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const choice = opt.getAttribute('data-choice');
+        quizOptions.forEach((o) => o.setAttribute('aria-checked', String(o === opt)));
+        if (quizResult) {
+          quizResult.textContent = `Választásod rögzítve: ${opt.textContent.trim()} (${choice}).`;
+        }
+        setStatus(`Körkérdés válasz rögzítve: ${choice}.`);
+      });
+    });
+
+    const BLOCKED_POLICY_AND_ADULT_PATTERNS = [
+      /\b(p[aá]rt|politika|politik[aá]i|korm[aá]ny|ellenz[eé]k|miniszter|parlament|szavaz[aá]s|v[aá]laszt[aá]s|kamp[aá]ny|minisztereln[oö]k|fidesz|tisza|dk|mi\s*haz[aá]nk|mkkp)\b/i,
+      /\b(porn[oó]|xxx|erotik[aá]s|szex|meztelen|18\+|nsfw|fetis)\b/i
+    ];
+
+    function violatesContentRules(title, summary) {
+      const combined = `${title || ''} ${summary || ''}`.trim();
+      return BLOCKED_POLICY_AND_ADULT_PATTERNS.some((rx) => rx.test(combined));
+    }
+
+    const magForm = document.getElementById('magForm');
+    const magTagSelect = document.getElementById('magTagSelect');
+    const magTitleInput = document.getElementById('magTitleInput');
+    const magSummaryInput = document.getElementById('magSummaryInput');
+    const publishMagBtn = document.getElementById('publishMagBtn');
+    const magGrid = document.getElementById('magGrid');
+
+    function renderMagazinePosts(posts) {
+      if (!magGrid || !Array.isArray(posts) || posts.length === 0) return;
+
+      magGrid.innerHTML = '';
+      posts.forEach((post) => {
+        const article = document.createElement('article');
+        article.className = 'mag-item';
+
+        const tag = document.createElement('span');
+        tag.className = 'mag-tag';
+        tag.textContent = post.tag || 'AJÁNLÓ';
+
+        const heading = document.createElement('h3');
+        heading.textContent = post.title || 'Bejegyzés';
+
+        const body = document.createElement('p');
+        body.textContent = post.summary || '';
+
+        article.appendChild(tag);
+        article.appendChild(heading);
+        article.appendChild(body);
+
+        if (isOwner && post.id) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-secondary';
+          delBtn.style.marginTop = '10px';
+          delBtn.textContent = '🗑 Törlés';
+          delBtn.addEventListener('click', async () => {
+            const client = ensureSupabaseClient();
+            if (!client) return;
+            try {
+              const { error } = await client.from('magazine_posts').delete().eq('id', post.id);
+              if (error) throw error;
+              await loadMagazinePosts();
+              setStatus('Magazinbejegyzés törölve.');
+            } catch (err) {
+              reportError('Törlési hiba', err);
+            }
+          });
+          article.appendChild(delBtn);
+        }
+
+        magGrid.appendChild(article);
+      });
+    }
+
+    async function loadMagazinePosts() {
+      const client = ensureSupabaseClient();
+      if (!client) return;
+      try {
+        const { data, error } = await client
+          .from('magazine_posts')
+          .select('id, tag, title, summary, created_at')
+          .order('created_at', { ascending: false })
+          .limit(24);
+        if (error) throw error;
+        if (data && data.length > 0) {
+          renderMagazinePosts(data);
+        }
+      } catch (err) {
+        console.warn('Magazin bejegyzések betöltési megjegyzés:', err?.message || err);
+      }
+    }
+
+    if (magForm) {
+      magForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser || !isOwner) {
+          setStatus('Csak a tulajdonos tölthet fel bejegyzést a magazinba.');
+          return;
+        }
+        const client = ensureSupabaseClient();
+        if (!client) return reportError('Magazin hiba', 'A Supabase kliens nem érhető el.');
+
+        const tag = (magTagSelect ? magTagSelect.value : 'AJÁNLÓ').trim();
+        const title = (magTitleInput ? magTitleInput.value : '').trim();
+        const summary = (magSummaryInput ? magSummaryInput.value : '').trim();
+
+        if (!title || !summary) return;
+
+        if (violatesContentRules(title, summary)) {
+          setStatus('A bejegyzés nem tehető közzé: a Velluna politikamentes és 18+-mentes tér.');
+          return;
+        }
+
+        if (publishMagBtn) publishMagBtn.disabled = true;
         try {
-          const sessionPromise = client.auth.getSession();
-          const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('Időtúllépés (3 mp)')), 3000)
-          );
-          const { data, error } = await Promise.race([sessionPromise, timeoutPromise]);
+          const { error } = await client.from('magazine_posts').insert({
+            tag,
+            title,
+            summary,
+            author_id: currentUser.id
+          });
           if (error) throw error;
-          await updateAuthUI(data?.session?.user || null);
+
+          if (magTitleInput) magTitleInput.value = '';
+          if (magSummaryInput) magSummaryInput.value = '';
+          await loadMagazinePosts();
+          setStatus(`Új magazinbejegyzés közzétéve: „${title}”.`);
         } catch (err) {
-          console.warn('Indítási megjegyzés:', err?.message || err);
-          try {
-            await updateAuthUI(null);
-          } catch (_e) {}
-          setStatus('Készen áll – add meg az adataidat a belépéshez.');
-        }
-      })();
-    }
-    const ownerMagBox = document.getElementById('ownerMagBox');
-    const magForm = document.getElementById('magForm');
-    const magTagSelect = document.getElementById('magTagSelect');
-    const magTitleInput = document.getElementById('magTitleInput');
-    const magSummaryInput = document.getElementById('magSummaryInput');
-    const publishMagBtn = document.getElementById('publishMagBtn');
-    const magGrid = document.getElementById('magGrid');
-
-    let isOwner = false;
-
-    const DEFAULT_MAG_ITEMS = [
-      {
-        id: null,
-        tag: 'MAGAZIN & TÖRTÉNET',
-        title: 'Esti történetek és gondolatok',
-        summary: 'Oszd meg a saját írásaidat, idézeteidet és élményeidet a Kreatív sarok vagy az Esti gondolatok szobában.'
-      },
-      {
-        id: null,
-        tag: 'ZENE & FILM',
-        title: 'Kedvenc dallamok és filmek',
-        summary: 'Hallgasd a Best FM adását, és ajánlj zenét, sorozatot vagy filmet a többieknek.'
-      },
-      {
-        id: null,
-        tag: 'KÖZÖSSÉG',
-        title: 'Nyugodt, barátságos társalgás',
-        summary: 'Saját becenévvel, idézettel és bemutatkozással alakíthatod a profilodat versengés nélkül.'
-      }
-    ];
-
-    const BLOCKED_POLICY_AND_ADULT_PATTERNS = [
-      /\b(parlament|miniszterelnok|miniszterelnök|orszaggyules|országgyűlés|kampany|kampány|valasztas|választás|ellenzek|ellenzék|kormanysajto|kormánysajtó|politika|politikai|part|párt|fidesz|dk|tisza|mi hazank|mi hazánk|mszp|jobbik|lmp|momentum)\b/i,
-      /\b(porn|porno|pornó|erotika|erotikus|xxx|nsfw|18\+|szex|szexuális|szexualis|meztelen)\b/i
-    ];
-
-    function violatesContentPolicy(text) {
-      const clean = (text || '').trim();
-      return BLOCKED_POLICY_AND_ADULT_PATTERNS.some((rx) => rx.test(clean));
-    }
-
-    function syncOwnerMagUI() {
-      if (ownerMagBox) {
-        ownerMagBox.style.display = currentUser && isOwner ? 'block' : 'none';
-      }
-    }
-
-    function renderMagazinePosts(dbPosts) {
-      if (!magGrid) return;
-      magGrid.innerHTML = '';
-
-      const combined = [...(dbPosts || []), ...DEFAULT_MAG_ITEMS];
-
-      combined.forEach((post) => {
-        const article = document.createElement('article');
-        article.className = 'mag-item';
-
-        const tagSpan = document.createElement('span');
-        tagSpan.className = 'mag-tag';
-        tagSpan.textContent = post.tag || 'MAGAZIN';
-
-        const h3 = document.createElement('h3');
-        h3.textContent = post.title || '';
-
-        const p = document.createElement('p');
-        p.textContent = post.summary || '';
-
-        article.appendChild(tagSpan);
-        article.appendChild(h3);
-        article.appendChild(p);
-
-        if (post.id && currentUser && isOwner) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn-secondary';
-          delBtn.style.marginTop = '10px';
-          delBtn.textContent = '🗑 Törlés';
-          delBtn.addEventListener('click', async () => {
-            const c = ensureSupabaseClient();
-            if (!c) return;
-            const { error } = await c.from('magazine_posts').delete().eq('id', post.id);
-            if (error) {
-              reportError('Magazin bejegyzés törlési hiba', error);
-              return;
-            }
-            await loadMagazinePosts();
-            setStatus('Magazinbejegyzés törölve.');
-          });
-          article.appendChild(delBtn);
-        }
-
-        magGrid.appendChild(article);
-      });
-    }
-
-    async function loadMagazinePosts() {
-      const c = ensureSupabaseClient();
-      if (!c) {
-        renderMagazinePosts([]);
-        return;
-      }
-
-      const { data, error } = await c
-        .from('magazine_posts')
-        .select('id, tag, title, summary, author_nick, created_at')
-        .order('created_at', { ascending: false })
-        .limit(30);
-
-      if (error) {
-        console.warn('Magazin betöltési megjegyzés:', error.message);
-        renderMagazinePosts([]);
-        return;
-      }
-
-      renderMagazinePosts(data || []);
-    }
-
-    const origLoadUserProfile = loadUserProfile;
-    loadUserProfile = async function (user) {
-      isOwner = false;
-      await origLoadUserProfile(user);
-      if (user) {
-        const c = ensureSupabaseClient();
-        if (c) {
-          const { data } = await c
-            .from('profiles')
-            .select('role')
-            .eq('id', user.id)
-            .maybeSingle();
-          isOwner = data?.role === 'owner';
-        }
-      }
-      syncOwnerMagUI();
-      await loadMagazinePosts();
-    };
-
-    if (magForm) {
-      magForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!currentUser || !isOwner) {
-          setStatus('Csak a tulajdonosi fiók tölthet fel magazinbejegyzést.');
-          return;
-        }
-        const c = ensureSupabaseClient();
-        if (!c) {
-          setStatus('A Supabase kliens nem érhető el.');
-          return;
-        }
-
-        const tag = (magTagSelect?.value || 'MAGAZIN & TÖRTÉNET').trim();
-        const title = (magTitleInput?.value || '').trim();
-        const summary = (magSummaryInput?.value || '').trim();
-
-        if (!title || !summary) return;
-
-        if (violatesContentPolicy(`${title} ${summary}`)) {
-          setStatus('A bejegyzés nem tehető közzé: a Velluna politikamentes és 18+-mentes tér.');
-          return;
-        }
-
-        if (publishMagBtn) publishMagBtn.disabled = true;
-        try {
-          const { error } = await c.from('magazine_posts').insert({
-            tag,
-            title,
-            summary,
-            author_id: currentUser.id,
-            author_nick: getDisplayNickname()
-          });
-
-          if (error) {
-            reportError('Magazin feltöltési hiba', error);
-            return;
-          }
-
-          if (magTitleInput) magTitleInput.value = '';
-          if (magSummaryInput) magSummaryInput.value = '';
-          await loadMagazinePosts();
-          setStatus(`Új magazinbejegyzés közzétéve: „${title}”.`);
-        } finally {
-          if (publishMagBtn) publishMagBtn.disabled = false;
-        }
-      });
-    }
-const ownerMagBox = document.getElementById('ownerMagBox');
-    const magForm = document.getElementById('magForm');
-    const magTagSelect = document.getElementById('magTagSelect');
-    const magTitleInput = document.getElementById('magTitleInput');
-    const magSummaryInput = document.getElementById('magSummaryInput');
-    const publishMagBtn = document.getElementById('publishMagBtn');
-    const magGrid = document.getElementById('magGrid');
-
-    let isOwner = false;
-
-    const DEFAULT_MAG_ITEMS = [
-      {
-        id: null,
-        tag: 'MAGAZIN & TÖRTÉNET',
-        title: 'Esti történetek és gondolatok',
-        summary: 'Oszd meg a saját írásaidat, idézeteidet és élményeidet a Kreatív sarok vagy az Esti gondolatok szobában.'
-      },
-      {
-        id: null,
-        tag: 'ZENE & FILM',
-        title: 'Kedvenc dallamok és filmek',
-        summary: 'Hallgasd a Best FM adását, és ajánlj zenét, sorozatot vagy filmet a többieknek.'
-      },
-      {
-        id: null,
-        tag: 'KÖZÖSSÉG',
-        title: 'Nyugodt, barátságos társalgás',
-        summary: 'Saját becenévvel, idézettel és bemutatkozással alakíthatod a profilodat versengés nélkül.'
-      }
-    ];
-
-    const BLOCKED_POLICY_AND_ADULT_PATTERNS = [
-      /\b(parlament|miniszterelnok|miniszterelnök|orszaggyules|országgyűlés|kampany|kampány|valasztas|választás|ellenzek|ellenzék|kormanysajto|kormánysajtó|politika|politikai|part|párt|fidesz|dk|tisza|mi hazank|mi hazánk|mszp|jobbik|lmp|momentum)\b/i,
-      /\b(porn|porno|pornó|erotika|erotikus|xxx|nsfw|18\+|szex|szexuális|szexualis|meztelen)\b/i
-    ];
-
-    function violatesContentPolicy(text) {
-      const clean = (text || '').trim();
-      return BLOCKED_POLICY_AND_ADULT_PATTERNS.some((rx) => rx.test(clean));
-    }
-
-    function syncOwnerMagUI() {
-      if (ownerMagBox) {
-        ownerMagBox.style.display = currentUser && isOwner ? 'block' : 'none';
-      }
-    }
-
-    function renderMagazinePosts(dbPosts) {
-      if (!magGrid) return;
-      magGrid.innerHTML = '';
-
-      const combined = [...(dbPosts || []), ...DEFAULT_MAG_ITEMS];
-
-      combined.forEach((post) => {
-        const article = document.createElement('article');
-        article.className = 'mag-item';
-
-        const tagSpan = document.createElement('span');
-        tagSpan.className = 'mag-tag';
-        tagSpan.textContent = post.tag || 'MAGAZIN';
-
-        const h3 = document.createElement('h3');
-        h3.textContent = post.title || '';
-
-        const p = document.createElement('p');
-        p.textContent = post.summary || '';
-
-        article.appendChild(tagSpan);
-        article.appendChild(h3);
-        article.appendChild(p);
-
-        if (post.id && currentUser && isOwner) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn-secondary';
-          delBtn.style.marginTop = '10px';
-          delBtn.textContent = '🗑 Törlés';
-          delBtn.addEventListener('click', async () => {
-            const c = ensureSupabaseClient();
-            if (!c) return;
-            const { error } = await c.from('magazine_posts').delete().eq('id', post.id);
-            if (error) {
-              reportError('Magazin bejegyzés törlési hiba', error);
-              return;
-            }
-            await loadMagazinePosts();
-            setStatus('Magazinbejegyzés törölve.');
-          });
-          article.appendChild(delBtn);
-        }
-
-        magGrid.appendChild(article);
-      });
-    }
-
-    async function loadMagazinePosts() {
-      const c = ensureSupabaseClient();
-      if (!c) {
-        renderMagazinePosts([]);
-        return;
-      }
-
-      const { data, error } = await c
-        .from('magazine_posts')
-        .select('id, tag, title, summary, author_nick, created_at')
-        .order('created_at', { ascending: false })
-        .limit(30);
-
-      if (error) {
-        console.warn('Magazin betöltési megjegyzés:', error.message);
-        renderMagazinePosts([]);
-        return;
-      }
-
-      renderMagazinePosts(data || []);
-    }
-
-    const origLoadUserProfile = loadUserProfile;
-    loadUserProfile = async function (user) {
-      isOwner = false;
-      await origLoadUserProfile(user);
-      if (user) {
-        const c = ensureSupabaseClient();
-        if (c) {
-          const { data } = await c
-            .from('profiles')
-            .select('role')
-            .eq('id', user.id)
-            .maybeSingle();
-          isOwner = data?.role === 'owner';
-        }
-      }
-      syncOwnerMagUI();
-      await loadMagazinePosts();
-    };
-
-    if (magForm) {
-      magForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!currentUser || !isOwner) {
-          setStatus('Csak a tulajdonosi fiók tölthet fel magazinbejegyzést.');
-          return;
-        }
-        const c = ensureSupabaseClient();
-        if (!c) {
-          setStatus('A Supabase kliens nem érhető el.');
-          return;
-        }
-
-        const tag = (magTagSelect?.value || 'MAGAZIN & TÖRTÉNET').trim();
-        const title = (magTitleInput?.value || '').trim();
-        const summary = (magSummaryInput?.value || '').trim();
-
-        if (!title || !summary) return;
-
-        if (violatesContentPolicy(`${title} ${summary}`)) {
-          setStatus('A bejegyzés nem tehető közzé: a Velluna politikamentes és 18+-mentes tér.');
-          return;
-        }
-
-        if (publishMagBtn) publishMagBtn.disabled = true;
-        try {
-          const { error } = await c.from('magazine_posts').insert({
-            tag,
-            title,
-            summary,
-            author_id: currentUser.id,
-            author_nick: getDisplayNickname()
-          });
-
-          if (error) {
-            reportError('Magazin feltöltési hiba', error);
-            return;
-          }
-
-          if (magTitleInput) magTitleInput.value = '';
-          if (magSummaryInput) magSummaryInput.value = '';
-          await loadMagazinePosts();
-          setStatus(`Új magazinbejegyzés közzétéve: „${title}”.`);
+          reportError('Magazin feltöltési hiba', err);
         } finally {
           if (publishMagBtn) publishMagBtn.disabled = false;
         }
       });
     }
 
-    loadMagazinePosts();
-    
+    (async () => {
+      const client = ensureSupabaseClient();
+      await loadRoomMessages();
+      await loadMagazinePosts();
+
+      if (!client) {
+        await updateAuthUI(null);
+        setStatus('Készen áll – jelentkezz be vagy válassz szobát.');
+        return;
+      }
+
+      try {
+        const sessionPromise = client.auth.getSession();
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Időtúllépés (3 mp)')), 3000)
+        );
+        const { data, error } = await Promise.race([sessionPromise, timeoutPromise]);
+        if (error) throw error;
+        await updateAuthUI(data?.session?.user || null);
+      } catch (err) {
+        console.warn('Indítási megjegyzés:', err?.message || err);
+        try {
+          await updateAuthUI(null);
+        } catch (_e) {}
+        setStatus('Készen áll – add meg az adataidat a belépéshez.');
+      }
+    })();
   </script>
 </body>
 </html>
