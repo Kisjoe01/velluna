@@ -542,4 +542,71 @@
       </div>
     </section>
 
-    <div id="panel-feed" role
+    <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <section class="card" aria-labelledby="composer-heading">
+        <h2 id="composer-heading">Új bejegyzés írása</h2>
+        <form id="postForm">
+          <div class="form-row">
+            <div>
+              <label for="postRoom">Vibe-szoba</label>
+              <select id="postRoom">
+                <option value="Esti gondolatok">🌙 Esti gondolatok</option>
+                <option value="Kreatív sarok">✍️ Kreatív sarok</option>
+                <option value="Zene és film">🎧 Zene és film</option>
+                <option value="Közösségi beszélgetés">💬 Közösségi beszélgetés</option>
+              </select>
+            </div>
+            <div>
+              <label for="postMood">Hangulatjelző</label>
+              <select id="postMood">
+                <option value="✨ Nyugodt">✨ Nyugodt</option>
+                <option value="🌙 Esti">🌙 Esti</option>
+                <option value="💡 Ötletelős">💡 Ötletelős</option>
+                <option value="💜 Barátságos">💜 Barátságos</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="postText">Bejegyzés szövege</label>
+            <textarea id="postText" maxlength="1000" placeholder="Írd le a gondolatodat, történetedet vagy kérdésedet..." required></textarea>
+          </div>
+          <div class="btn-row" style="margin-top: 12px;">
+            <button type="submit" class="btn" id="publishPostBtn">Közzététel</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="rooms-heading">
+        <h2 id="rooms-heading" class="sr-only">Szobák szűrése</h2>
+        <div class="rooms-bar" id="roomsBar">
+          <button type="button" class="room-btn" data-room="Összes" aria-pressed="true">✨ Összes szoba</button>
+          <button type="button" class="room-btn" data-room="Esti gondolatok" aria-pressed="false">🌙 Esti gondolatok</button>
+          <button type="button" class="room-btn" data-room="Kreatív sarok" aria-pressed="false">✍️ Kreatív sarok</button>
+          <button type="button" class="room-btn" data-room="Zene és film" aria-pressed="false">🎧 Zene és film</button>
+          <button type="button" class="room-btn" data-room="Közösségi beszélgetés" aria-pressed="false">💬 Közösségi beszélgetés</button>
+        </div>
+      </section>
+
+      <section id="postsContainer" aria-label="Bejegyzések listája"></section>
+    </div>
+
+    <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <section class="card" aria-labelledby="quiz-title">
+        <h2 id="quiz-title">Napi közösségi kérdés és villámkvíz</h2>
+        <p style="margin-bottom: 14px;">Milyen közösségi élmény hiányzik neked leginkább a mai online terekből?</p>
+        <div role="radiogroup" aria-label="Válaszlehetőségek" id="quizOptions">
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="A">A) Személyesebb, saját ízlésre formálható profilok</button>
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="B">B) Zajtalan, reklámmentes, barátságos beszélgetések</button>
+          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="C">C) Közös játékok, kvízek és kreatív megosztások</button>
+        </div>
+        <p id="quizResult" class="status-banner" role="status" aria-live="polite">Még nem választottál – kattints egy lehetőségre a szavazáshoz.</p>
+      </section>
+    </div>
+
+    <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+      <section class="card" aria-labelledby="profile-title">
+        <h2 id="profile-title">Saját profilom</h2>
+        <form id="profileForm">
+          <div class="form-row">
+            <div>
+              <label for="profileNick">Megjelen
