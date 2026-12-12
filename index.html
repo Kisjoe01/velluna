@@ -307,6 +307,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .btn-secondary {
@@ -321,6 +322,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .btn-row {
@@ -576,6 +578,7 @@
         <div class="btn-row">
           <button type="button" class="btn" id="radioToggleBtn" aria-pressed="false">▶ Best FM bekapcsolása</button>
           <button type="button" class="btn-secondary" id="radioStopBtn">⏹ Kikapcsolás</button>
+          <a class="btn-secondary" href="https://bestfmbudapest.hu/" target="_blank" rel="noopener noreferrer">↗ Best FM weboldal</a>
         </div>
       </div>
       <div style="margin-top: 12px;">
@@ -650,23 +653,3 @@
             <div>
               <label for="chatNickPreview">Megjelenő beceneved</label>
               <input type="text" id="chatNickPreview" readonly value="Velluna Tag" />
-            </div>
-          </div>
-          <div>
-            <label for="chatMessageInput">Üzenet szövege</label>
-            <textarea id="chatMessageInput" maxlength="600" placeholder="Írj üzenetet a kiválasztott szobába..." required></textarea>
-          </div>
-          <div class="btn-row" style="margin-top: 12px;">
-            <button type="submit" class="btn" id="sendChatBtn">Üzenet küldése</button>
-          </div>
-        </form>
-      </section>
-    </div>
-
-    <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
-      <section class="card" aria-labelledby="quiz-title">
-        <h2 id="quiz-title">Napi közösségi kérdés és villámkvíz</h2>
-        <p style="margin-bottom: 14px;">Milyen közösségi élmény hiányzik neked leginkább a mai online terekből?</p>
-        <div role="radiogroup" aria-label="Válaszlehetőségek" id="quizOptions">
-          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="A">A) Személyesebb, saját ízlésre formálható profilok</button>
-          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="B">B)
