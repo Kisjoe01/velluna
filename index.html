@@ -720,9 +720,41 @@
         </form>
       </section>
 
-      <section class="card" aria-labelledby="mag-heading">
+     <section class="card" aria-labelledby="mag-heading">
         <h2 id="mag-heading">Közösségi rovatok és ajánlók</h2>
-        <div class="mag-grid">
+        <p style="color: var(--text-muted); margin-bottom: 14px;">
+          Politikamentes, 18+-mentes közösségi magazinrovatok: történetek, zene, film és nyugodt ajánlók.
+        </p>
+
+        <div id="ownerMagBox" style="display: none; margin-bottom: 18px; padding: 16px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border);">
+          <h3 style="font-size: 1.05rem; color: var(--accent-mint); margin-bottom: 10px;">👑 Tulajdonosi feltöltés a magazinba</h3>
+          <form id="magForm">
+            <div class="form-row">
+              <div>
+                <label for="magTagSelect">Rovat / címke</label>
+                <select id="magTagSelect">
+                  <option value="MAGAZIN & TÖRTÉNET">MAGAZIN & TÖRTÉNET</option>
+                  <option value="ZENE & FILM">ZENE & FILM</option>
+                  <option value="KÖZÖSSÉG">KÖZÖSSÉG</option>
+                  <option value="AJÁNLÓ">AJÁNLÓ</option>
+                </select>
+              </div>
+              <div>
+                <label for="magTitleInput">Cím</label>
+                <input type="text" id="magTitleInput" maxlength="120" placeholder="Pl. Csendes esti ajánló" required />
+              </div>
+            </div>
+            <div>
+              <label for="magSummaryInput">Rövid írás vagy ajánló (politikamentes, 18+-mentes)</label>
+              <textarea id="magSummaryInput" maxlength="1200" placeholder="Írd le a bejegyzés szövegét..." required></textarea>
+            </div>
+            <div class="btn-row" style="margin-top: 12px;">
+              <button type="submit" class="btn" id="publishMagBtn">Közzététel a magazinban</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="mag-grid" id="magGrid">
           <article class="mag-item">
             <span class="mag-tag">MAGAZIN & TÖRTÉNET</span>
             <h3>Esti történetek és gondolatok</h3>
@@ -764,59 +796,6 @@
         <p id="quizResult" class="status-banner" role="status" aria-live="polite">Még nem választottál – kattints egy lehetőségre a szavazáshoz.</p>
       </section>
     </div>
-
-    <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
-      <section class="card" aria-labelledby="profile-title">
-        <h2 id="profile-title">Saját profilom</h2>
-        <form id="profileForm">
-          <div class="form-row">
-            <div>
-              <label for="profileNick">Megjelenített név (becenév)</label>
-              <input type="text" id="profileNick" maxlength="30" placeholder="Pl. Velluna Tag" />
-            </div>
-            <div>
-              <label for="profileQuote">Kedvenc mottó vagy idézet</label>
-              <input type="text" id="profileQuote" maxlength="120" placeholder="Pl. Egy jó szó is elég egy jobb estéhez." />
-            </div>
-          </div>
-          <div class="form-row">
-            <div>
-              <label for="profileAvatarFile">Profilkép feltöltése (JPG, PNG, WEBP, max. 2 MB)</label>
-              <input type="file" id="profileAvatarFile" accept="image/jpeg,image/png,image/webp,image/gif" />
-            </div>
-          </div>
-          <div>
-            <label for="profileBio">Bemutatkozás</label>
-            <textarea id="profileBio" maxlength="400" placeholder="Írj magadról néhány sort..."></textarea>
-          </div>
-          <div class="btn-row" style="margin-top: 12px;">
-            <button type="submit" class="btn">Profil mentése</button>
-          </div>
-        </form>
-        <p id="profileSavedMsg" class="status-banner" style="display: none;" role="status" aria-live="polite">A profilbeállításaid mentve.</p>
-
-        <div class="profile-preview" id="profilePreview" aria-label="Mentett profil előnézete">
-          <img id="previewAvatarImg" class="avatar-img" alt="Profilkép" hidden />
-          <span id="previewAvatarFallback" class="avatar-placeholder" aria-hidden="true">V</span>
-          <div class="profile-preview-text">
-            <h3 id="previewNick">Velluna Tag</h3>
-            <p class="profile-quote" id="previewQuote" hidden></p>
-            <p class="profile-bio" id="previewBio">Még nincs kitöltött bemutatkozás.</p>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
-      <section class="card" aria-labelledby="rules-title">
-        <h2 id="rules-title">Közösségi szabályzat és működési elvek</h2>
-        <ul style="padding-left: 20px; display: grid; gap: 10px;">
-          <li><strong>Ingyenesség és bevételmentesség:</strong> A Velluna ingyenes közösségi térként tervezett, személyes bevételszerzés nélkül.</li>
-          <li><strong>Tiszteletteljes hangnem:</strong> Személyeskedés, zaklatás, gyűlöletbeszéd és kéretlen reklám nem engedélyezett.</li>
-          <li><strong>Szerzői jogok:</strong> Csak olyan szöveget, idézetet vagy tartalmat ossz meg, amelyre van jogosultságod, vagy megfelelően megjelölöd a forrást.</li>
-          <li><strong>Bejelentés:</strong> Bármely bejegyzésnél vagy hozzászólásnál jelezheted, ha valami sérti a közösségi elveket.</li>
-        </ul>
-      </section>
     </div>
   </main>
 
@@ -1685,6 +1664,377 @@
         }
       })();
     }
+    const ownerMagBox = document.getElementById('ownerMagBox');
+    const magForm = document.getElementById('magForm');
+    const magTagSelect = document.getElementById('magTagSelect');
+    const magTitleInput = document.getElementById('magTitleInput');
+    const magSummaryInput = document.getElementById('magSummaryInput');
+    const publishMagBtn = document.getElementById('publishMagBtn');
+    const magGrid = document.getElementById('magGrid');
+
+    let isOwner = false;
+
+    const DEFAULT_MAG_ITEMS = [
+      {
+        id: null,
+        tag: 'MAGAZIN & TÖRTÉNET',
+        title: 'Esti történetek és gondolatok',
+        summary: 'Oszd meg a saját írásaidat, idézeteidet és élményeidet a Kreatív sarok vagy az Esti gondolatok szobában.'
+      },
+      {
+        id: null,
+        tag: 'ZENE & FILM',
+        title: 'Kedvenc dallamok és filmek',
+        summary: 'Hallgasd a Best FM adását, és ajánlj zenét, sorozatot vagy filmet a többieknek.'
+      },
+      {
+        id: null,
+        tag: 'KÖZÖSSÉG',
+        title: 'Nyugodt, barátságos társalgás',
+        summary: 'Saját becenévvel, idézettel és bemutatkozással alakíthatod a profilodat versengés nélkül.'
+      }
+    ];
+
+    const BLOCKED_POLICY_AND_ADULT_PATTERNS = [
+      /\b(parlament|miniszterelnok|miniszterelnök|orszaggyules|országgyűlés|kampany|kampány|valasztas|választás|ellenzek|ellenzék|kormanysajto|kormánysajtó|politika|politikai|part|párt|fidesz|dk|tisza|mi hazank|mi hazánk|mszp|jobbik|lmp|momentum)\b/i,
+      /\b(porn|porno|pornó|erotika|erotikus|xxx|nsfw|18\+|szex|szexuális|szexualis|meztelen)\b/i
+    ];
+
+    function violatesContentPolicy(text) {
+      const clean = (text || '').trim();
+      return BLOCKED_POLICY_AND_ADULT_PATTERNS.some((rx) => rx.test(clean));
+    }
+
+    function syncOwnerMagUI() {
+      if (ownerMagBox) {
+        ownerMagBox.style.display = currentUser && isOwner ? 'block' : 'none';
+      }
+    }
+
+    function renderMagazinePosts(dbPosts) {
+      if (!magGrid) return;
+      magGrid.innerHTML = '';
+
+      const combined = [...(dbPosts || []), ...DEFAULT_MAG_ITEMS];
+
+      combined.forEach((post) => {
+        const article = document.createElement('article');
+        article.className = 'mag-item';
+
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'mag-tag';
+        tagSpan.textContent = post.tag || 'MAGAZIN';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = post.title || '';
+
+        const p = document.createElement('p');
+        p.textContent = post.summary || '';
+
+        article.appendChild(tagSpan);
+        article.appendChild(h3);
+        article.appendChild(p);
+
+        if (post.id && currentUser && isOwner) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-secondary';
+          delBtn.style.marginTop = '10px';
+          delBtn.textContent = '🗑 Törlés';
+          delBtn.addEventListener('click', async () => {
+            const c = ensureSupabaseClient();
+            if (!c) return;
+            const { error } = await c.from('magazine_posts').delete().eq('id', post.id);
+            if (error) {
+              reportError('Magazin bejegyzés törlési hiba', error);
+              return;
+            }
+            await loadMagazinePosts();
+            setStatus('Magazinbejegyzés törölve.');
+          });
+          article.appendChild(delBtn);
+        }
+
+        magGrid.appendChild(article);
+      });
+    }
+
+    async function loadMagazinePosts() {
+      const c = ensureSupabaseClient();
+      if (!c) {
+        renderMagazinePosts([]);
+        return;
+      }
+
+      const { data, error } = await c
+        .from('magazine_posts')
+        .select('id, tag, title, summary, author_nick, created_at')
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (error) {
+        console.warn('Magazin betöltési megjegyzés:', error.message);
+        renderMagazinePosts([]);
+        return;
+      }
+
+      renderMagazinePosts(data || []);
+    }
+
+    const origLoadUserProfile = loadUserProfile;
+    loadUserProfile = async function (user) {
+      isOwner = false;
+      await origLoadUserProfile(user);
+      if (user) {
+        const c = ensureSupabaseClient();
+        if (c) {
+          const { data } = await c
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .maybeSingle();
+          isOwner = data?.role === 'owner';
+        }
+      }
+      syncOwnerMagUI();
+      await loadMagazinePosts();
+    };
+
+    if (magForm) {
+      magForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser || !isOwner) {
+          setStatus('Csak a tulajdonosi fiók tölthet fel magazinbejegyzést.');
+          return;
+        }
+        const c = ensureSupabaseClient();
+        if (!c) {
+          setStatus('A Supabase kliens nem érhető el.');
+          return;
+        }
+
+        const tag = (magTagSelect?.value || 'MAGAZIN & TÖRTÉNET').trim();
+        const title = (magTitleInput?.value || '').trim();
+        const summary = (magSummaryInput?.value || '').trim();
+
+        if (!title || !summary) return;
+
+        if (violatesContentPolicy(`${title} ${summary}`)) {
+          setStatus('A bejegyzés nem tehető közzé: a Velluna politikamentes és 18+-mentes tér.');
+          return;
+        }
+
+        if (publishMagBtn) publishMagBtn.disabled = true;
+        try {
+          const { error } = await c.from('magazine_posts').insert({
+            tag,
+            title,
+            summary,
+            author_id: currentUser.id,
+            author_nick: getDisplayNickname()
+          });
+
+          if (error) {
+            reportError('Magazin feltöltési hiba', error);
+            return;
+          }
+
+          if (magTitleInput) magTitleInput.value = '';
+          if (magSummaryInput) magSummaryInput.value = '';
+          await loadMagazinePosts();
+          setStatus(`Új magazinbejegyzés közzétéve: „${title}”.`);
+        } finally {
+          if (publishMagBtn) publishMagBtn.disabled = false;
+        }
+      });
+    }
+const ownerMagBox = document.getElementById('ownerMagBox');
+    const magForm = document.getElementById('magForm');
+    const magTagSelect = document.getElementById('magTagSelect');
+    const magTitleInput = document.getElementById('magTitleInput');
+    const magSummaryInput = document.getElementById('magSummaryInput');
+    const publishMagBtn = document.getElementById('publishMagBtn');
+    const magGrid = document.getElementById('magGrid');
+
+    let isOwner = false;
+
+    const DEFAULT_MAG_ITEMS = [
+      {
+        id: null,
+        tag: 'MAGAZIN & TÖRTÉNET',
+        title: 'Esti történetek és gondolatok',
+        summary: 'Oszd meg a saját írásaidat, idézeteidet és élményeidet a Kreatív sarok vagy az Esti gondolatok szobában.'
+      },
+      {
+        id: null,
+        tag: 'ZENE & FILM',
+        title: 'Kedvenc dallamok és filmek',
+        summary: 'Hallgasd a Best FM adását, és ajánlj zenét, sorozatot vagy filmet a többieknek.'
+      },
+      {
+        id: null,
+        tag: 'KÖZÖSSÉG',
+        title: 'Nyugodt, barátságos társalgás',
+        summary: 'Saját becenévvel, idézettel és bemutatkozással alakíthatod a profilodat versengés nélkül.'
+      }
+    ];
+
+    const BLOCKED_POLICY_AND_ADULT_PATTERNS = [
+      /\b(parlament|miniszterelnok|miniszterelnök|orszaggyules|országgyűlés|kampany|kampány|valasztas|választás|ellenzek|ellenzék|kormanysajto|kormánysajtó|politika|politikai|part|párt|fidesz|dk|tisza|mi hazank|mi hazánk|mszp|jobbik|lmp|momentum)\b/i,
+      /\b(porn|porno|pornó|erotika|erotikus|xxx|nsfw|18\+|szex|szexuális|szexualis|meztelen)\b/i
+    ];
+
+    function violatesContentPolicy(text) {
+      const clean = (text || '').trim();
+      return BLOCKED_POLICY_AND_ADULT_PATTERNS.some((rx) => rx.test(clean));
+    }
+
+    function syncOwnerMagUI() {
+      if (ownerMagBox) {
+        ownerMagBox.style.display = currentUser && isOwner ? 'block' : 'none';
+      }
+    }
+
+    function renderMagazinePosts(dbPosts) {
+      if (!magGrid) return;
+      magGrid.innerHTML = '';
+
+      const combined = [...(dbPosts || []), ...DEFAULT_MAG_ITEMS];
+
+      combined.forEach((post) => {
+        const article = document.createElement('article');
+        article.className = 'mag-item';
+
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'mag-tag';
+        tagSpan.textContent = post.tag || 'MAGAZIN';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = post.title || '';
+
+        const p = document.createElement('p');
+        p.textContent = post.summary || '';
+
+        article.appendChild(tagSpan);
+        article.appendChild(h3);
+        article.appendChild(p);
+
+        if (post.id && currentUser && isOwner) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-secondary';
+          delBtn.style.marginTop = '10px';
+          delBtn.textContent = '🗑 Törlés';
+          delBtn.addEventListener('click', async () => {
+            const c = ensureSupabaseClient();
+            if (!c) return;
+            const { error } = await c.from('magazine_posts').delete().eq('id', post.id);
+            if (error) {
+              reportError('Magazin bejegyzés törlési hiba', error);
+              return;
+            }
+            await loadMagazinePosts();
+            setStatus('Magazinbejegyzés törölve.');
+          });
+          article.appendChild(delBtn);
+        }
+
+        magGrid.appendChild(article);
+      });
+    }
+
+    async function loadMagazinePosts() {
+      const c = ensureSupabaseClient();
+      if (!c) {
+        renderMagazinePosts([]);
+        return;
+      }
+
+      const { data, error } = await c
+        .from('magazine_posts')
+        .select('id, tag, title, summary, author_nick, created_at')
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (error) {
+        console.warn('Magazin betöltési megjegyzés:', error.message);
+        renderMagazinePosts([]);
+        return;
+      }
+
+      renderMagazinePosts(data || []);
+    }
+
+    const origLoadUserProfile = loadUserProfile;
+    loadUserProfile = async function (user) {
+      isOwner = false;
+      await origLoadUserProfile(user);
+      if (user) {
+        const c = ensureSupabaseClient();
+        if (c) {
+          const { data } = await c
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .maybeSingle();
+          isOwner = data?.role === 'owner';
+        }
+      }
+      syncOwnerMagUI();
+      await loadMagazinePosts();
+    };
+
+    if (magForm) {
+      magForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser || !isOwner) {
+          setStatus('Csak a tulajdonosi fiók tölthet fel magazinbejegyzést.');
+          return;
+        }
+        const c = ensureSupabaseClient();
+        if (!c) {
+          setStatus('A Supabase kliens nem érhető el.');
+          return;
+        }
+
+        const tag = (magTagSelect?.value || 'MAGAZIN & TÖRTÉNET').trim();
+        const title = (magTitleInput?.value || '').trim();
+        const summary = (magSummaryInput?.value || '').trim();
+
+        if (!title || !summary) return;
+
+        if (violatesContentPolicy(`${title} ${summary}`)) {
+          setStatus('A bejegyzés nem tehető közzé: a Velluna politikamentes és 18+-mentes tér.');
+          return;
+        }
+
+        if (publishMagBtn) publishMagBtn.disabled = true;
+        try {
+          const { error } = await c.from('magazine_posts').insert({
+            tag,
+            title,
+            summary,
+            author_id: currentUser.id,
+            author_nick: getDisplayNickname()
+          });
+
+          if (error) {
+            reportError('Magazin feltöltési hiba', error);
+            return;
+          }
+
+          if (magTitleInput) magTitleInput.value = '';
+          if (magSummaryInput) magSummaryInput.value = '';
+          await loadMagazinePosts();
+          setStatus(`Új magazinbejegyzés közzétéve: „${title}”.`);
+        } finally {
+          if (publishMagBtn) publishMagBtn.disabled = false;
+        }
+      });
+    }
+
+    loadMagazinePosts();
+    
   </script>
 </body>
 </html>
