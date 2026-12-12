@@ -879,7 +879,7 @@
       radioStreamUrl.value = DEFAULT_RADIO_URL;
     }
 
-    let supabase = null;
+    let supabaseClient = null;
     let currentUser = null;
     let currentNickname = '';
     let currentAvatarUrl = '';
@@ -935,14 +935,14 @@
       setStatus(`${prefix}: ${msg}`);
     }
 
-    function ensureSupabaseClient() {
-      if (supabase) return supabase;
-      if (window.supabase && typeof window.supabase.createClient === 'function') {
-        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-        return supabase;
-      }
-      return null;
-    }
+   function ensureSupabaseClient() {
+  if (supabaseClient) return supabaseClient;
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    return supabaseClient;
+  }
+  return null;
+}
 
     function syncSoundButton() {
       if (!toggleSoundBtn) return;
