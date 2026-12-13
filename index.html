@@ -7,32 +7,44 @@
   <link rel="icon" href="data:," />
   <style>
     :root {
-      --bg-dark: #0a0f24;
-      --bg-card: #131b3b;
-      --bg-elevated: #1b254e;
-      --lavender: #9e7cf7;
-      --lavender-soft: #cbbaff;
-      --accent-mint: #5ce1c6;
-      --accent-pink: #ff6fb5;
-      --text-main: #f5f7ff;
-      --text-muted: #b6c0e6;
-      --border: rgba(158, 124, 247, 0.32);
-      --focus-color: #ffe066;
+      --bg-canvas-1: #9b88b8;
+      --bg-canvas-2: #d8dee9;
+      --bg-canvas-3: #c8b8d8;
+      --shell-bg: #ffffff;
+      --card-blue: #dce8fc;
+      --card-cream: #fbf4dc;
+      --card-mint: #dff7f0;
+      --card-lavender: #ebe3ff;
+      --surface-soft: #f5f6fa;
+      --surface-muted: #eef0f5;
+      --pill-dark: #14151a;
+      --pill-pink: #ff6fb5;
+      --pill-purple: #c5a8ff;
+      --text-main: #181a20;
+      --text-muted: #767b8d;
+      --border-soft: rgba(24, 26, 32, 0.08);
+      --focus-color: #2c4cff;
       --font-scale: 1;
-      --radius: 16px;
+      --radius-shell: 32px;
+      --radius-card: 22px;
+      --radius-pill: 999px;
     }
 
     body.high-contrast {
-      --bg-dark: #000000;
-      --bg-card: #0d1226;
-      --bg-elevated: #171f3d;
-      --lavender: #d0bfff;
-      --lavender-soft: #ffffff;
-      --accent-mint: #7ef9e0;
-      --accent-pink: #ff99cb;
+      --bg-canvas-1: #11131a;
+      --bg-canvas-2: #1c2030;
+      --bg-canvas-3: #141826;
+      --shell-bg: #050608;
+      --card-blue: #12213d;
+      --card-cream: #2b2410;
+      --card-mint: #0e2b24;
+      --card-lavender: #22163b;
+      --surface-soft: #0f121a;
+      --surface-muted: #171b26;
+      --pill-dark: #ffffff;
       --text-main: #ffffff;
-      --text-muted: #e6ecff;
-      --border: rgba(255, 255, 255, 0.65);
+      --text-muted: #d0d6ea;
+      --border-soft: rgba(255, 255, 255, 0.45);
     }
 
     body.reduced-motion *,
@@ -54,11 +66,16 @@
     }
 
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #1f1b52 0%, var(--bg-dark) 62%);
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(164, 134, 214, 0.65) 0%, transparent 45%),
+        radial-gradient(circle at 86% 20%, rgba(154, 186, 224, 0.65) 0%, transparent 48%),
+        radial-gradient(circle at 75% 88%, rgba(214, 168, 194, 0.55) 0%, transparent 50%),
+        linear-gradient(135deg, var(--bg-canvas-1) 0%, var(--bg-canvas-2) 52%, var(--bg-canvas-3) 100%);
       color: var(--text-main);
       min-height: 100vh;
-      line-height: 1.65;
+      line-height: 1.55;
+      padding: 16px 18px 40px;
     }
 
     a:focus-visible,
@@ -75,11 +92,11 @@
       position: absolute;
       top: -120px;
       left: 16px;
-      background: var(--focus-color);
-      color: #000000;
-      font-weight: 800;
+      background: var(--pill-dark);
+      color: #ffffff;
+      font-weight: 700;
       padding: 10px 18px;
-      border-radius: 10px;
+      border-radius: var(--radius-pill);
       z-index: 1000;
       text-decoration: none;
     }
@@ -88,550 +105,949 @@
       top: 12px;
     }
 
-    .a11y-bar {
-      background: #060917;
-      border-bottom: 1px solid var(--border);
-      padding: 8px 5%;
+    /* Felső kompakt akadálymentességi sáv */
+    .a11y-strip {
+      max-width: 1360px;
+      margin: 0 auto 12px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: var(--radius-pill);
+      padding: 7px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
+    }
+
+    body.high-contrast .a11y-strip {
+      background: #0d1018;
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .a11y-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .a11y-btn {
-      background: var(--bg-elevated);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 11px;
-      font-size: 0.85rem;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .a11y-btn[aria-pressed="true"] {
-      background: var(--lavender);
-      color: #090d1f;
-      border-color: var(--lavender);
+    body.high-contrast .a11y-btn {
+      background: #1a2030;
+      color: #ffffff;
     }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(10, 15, 36, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 5%;
+    .a11y-btn[aria-pressed="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
+      border-color: var(--pill-dark);
+    }
+
+    body.high-contrast .a11y-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    /* Fő kerekített fehér keret, mint a mintaképen */
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      background: var(--shell-bg);
+      border-radius: var(--radius-shell);
+      box-shadow: 0 28px 70px rgba(34, 26, 62, 0.16);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr) 310px;
+      gap: 28px;
+      align-items: start;
+      position: relative;
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+      .right-rail {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 780px) {
+      body {
+        padding: 10px 8px 32px;
+      }
+      .app-shell {
+        border-radius: 22px;
+        padding: 18px 14px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .right-rail {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* BAL SÁV */
+    .left-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .profile-header-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .avatar-cluster {
+      position: relative;
+      width: 104px;
+      height: 82px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-blob {
+      position: absolute;
+      left: 2px;
+      top: 4px;
+      width: 68px;
+      height: 68px;
+      border-radius: 44% 56% 52% 48% / 46% 42% 58% 54%;
+      background: linear-gradient(135deg, #c6e6ff 0%, #f8d4e8 50%, #ffe6a8 100%);
+      z-index: 1;
+    }
+
+    .avatar-main {
+      position: relative;
+      z-index: 2;
+      margin-left: 22px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      box-shadow: 0 8px 18px rgba(24, 26, 32, 0.14);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .avatar-main img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-display-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .profile-handle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 12px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-item-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text-main);
+    }
+
+    .nav-item-btn[aria-selected="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    body.high-contrast .nav-item-btn[aria-selected="true"] {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-badge {
+      background: var(--pill-dark);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 7px;
+    }
+
+    .nav-item-btn[aria-selected="true"] .nav-badge {
+      background: #ffffff;
+      color: var(--pill-dark);
+    }
+
+    /* Bal alsó szaggatott kártya (mintaképen "Download the App" helyén: Rádió és belépés) */
+    .left-promo-card {
+      margin-top: 10px;
+      border: 1.5px dashed rgba(158, 174, 214, 0.55);
+      border-radius: 24px;
+      padding: 20px 14px;
+      text-align: center;
+      background: rgba(245, 246, 250, 0.45);
+    }
+
+    body.high-contrast .left-promo-card {
+      background: #0d1018;
+    }
+
+    .promo-orb {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 42% 58% 54% 46% / 48% 44% 56% 52%;
+      background: linear-gradient(135deg, #b8e1ff 0%, #f9c5e2 55%, #ffe6a3 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 10px 22px rgba(158, 124, 247, 0.18);
+    }
+
+    .promo-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .promo-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* KÖZÉPSŐ FŐ TARTALOM */
+    .center-column {
+      min-width: 0;
+    }
+
+    .feed-topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
+    .feed-topbar h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--text-main);
     }
 
-    .brand-name {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--lavender-soft);
+    .sub-filters {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
     }
 
-    .brand-tagline {
-      display: block;
+    .filter-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .filter-link-btn[aria-pressed="true"] {
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    .status-strip {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Pasztell kártyák (kék posztkártya és krém posztkártya, mint a mintaképen) */
+    .pastel-card {
+      border-radius: var(--radius-card);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      background: var(--card-blue);
+    }
+
+    .pastel-card.cream {
+      background: var(--card-cream);
+    }
+
+    .pastel-card.mint {
+      background: var(--card-mint);
+    }
+
+    .pastel-card.lavender {
+      background: var(--card-lavender);
+    }
+
+    .pastel-card.white-card {
+      background: var(--shell-bg);
+      border: 1px solid var(--border-soft);
+    }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .post-author-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .post-author-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .post-meta-time {
       font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .nav-tab {
-      background: var(--bg-card);
+    .more-dots-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.55);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 15px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .nav-tab[aria-selected="true"] {
-      background: linear-gradient(135deg, #7452e8, var(--lavender));
-      color: #090d1f;
-      border-color: transparent;
+    .post-body-text {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      white-space: pre-line;
     }
 
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 28px 18px 60px;
-    }
-
-    .hero {
-      background: linear-gradient(145deg, rgba(158, 124, 247, 0.16), rgba(19, 27, 59, 0.92));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px 24px;
-      margin-bottom: 24px;
-    }
-
-    .hero h1 {
-      font-size: 1.9rem;
-      line-height: 1.25;
-      margin-bottom: 10px;
-      color: var(--lavender-soft);
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      max-width: 72ch;
-    }
-
-    .status-banner {
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--bg-elevated);
-      border-left: 4px solid var(--accent-mint);
-      font-size: 0.9rem;
+    .mention-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
       color: var(--text-main);
     }
 
-    .radio-box {
+    /* 3 képes fotórács a kék posztkártyában */
+    .photo-triad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .photo-triad {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .photo-tile {
+      height: 155px;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-tile.t1 {
+      background: linear-gradient(155deg, #6b9ac4 0%, #97b897 55%, #d9b382 100%);
+    }
+
+    .photo-tile.t2 {
+      background: linear-gradient(155deg, #e89968 0%, #9c6ade 60%, #3b2d54 100%);
+    }
+
+    .photo-tile.t3 {
+      background: linear-gradient(155deg, #8fb3d9 0%, #c7d9eb 52%, #5c6f87 100%);
+    }
+
+    .post-footer-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-    }
-
-    .radio-state {
-      font-size: 0.92rem;
-      color: var(--text-muted);
       margin-top: 6px;
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    }
-
-    .card h2 {
-      font-size: 1.3rem;
-      margin-bottom: 14px;
-      color: var(--lavender-soft);
-    }
-
-    .auth-grid,
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 0.92rem;
-    }
-
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    input[type="url"],
-    input[type="file"],
-    select,
-    textarea {
-      width: 100%;
-      background: var(--bg-dark);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-
-    textarea {
-      min-height: 84px;
-      resize: vertical;
-    }
-
-    .btn {
-      background: linear-gradient(135deg, #7a58eb, var(--lavender));
-      color: #090d1f;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn-secondary[aria-pressed="true"] {
-      border-color: var(--accent-mint);
-      color: var(--accent-mint);
-    }
-
-    .btn-row {
+    .post-stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
-    .rooms-bar {
+    .stat-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 999px;
+    }
+
+    .stat-btn[aria-pressed="true"] {
+      color: #e03e7e;
+      font-weight: 700;
+    }
+
+    .woow-pill {
+      background: var(--pill-pink);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 18px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(255, 111, 181, 0.35);
+    }
+
+    /* Szoba üzenetfolyam doboz */
+    .rooms-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
-    .room-btn {
-      background: var(--bg-elevated);
+    .room-pill-btn {
+      background: rgba(255, 255, 255, 0.72);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 0.88rem;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .room-btn[aria-pressed="true"] {
-      background: var(--lavender);
-      color: #090d1f;
-      border-color: var(--lavender);
+    .room-pill-btn[aria-pressed="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
+      border-color: var(--pill-dark);
     }
 
-    .room-chat-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .room-active-badge {
-      font-size: 0.9rem;
-      color: var(--accent-mint);
-      font-weight: 700;
-    }
-
-    .chat-stream {
-      background: #070b1a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .chat-log-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
       padding: 12px 14px;
-      max-height: 360px;
+      max-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    body.high-contrast .chat-log-box {
+      background: #090c14;
     }
 
     .chat-line {
-      font-size: 0.95rem;
-      line-height: 1.45;
-      padding: 4px 6px;
-      border-radius: 6px;
+      font-size: 0.9rem;
+      line-height: 1.42;
       word-break: break-word;
-    }
-
-    .chat-line:hover {
-      background: rgba(158, 124, 247, 0.08);
     }
 
     .chat-time {
       color: var(--text-muted);
-      font-size: 0.82rem;
-      margin-right: 8px;
+      font-size: 0.78rem;
+      margin-right: 6px;
       font-variant-numeric: tabular-nums;
     }
 
     .chat-nick {
       font-weight: 700;
-      color: var(--lavender-soft);
-      margin-right: 6px;
+      color: var(--text-main);
+      margin-right: 4px;
     }
 
     .chat-nick.is-self {
-      color: var(--accent-mint);
+      color: #4a2fd4;
     }
 
-    .chat-room-tag {
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      margin-left: 6px;
+    body.high-contrast .chat-nick.is-self {
+      color: #7ef9e0;
     }
 
     .chat-empty {
       color: var(--text-muted);
       font-style: italic;
-      padding: 8px 4px;
+      font-size: 0.88rem;
+    }
+
+    /* Alsó "Share something" sáv, mint a mintaképen */
+    .composer-dock {
+      background: var(--surface-soft);
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .composer-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .composer-input-wrap {
+      flex: 1;
+      background: #ffffff;
+      border-radius: var(--radius-pill);
+      padding: 4px 16px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-soft);
+    }
+
+    body.high-contrast .composer-input-wrap {
+      background: #0d111a;
+    }
+
+    .composer-input-wrap input,
+    .composer-input-wrap textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-family: inherit;
+      padding: 7px 0;
+      outline: none;
+      resize: none;
+    }
+
+    .composer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .composer-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tool-chip-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .tool-chip-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .send-pill-btn {
+      background: var(--pill-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 9px 22px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.high-contrast .send-pill-btn {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    /* JOBB SÁV: Stories, Suggestions, Recommendations */
+    .right-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .rail-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .rail-section-head h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stories-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .story-card {
+      height: 142px;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      border: none;
+      text-align: left;
+    }
+
+    .story-card.s1 {
+      background: linear-gradient(160deg, #5691c8 0%, #e6b87d 100%);
+    }
+
+    .story-card.s2 {
+      background: linear-gradient(160deg, #9f7aea 0%, #f687b3 100%);
+    }
+
+    .suggestion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .suggestion-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .suggestion-person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .suggestion-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggestion-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .follow-pill-btn {
+      background: var(--pill-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .follow-pill-btn[aria-pressed="true"] {
+      background: var(--surface-muted);
+      color: var(--text-main);
+    }
+
+    .see-all-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      text-align: left;
+    }
+
+    /* Recommendations 2x2: UI/UX (kék hullám), Music (rózsaszín kör), Cooking (fotó), Hiking (lila négyzet) */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rec-tile {
+      height: 104px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .rec-tile.rec-ui {
+      background: linear-gradient(135deg, #c2dcfb 0%, #8fbef2 100%);
+      border-radius: 38% 62% 55% 45% / 46% 42% 58% 54%;
+    }
+
+    .rec-tile.rec-music {
+      background: linear-gradient(135deg, #ff99c8 0%, #ff5fa2 100%);
+      border-radius: 50%;
+    }
+
+    .rec-tile.rec-cooking {
+      background: linear-gradient(135deg, #749c5d 0%, #b58d5c 100%);
+      border-radius: 50%;
+    }
+
+    .rec-tile.rec-hiking {
+      background: linear-gradient(135deg, #c7a6ff 0%, #9c72f5 100%);
+      border-radius: 22px;
+    }
+
+    /* Űrlapok a nézetekben (Privát üzenetek, Kvíz, Profilom, Szabályzat, Belépés) */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    input.field-input,
+    select.field-select,
+    textarea.field-textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    body.high-contrast input.field-input,
+    body.high-contrast select.field-select,
+    body.high-contrast textarea.field-textarea {
+      background: #0d111a;
+      color: #ffffff;
     }
 
     .dm-layout {
       display: grid;
-      grid-template-columns: minmax(220px, 290px) 1fr;
-      gap: 16px;
-      align-items: start;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 14px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 680px) {
       .dm-layout {
         grid-template-columns: 1fr;
       }
     }
 
-    .dm-thread-list {
-      background: #070b1a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
     .dm-thread-btn {
       width: 100%;
       text-align: left;
-      background: var(--bg-elevated);
+      background: rgba(255, 255, 255, 0.72);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
       cursor: pointer;
     }
 
     .dm-thread-btn[aria-pressed="true"] {
-      border-color: var(--accent-mint);
-      background: rgba(92, 225, 198, 0.16);
+      background: var(--pill-dark);
+      color: #ffffff;
     }
 
-    .dm-thread-title {
-      font-weight: 700;
-      color: var(--lavender-soft);
-      display: block;
-    }
-
-    .dm-thread-meta {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      display: block;
-      margin-top: 2px;
-    }
-
-    .duel-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .duel-btn {
-      background: var(--bg-elevated);
-      color: var(--text-main);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .duel-btn[aria-pressed="true"] {
-      border-color: var(--accent-pink);
-      background: rgba(255, 111, 181, 0.16);
-    }
-
-    .mag-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .mag-item {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .mag-tag {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #090d1f;
-      background: var(--lavender-soft);
-      border-radius: 999px;
-      padding: 2px 9px;
-      margin-bottom: 8px;
-    }
-
-    .mag-item h3 {
-      font-size: 1rem;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .mag-item p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    .quiz-option {
+    .choice-pill {
       display: block;
       width: 100%;
       text-align: left;
-      background: var(--bg-elevated);
+      background: rgba(255, 255, 255, 0.75);
       color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      font-size: 0.95rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .quiz-option[aria-checked="true"] {
-      border-color: var(--accent-mint);
-      background: rgba(92, 225, 198, 0.16);
-      font-weight: 700;
+    .choice-pill[aria-checked="true"],
+    .choice-pill[aria-pressed="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
     }
 
-    .profile-preview {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
-      gap: 16px;
-    }
-
-    .avatar-img {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--lavender-soft);
-      background: var(--bg-dark);
-    }
-
-    .avatar-placeholder {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-      background: var(--bg-dark);
-      color: var(--lavender-soft);
-      border: 2px solid var(--lavender-soft);
-    }
-
-    .profile-preview-text {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .profile-preview h3 {
-      font-size: 1.15rem;
-      color: var(--lavender-soft);
-      margin-bottom: 6px;
-    }
-
-    .profile-quote {
-      font-style: italic;
-      color: var(--accent-mint);
-      margin-bottom: 8px;
-    }
-
-    .profile-bio {
-      color: var(--text-muted);
-      white-space: pre-line;
-    }
-
-    footer {
-      text-align: center;
-      padding: 24px 16px 36px;
-      border-top: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Ugrás a fő tartalomra</a>
 
-  <div class="a11y-bar" role="region" aria-label="Akadálymentességi beállítások">
+  <div class="a11y-strip" role="region" aria-label="Akadálymentességi beállítások">
     <div class="a11y-group">
-      <strong>Akadálymentesség:</strong>
+      <strong>Velluna</strong>
       <button type="button" class="a11y-btn" id="fontDecBtn" aria-label="Betűméret csökkentése">A-</button>
       <button type="button" class="a11y-btn" id="fontResetBtn" aria-label="Alap betűméret visszaállítása">100%</button>
       <button type="button" class="a11y-btn" id="fontIncBtn" aria-label="Betűméret növelése">A+</button>
@@ -640,342 +1056,410 @@
       <button type="button" class="a11y-btn" id="contrastBtn" aria-pressed="false">Magas kontraszt</button>
       <button type="button" class="a11y-btn" id="motionBtn" aria-pressed="false">Mozgáscsökkentés</button>
       <button type="button" class="a11y-btn" id="stopSpeechBtn" aria-label="Felolvasás leállítása">🔇 Némítás</button>
+      <button type="button" class="a11y-btn" id="toggleSoundBtn" aria-pressed="true">🔔 Hangjelzés: Be</button>
     </div>
   </div>
 
-  <header>
-    <a class="brand" href="#top" id="top">
-      <svg width="42" height="42" viewBox="0 0 64 64" role="img" aria-label="Velluna logó">
-        <defs>
-          <linearGradient id="vGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#29489e" />
-            <stop offset="55%" stop-color="#8b63f5" />
-            <stop offset="100%" stop-color="#cbbaff" />
-          </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="60" height="60" rx="16" fill="#0e1533" stroke="#9e7cf7" stroke-width="2.5" />
-        <path d="M14 15 L28 50 L36 50 L50 15 L41 15 L32 39 L23 15 Z" fill="url(#vGrad)" />
-        <ellipse cx="32" cy="36" rx="23" ry="8" transform="rotate(-14 32 36)" fill="none" stroke="#cbbaff" stroke-width="2.5" />
-      </svg>
-      <span>
-        <span class="brand-name">Velluna</span>
-        <span class="brand-tagline">Ingyenes, akadálymentes közösségi tér</span>
-      </span>
-    </a>
-
-    <nav aria-label="Fő navigáció">
-      <div class="nav-tabs" role="tablist">
-        <button type="button" class="nav-tab" role="tab" id="tab-feed" aria-selected="true" aria-controls="panel-feed">Közösségi fal</button>
-        <button type="button" class="nav-tab" role="tab" id="tab-dm" aria-selected="false" aria-controls="panel-dm">Privát üzenetek</button>
-        <button type="button" class="nav-tab" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">Kvíz és párbaj</button>
-        <button type="button" class="nav-tab" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile">Profilom</button>
-        <button type="button" class="nav-tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules">Szabályzat</button>
-      </div>
-    </nav>
-  </header>
-
-  <main id="main-content" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">Üdv a Vellunán</h1>
-      <p>Nyugodt, nosztalgikus közösségi magazin- és beszélgetőtér reklámok és követőverseny nélkül – billentyűzetről, képernyőolvasóval, nagyított betűvel és magyar felolvasással is kényelmesen használható.</p>
-      <div class="status-banner" id="liveStatus" role="status" aria-live="polite">
-        Készen áll – jelentkezz be vagy válassz szobát.
-      </div>
-    </section>
-
-    <section class="card" aria-labelledby="radio-heading">
-      <div class="radio-box">
-        <div>
-          <h2 id="radio-heading" style="margin-bottom: 4px;">📻 Best FM internetes rádió</h2>
-          <p class="radio-state" id="radioStatus" role="status" aria-live="polite">Kikapcsolva – kattints a gombra a hallgatáshoz.</p>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn" id="radioToggleBtn" aria-pressed="false">▶ Best FM bekapcsolása</button>
-          <button type="button" class="btn-secondary" id="radioStopBtn">⏹ Kikapcsolás</button>
-          <a class="btn-secondary" href="https://bestfmbudapest.hu/" target="_blank" rel="noopener noreferrer">↗ Best FM weboldal</a>
-        </div>
-      </div>
-      <div style="margin-top: 12px;">
-        <label for="radioStreamUrl">Rádió stream-cím (ha a szolgáltató változtat rajta, itt cserélheted)</label>
-        <input type="url" id="radioStreamUrl" placeholder="https://..." />
-      </div>
-      <audio id="radioAudio" preload="none"></audio>
-    </section>
-
-    <section class="card" id="authSection" aria-labelledby="auth-heading">
-      <h2 id="auth-heading">Fiók és belépés</h2>
-      <div id="signedOutBox">
-        <div class="auth-grid">
-          <div>
-            <label for="authEmail">E-mail cím</label>
-            <input type="email" id="authEmail" autocomplete="email" placeholder="pelda@email.hu" />
-          </div>
-          <div>
-            <label for="authPassword">Jelszó (legalább 6 karakter)</label>
-            <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
-          </div>
-          <div>
-            <label for="authNickname">Becenév (regisztrációhoz)</label>
-            <input type="text" id="authNickname" maxlength="30" placeholder="pl. Csillagfény" />
+  <div class="app-shell">
+    <!-- BAL SÁV -->
+    <aside class="left-rail" aria-label="Felhasználói menü">
+      <div class="profile-header-box">
+        <div class="avatar-cluster">
+          <div class="avatar-blob" aria-hidden="true"></div>
+          <div class="avatar-main" id="sideAvatarBox">
+            <img id="sideAvatarImg" alt="Profilkép" style="display: none;" />
+            <span id="sideAvatarFallback">V</span>
           </div>
         </div>
-        <div class="btn-row">
-          <button type="button" class="btn" id="loginBtn">Bejelentkezés</button>
-          <button type="button" class="btn-secondary" id="registerBtn">Regisztráció</button>
+        <div class="profile-display-name" id="sideDisplayName">Velluna Tag</div>
+        <div class="profile-handle" id="sideUserHandle">@velluna</div>
+      </div>
+
+      <nav class="side-nav" aria-label="Fő nézetek" role="tablist">
+        <button type="button" class="nav-item-btn" role="tab" id="tab-feed" aria-selected="true" aria-controls="panel-feed">
+          <span class="nav-item-left"><span>📰</span><span>Közösségi fal</span></span>
+        </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-dm" aria-selected="false" aria-controls="panel-dm">
+          <span class="nav-item-left"><span>✉️</span><span>Üzenetek</span></span>
+          <span class="nav-badge" id="dmBadgeCount">0</span>
+        </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">
+          <span class="nav-item-left"><span>💬</span><span>Kvíz és szobák</span></span>
+        </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile">
+          <span class="nav-item-left"><span>👥</span><span>Profilom</span></span>
+          <span class="nav-badge" id="roleBadgeShort">Tag</span>
+        </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-auth" aria-selected="false" aria-controls="panel-auth">
+          <span class="nav-item-left"><span>⚙️</span><span>Belépés és fiók</span></span>
+        </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules">
+          <span class="nav-item-left"><span>📜</span><span>Szabályzat</span></span>
+        </button>
+      </nav>
+
+      <div class="left-promo-card">
+        <div class="promo-orb" aria-hidden="true">📻</div>
+        <div class="promo-title" id="radioMiniTitle">Best FM Rádió</div>
+        <div class="promo-sub" id="radioMiniStatus">Kikapcsolva</div>
+        <div class="btn-row" style="justify-content: center;">
+          <button type="button" class="follow-pill-btn" id="radioToggleBtn" aria-pressed="false">▶ Indítás</button>
+          <button type="button" class="a11y-btn" id="radioStopBtn">⏹ Stop</button>
+        </div>
+        <input type="url" id="radioStreamUrl" class="field-input" style="margin-top: 10px; font-size: 0.78rem; padding: 6px 10px;" placeholder="https://..." aria-label="Rádió stream-cím" />
+        <audio id="radioAudio" preload="none"></audio>
+      </div>
+    </aside>
+
+    <!-- KÖZÉPSŐ FŐ TARTALOM -->
+    <main class="center-column" id="main-content" tabindex="-1">
+      <div class="feed-topbar">
+        <h1 id="mainSectionTitle">Hírfolyam</h1>
+        <div class="sub-filters" role="group" aria-label="Szűrés">
+          <button type="button" class="filter-link-btn" data-filter="recents" aria-pressed="false">Legújabb</button>
+          <button type="button" class="filter-link-btn" data-filter="friends" aria-pressed="true">Közösség</button>
+          <button type="button" class="filter-link-btn" data-filter="popular" aria-pressed="false">Népszerű</button>
         </div>
       </div>
 
-      <div id="signedInBox" style="display: none;">
-        <p id="currentUserInfo" style="margin-bottom: 12px;"></p>
-        <button type="button" class="btn-secondary" id="logoutBtn">Kijelentkezés</button>
+      <div class="status-strip" role="status" aria-live="polite">
+        <span id="liveStatus">Készen áll – jelentkezz be vagy írj a szobába.</span>
+        <button type="button" class="a11y-btn" id="refreshAllBtn">🔄 Frissítés</button>
       </div>
-    </section>
 
-    <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
-      <section class="card" aria-labelledby="rooms-heading">
-        <h2 id="rooms-heading">Szobák élő üzenetfolyama</h2>
-        <div class="rooms-bar" id="roomsBar" role="group" aria-label="Szobák kiválasztása">
-          <button type="button" class="room-btn" data-room="Esti gondolatok" aria-pressed="true">🌙 Esti gondolatok</button>
-          <button type="button" class="room-btn" data-room="Kreatív sarok" aria-pressed="false">✍️ Kreatív sarok</button>
-          <button type="button" class="room-btn" data-room="Zene és film" aria-pressed="false">🎧 Zene és film</button>
-          <button type="button" class="room-btn" data-room="Közösségi beszélgetés" aria-pressed="false">💬 Közösségi beszélgetés</button>
-          <button type="button" class="room-btn" data-room="Összes" aria-pressed="false">✨ Összes szoba</button>
-        </div>
-
-        <div class="room-chat-header">
-          <div class="room-active-badge" id="activeRoomBadge">Aktív szoba: Esti gondolatok</div>
-          <div class="btn-row">
-            <button type="button" class="btn-secondary" id="toggleSoundBtn" aria-pressed="true">🔔 Hangjelzés: Be</button>
-            <button type="button" class="btn-secondary" id="refreshChatBtn">🔄 Frissítés</button>
+      <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + élő szobaüzenetek + alsó írósor) -->
+      <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+        <article class="pastel-card" aria-label="Kiemelt közösségi bejegyzés">
+          <div class="post-head">
+            <div class="post-author-row">
+              <div class="mini-avatar" id="heroPostAvatar">V</div>
+              <div>
+                <div class="post-author-name" id="heroPostAuthor">Velluna Magazin</div>
+                <div class="post-meta-time">2 órája • Közösségi ajánló</div>
+              </div>
+            </div>
+            <button type="button" class="more-dots-btn" id="speakHeroPostBtn" aria-label="Bejegyzés felolvasása">⋮</button>
           </div>
-        </div>
 
-        <div class="chat-stream" id="chatStream" role="log" aria-live="polite" aria-label="Szoba üzenetei">
-          <div class="chat-empty">Üzenetek betöltése...</div>
-        </div>
+          <p class="post-body-text">
+            Üdv a Vellunán ✨ Nyugodt, akadálymentes közösségi térben beszélgethetsz, hallgathatod a Best FM-et, és megoszthatod gondolataidat a <span class="mention-chip">🌙 Esti gondolatok</span>, <span class="mention-chip">✍️ Kreatív sarok</span> és <span class="mention-chip">🎧 Zene és film</span> szobákban!
+          </p>
 
-        <form id="chatForm">
-          <div class="form-row">
+          <div class="photo-triad">
+            <div class="photo-tile t1"><span>Esti séta</span></div>
+            <div class="photo-tile t2"><span>Kreatív sarok</span></div>
+            <div class="photo-tile t3"><span>Hegyvidék</span></div>
+          </div>
+
+          <div class="post-footer-bar">
+            <div class="post-stats">
+              <span>👁 <span id="heroViewsCount">6355</span></span>
+              <button type="button" class="stat-btn" id="heroLikeBtn" aria-pressed="false">❤ <span id="heroLikesCount">128</span></button>
+              <button type="button" class="stat-btn" id="focusChatBtn">💬 Üzenetek</button>
+            </div>
+            <button type="button" class="woow-pill" id="woowBtn">🔥 Woow! <span id="woowCount">24</span></button>
+          </div>
+        </article>
+
+        <!-- Élő szobaüzenetek kártya -->
+        <section class="pastel-card cream" aria-labelledby="rooms-live-heading">
+          <div class="post-head">
             <div>
-              <label for="chatRoomSelect">Üzenet küldése ebbe a szobába</label>
-              <select id="chatRoomSelect">
+              <h2 id="rooms-live-heading" style="font-size: 1.08rem; font-weight: 800;">💬 Szobák – <span id="activeRoomLabel">Esti gondolatok</span></h2>
+              <div class="post-meta-time">Valós idejű szobaüzenetek a közösségtől</div>
+            </div>
+            <button type="button" class="a11y-btn" id="refreshChatBtn">🔄 Frissítés</button>
+          </div>
+
+          <div class="rooms-pills" id="roomsBar" role="group" aria-label="Szobák">
+            <button type="button" class="room-pill-btn" data-room="Esti gondolatok" aria-pressed="true">🌙 Esti gondolatok</button>
+            <button type="button" class="room-pill-btn" data-room="Kreatív sarok" aria-pressed="false">✍️ Kreatív sarok</button>
+            <button type="button" class="room-pill-btn" data-room="Zene és film" aria-pressed="false">🎧 Zene és film</button>
+            <button type="button" class="room-pill-btn" data-room="Közösségi beszélgetés" aria-pressed="false">💬 Közösségi beszélgetés</button>
+            <button type="button" class="room-pill-btn" data-room="Összes" aria-pressed="false">✨ Összes</button>
+          </div>
+
+          <div class="chat-log-box" id="chatStream" role="log" aria-live="polite" aria-label="Szoba üzenetei">
+            <div class="chat-empty">Üzenetek betöltése...</div>
+          </div>
+        </section>
+
+        <!-- Közösségi rovatok / magazin bejegyzések (ha tulajdonos, itt tud új bejegyzést is írni) -->
+        <section class="pastel-card mint" aria-labelledby="mag-feed-heading">
+          <h2 id="mag-feed-heading" style="font-size: 1.08rem; font-weight: 800; margin-bottom: 10px;">📖 Közösségi rovatok</h2>
+          <div id="ownerMagBox" style="display: none; margin-bottom: 14px; background: rgba(255,255,255,0.75); padding: 14px; border-radius: 16px;">
+            <form id="magForm">
+              <div class="form-grid-2">
+                <div>
+                  <label class="field-label" for="magTagSelect">Rovat</label>
+                  <select id="magTagSelect" class="field-select">
+                    <option value="MAGAZIN & TÖRTÉNET">MAGAZIN & TÖRTÉNET</option>
+                    <option value="ZENE & FILM">ZENE & FILM</option>
+                    <option value="KÖZÖSSÉG">KÖZÖSSÉG</option>
+                    <option value="AJÁNLÓ">AJÁNLÓ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="magTitleInput">Cím</label>
+                  <input type="text" id="magTitleInput" class="field-input" maxlength="120" required placeholder="Bejegyzés címe" />
+                </div>
+              </div>
+              <div style="margin-bottom: 10px;">
+                <label class="field-label" for="magSummaryInput">Szöveg</label>
+                <textarea id="magSummaryInput" class="field-textarea" maxlength="1200" required placeholder="Rövid írás vagy ajánló..."></textarea>
+              </div>
+              <button type="submit" class="send-pill-btn" id="publishMagBtn">Közzététel</button>
+            </form>
+          </div>
+          <div id="magListContainer" style="display: grid; gap: 10px;">
+            <div class="chat-line"><strong>MAGAZIN:</strong> Oszd meg gondolataidat és ajánlóidat nyugodt, barátságos hangnemben.</div>
+          </div>
+        </section>
+
+        <!-- Alsó "Share something" sáv (mintakép alján) -->
+        <form class="composer-dock" id="chatForm">
+          <div class="composer-top">
+            <div class="mini-avatar" id="composerAvatar">V</div>
+            <div class="composer-input-wrap">
+              <label for="chatMessageInput" class="skip-link">Üzenet írása a szobába</label>
+              <input type="text" id="chatMessageInput" maxlength="600" placeholder="Írj valamit a szobába..." required />
+            </div>
+          </div>
+          <div class="composer-bottom">
+            <div class="composer-tools">
+              <label for="chatRoomSelect" class="skip-link">Cél szoba</label>
+              <select id="chatRoomSelect" class="field-select" style="width: auto; padding: 5px 10px; font-size: 0.82rem; border-radius: 999px;">
                 <option value="Esti gondolatok">🌙 Esti gondolatok</option>
                 <option value="Kreatív sarok">✍️ Kreatív sarok</option>
                 <option value="Zene és film">🎧 Zene és film</option>
                 <option value="Közösségi beszélgetés">💬 Közösségi beszélgetés</option>
               </select>
+              <button type="button" class="tool-chip-btn" id="insertSmileBtn">😊 Hangulatjel</button>
+              <button type="button" class="tool-chip-btn" id="speakLastChatBtn">🔊 Felolvasás</button>
             </div>
-            <div>
-              <label for="chatNickPreview">Megjelenő beceneved</label>
-              <input type="text" id="chatNickPreview" readonly value="Velluna Tag" />
-            </div>
-          </div>
-          <div>
-            <label for="chatMessageInput">Üzenet szövege (Enter: küldés, Shift+Enter: új sor)</label>
-            <textarea id="chatMessageInput" maxlength="600" placeholder="Írj üzenetet a kiválasztott szobába..." required></textarea>
-          </div>
-          <div class="btn-row" style="margin-top: 12px;">
-            <button type="submit" class="btn" id="sendChatBtn">Üzenet küldése</button>
+            <button type="submit" class="send-pill-btn" id="sendChatBtn">Küldés</button>
           </div>
         </form>
-      </section>
+      </div>
 
-      <section class="card" aria-labelledby="mag-heading">
-        <h2 id="mag-heading">Közösségi rovatok és ajánlók</h2>
-        <p style="color: var(--text-muted); margin-bottom: 14px;">
-          Politikamentes, 18+-mentes közösségi magazinrovatok: történetek, zene, film és nyugodt ajánlók.
-        </p>
+      <!-- 2. NÉZET: PRIVÁT ÜZENETEK -->
+      <div id="panel-dm" role="tabpanel" aria-labelledby="tab-dm" hidden>
+        <section class="pastel-card cream">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px;">🔒 Privát beszélgetések</h2>
+          <div id="dmAuthNotice" class="status-strip">
+            <span>A privát üzenetekhez jelentkezz be a „Belépés és fiók” menüpontban.</span>
+          </div>
 
-        <div id="ownerMagBox" style="display: none; margin-bottom: 18px; padding: 16px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border);">
-          <h3 style="font-size: 1.05rem; color: var(--accent-mint); margin-bottom: 10px;">👑 Tulajdonosi feltöltés a magazinba</h3>
-          <form id="magForm">
-            <div class="form-row">
+          <div id="dmContent" style="display: none;">
+            <div class="form-grid-2">
               <div>
-                <label for="magTagSelect">Rovat / címke</label>
-                <select id="magTagSelect">
-                  <option value="MAGAZIN & TÖRTÉNET">MAGAZIN & TÖRTÉNET</option>
-                  <option value="ZENE & FILM">ZENE & FILM</option>
-                  <option value="KÖZÖSSÉG">KÖZÖSSÉG</option>
-                  <option value="AJÁNLÓ">AJÁNLÓ</option>
+                <label class="field-label" for="dmPartnerSelect">Beszélgetés indítása taggal</label>
+                <select id="dmPartnerSelect" class="field-select">
+                  <option value="">Válassz tagot...</option>
                 </select>
               </div>
+              <div class="btn-row" style="align-items: flex-end;">
+                <button type="button" class="send-pill-btn" id="startDmBtn">Megnyitás</button>
+                <button type="button" class="a11y-btn" id="refreshDmBtn">🔄 Frissítés</button>
+              </div>
+            </div>
+
+            <div class="dm-layout">
               <div>
-                <label for="magTitleInput">Cím</label>
-                <input type="text" id="magTitleInput" maxlength="120" placeholder="Pl. Csendes esti ajánló" required />
+                <div class="field-label">Beszélgetéseim</div>
+                <div id="dmThreadList"></div>
+              </div>
+              <div>
+                <div class="field-label" id="activeDmBadge">Nincs kiválasztott beszélgetés</div>
+                <div class="chat-log-box" id="dmStream" role="log" aria-live="polite"></div>
+                <form id="dmForm" class="btn-row">
+                  <input type="text" id="dmMessageInput" class="field-input" style="flex: 1;" maxlength="1000" placeholder="Privát üzenet..." disabled required />
+                  <button type="submit" class="send-pill-btn" id="sendDmBtn" disabled>Küldés</button>
+                </form>
               </div>
             </div>
-            <div>
-              <label for="magSummaryInput">Rövid írás vagy ajánló (politikamentes, 18+-mentes)</label>
-              <textarea id="magSummaryInput" maxlength="1200" placeholder="Írd le a bejegyzés szövegét..." required></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- 3. NÉZET: KVÍZ ÉS SZOBÁK -->
+      <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <section class="pastel-card lavender">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px;">🔥 Napi párbaj</h2>
+          <div id="duelOptions" class="form-grid-2">
+            <button type="button" class="choice-pill" data-duel="Csendes, meghitt beszélgetés" aria-pressed="false">🌙 Csendes, meghitt beszélgetés</button>
+            <button type="button" class="choice-pill" data-duel="Pörgős zene és jókedv" aria-pressed="false">🎧 Pörgős zene és jókedv</button>
+          </div>
+          <p id="duelResult" class="status-strip" role="status" aria-live="polite">Még nem szavaztál.</p>
+        </section>
+
+        <section class="pastel-card blue">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px;">❓ Napi körkérdés</h2>
+          <div role="radiogroup" id="quizOptions">
+            <button type="button" class="choice-pill" role="radio" aria-checked="false" data-choice="A">A) Személyesebb, saját ízlésre formálható profilok</button>
+            <button type="button" class="choice-pill" role="radio" aria-checked="false" data-choice="B">B) Zajtalan, reklámmentes, barátságos beszélgetések</button>
+            <button type="button" class="choice-pill" role="radio" aria-checked="false" data-choice="C">C) Közös játékok, kvízek és kreatív megosztások</button>
+          </div>
+          <p id="quizResult" class="status-strip" role="status" aria-live="polite">Még nem választottál.</p>
+        </section>
+      </div>
+
+      <!-- 4. NÉZET: PROFILOM -->
+      <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+        <section class="pastel-card mint">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 12px;">👤 Saját profilom</h2>
+          <form id="profileForm">
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="profileNick">Becenév</label>
+                <input type="text" id="profileNick" class="field-input" maxlength="30" />
+              </div>
+              <div>
+                <label class="field-label" for="profileQuote">Kedvenc idézet / mottó</label>
+                <input type="text" id="profileQuote" class="field-input" maxlength="140" />
+              </div>
             </div>
-            <div class="btn-row" style="margin-top: 12px;">
-              <button type="submit" class="btn" id="publishMagBtn">Közzététel a magazinban</button>
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="profileAvatarFile">Profilkép feltöltése</label>
+                <input type="file" id="profileAvatarFile" class="field-input" accept="image/*" />
+              </div>
+              <div>
+                <label class="field-label" for="profileBio">Bemutatkozás</label>
+                <textarea id="profileBio" class="field-textarea" maxlength="500"></textarea>
+              </div>
             </div>
+            <button type="submit" class="send-pill-btn">Profil mentése</button>
+            <p id="profileSavedMsg" class="status-strip" style="display: none; margin-top: 10px;"></p>
           </form>
-        </div>
+        </section>
+      </div>
 
-        <div class="mag-grid" id="magGrid">
-          <article class="mag-item">
-            <span class="mag-tag">MAGAZIN & TÖRTÉNET</span>
-            <h3>Esti történetek és gondolatok</h3>
-            <p>Oszd meg a saját írásaidat, idézeteidet és élményeidet a Kreatív sarok vagy az Esti gondolatok szobában.</p>
-          </article>
-          <article class="mag-item">
-            <span class="mag-tag">ZENE & FILM</span>
-            <h3>Kedvenc dallamok és filmek</h3>
-            <p>Hallgasd a Best FM adását, és ajánlj zenét, sorozatot vagy filmet a többieknek.</p>
-          </article>
-          <article class="mag-item">
-            <span class="mag-tag">KÖZÖSSÉG</span>
-            <h3>Nyugodt, barátságos társalgás</h3>
-            <p>Saját becenévvel, idézettel és bemutatkozással alakíthatod a profilodat versengés nélkül.</p>
-          </article>
-        </div>
-      </section>
-    </div>
-
-    <div id="panel-dm" role="tabpanel" aria-labelledby="tab-dm" hidden>
-      <section class="card" aria-labelledby="dm-heading">
-        <h2 id="dm-heading">🔒 Privát beszélgetések és üzenetek</h2>
-        <p style="color: var(--text-muted); margin-bottom: 14px;">
-          A privát üzeneteket kizárólag a beszélgetés két résztvevője láthatja. Használatához jelentkezz be a fiókodba.
-        </p>
-
-        <div id="dmAuthNotice" class="status-banner" role="status" aria-live="polite" style="margin-bottom: 16px;">
-          A privát üzenetekhez előbb jelentkezz be a „Fiók és belépés” részben.
-        </div>
-
-        <div id="dmContent" style="display: none;">
-          <div class="form-row">
-            <div>
-              <label for="dmPartnerSelect">Új vagy meglévő beszélgetés indítása taggal</label>
-              <select id="dmPartnerSelect">
-                <option value="">Válassz tagot...</option>
-              </select>
-            </div>
-            <div style="display: flex; align-items: flex-end;">
-              <div class="btn-row">
-                <button type="button" class="btn" id="startDmBtn">💬 Beszélgetés megnyitása</button>
-                <button type="button" class="btn-secondary" id="refreshDmBtn">🔄 Frissítés</button>
+      <!-- 5. NÉZET: BELÉPÉS ÉS FIÓK -->
+      <div id="panel-auth" role="tabpanel" aria-labelledby="tab-auth" hidden>
+        <section class="pastel-card blue">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 12px;">🔑 Fiók és belépés</h2>
+          <div id="signedOutBox">
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="authEmail">E-mail cím</label>
+                <input type="email" id="authEmail" class="field-input" autocomplete="email" />
+              </div>
+              <div>
+                <label class="field-label" for="authPassword">Jelszó</label>
+                <input type="password" id="authPassword" class="field-input" autocomplete="current-password" />
+              </div>
+              <div>
+                <label class="field-label" for="authNickname">Becenév (regisztrációhoz)</label>
+                <input type="text" id="authNickname" class="field-input" maxlength="30" />
               </div>
             </div>
+            <div class="btn-row">
+              <button type="button" class="send-pill-btn" id="loginBtn">Bejelentkezés</button>
+              <button type="button" class="a11y-btn" id="registerBtn">Regisztráció</button>
+            </div>
           </div>
+          <div id="signedInBox" style="display: none;">
+            <p id="currentUserInfo" style="margin-bottom: 12px; font-weight: 700;"></p>
+            <button type="button" class="send-pill-btn" id="logoutBtn">Kijelentkezés</button>
+          </div>
+        </section>
+      </div>
 
-          <div class="dm-layout">
-            <div>
-              <h3 style="font-size: 1rem; color: var(--lavender-soft); margin-bottom: 8px;">Beszélgetéseim</h3>
-              <div class="dm-thread-list" id="dmThreadList" role="list" aria-label="Privát beszélgetések listája">
-                <div class="chat-empty">Még nincs privát beszélgetésed.</div>
+      <!-- 6. NÉZET: SZABÁLYZAT -->
+      <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+        <section class="pastel-card cream">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 10px;">📜 Közösségi szabályzat</h2>
+          <ul style="padding-left: 20px; display: grid; gap: 8px; font-size: 0.92rem;">
+            <li><strong>Ingyenesség:</strong> Reklámmentes, barátságos közösségi tér.</li>
+            <li><strong>Tiszteletteljes hangnem:</strong> Zaklatás és személyeskedés tilos.</li>
+            <li><strong>Politikamentesség:</strong> Pártpolitikai tartalom nem engedélyezett.</li>
+            <li><strong>18+-mentes tartalom:</strong> Erotikus vagy 18 éven aluliaknak nem való tartalom tilos.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- JOBB SÁV (Stories, Suggestions, Recommendations) -->
+    <aside class="right-rail" aria-label="Kiemelt tartalmak és ajánlások">
+      <section>
+        <div class="rail-section-head">
+          <h2>Történetek</h2>
+        </div>
+        <div class="stories-row">
+          <button type="button" class="story-card s1" data-room-jump="Esti gondolatok">
+            <span>Esti gondolatok</span>
+          </button>
+          <button type="button" class="story-card s2" data-room-jump="Zene és film">
+            <span>Zene &amp; Film</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <div class="rail-section-head">
+          <h2>Közösségi tagok</h2>
+        </div>
+        <div class="suggestion-list" id="suggestionsList">
+          <div class="suggestion-row">
+            <div class="suggestion-person">
+              <div class="mini-avatar" style="background: #e6e9ff;">S</div>
+              <div>
+                <div class="suggestion-name">Szandi</div>
+                <div class="suggestion-sub">Közösségi tag</div>
               </div>
             </div>
-
-            <div>
-              <div class="room-chat-header">
-                <div class="room-active-badge" id="activeDmBadge">Nincs kiválasztott beszélgetés</div>
+            <button type="button" class="follow-pill-btn" aria-pressed="false">Követés</button>
+          </div>
+          <div class="suggestion-row">
+            <div class="suggestion-person">
+              <div class="mini-avatar" style="background: #ffe3ef;">K</div>
+              <div>
+                <div class="suggestion-name">Kreatív Kör</div>
+                <div class="suggestion-sub">Írás &amp; ötletek</div>
               </div>
-
-              <div class="chat-stream" id="dmStream" role="log" aria-live="polite" aria-label="Privát üzenetek">
-                <div class="chat-empty">Válassz balról egy beszélgetést, vagy indíts újat.</div>
+            </div>
+            <button type="button" class="follow-pill-btn" aria-pressed="false">Követés</button>
+          </div>
+          <div class="suggestion-row">
+            <div class="suggestion-person">
+              <div class="mini-avatar" style="background: #dff7f0;">B</div>
+              <div>
+                <div class="suggestion-name">Best FM Klub</div>
+                <div class="suggestion-sub">Zene &amp; rádió</div>
               </div>
-
-              <form id="dmForm">
-                <div>
-                  <label for="dmMessageInput">Privát üzenet (Enter: küldés, Shift+Enter: új sor)</label>
-                  <textarea id="dmMessageInput" maxlength="1000" placeholder="Írj privát üzenetet..." disabled required></textarea>
-                </div>
-                <div class="btn-row" style="margin-top: 12px;">
-                  <button type="submit" class="btn" id="sendDmBtn" disabled>Privát üzenet küldése</button>
-                </div>
-              </form>
             </div>
+            <button type="button" class="follow-pill-btn" aria-pressed="false">Követés</button>
           </div>
         </div>
+        <button type="button" class="see-all-link" id="openDmFromRailBtn">Privát üzenetek megnyitása →</button>
       </section>
-    </div>
 
-    <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
-      <section class="card" aria-labelledby="duel-title">
-        <h2 id="duel-title">Melyiket szereted jobban? – Napi párbaj</h2>
-        <p style="margin-bottom: 12px;">Gyors közösségi szavazás: melyik hangulat esik jobban egy délutáni vagy esti beszélgetéshez?</p>
-        <div class="duel-grid" id="duelOptions">
-          <button type="button" class="duel-btn" data-duel="Csendes, meghitt beszélgetés" aria-pressed="false">🌙 Csendes, meghitt beszélgetés</button>
-          <button type="button" class="duel-btn" data-duel="Pörgős zene és jókedv" aria-pressed="false">🎧 Pörgős zene és jókedv</button>
+      <section>
+        <div class="rail-section-head">
+          <h2>Ajánlások</h2>
         </div>
-        <p id="duelResult" class="status-banner" role="status" aria-live="polite">Még nem szavaztál a napi párbajban.</p>
-      </section>
-
-      <section class="card" aria-labelledby="quiz-title">
-        <h2 id="quiz-title">Napi közösségi körkérdés</h2>
-        <p style="margin-bottom: 14px;">Milyen közösségi élmény hiányzik neked leginkább a mai online terekből?</p>
-        <div role="radiogroup" aria-label="Válaszlehetőségek" id="quizOptions">
-          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="A">A) Személyesebb, saját ízlésre formálható profilok</button>
-          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="B">B) Zajtalan, reklámmentes, barátságos beszélgetések</button>
-          <button type="button" class="quiz-option" role="radio" aria-checked="false" data-choice="C">C) Közös játékok, kvízek és kreatív megosztások</button>
-        </div>
-        <p id="quizResult" class="status-banner" role="status" aria-live="polite">Még nem választottál – kattints egy lehetőségre a szavazáshoz.</p>
-      </section>
-    </div>
-
-    <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
-      <section class="card" aria-labelledby="profile-heading">
-        <h2 id="profile-heading">Saját profilom</h2>
-        <form id="profileForm">
-          <div class="form-row">
-            <div>
-              <label for="profileNick">Megjelenő becenév</label>
-              <input type="text" id="profileNick" maxlength="30" placeholder="pl. Csillagfény" />
-            </div>
-            <div>
-              <label for="profileQuote">Kedvenc idézet / mottó</label>
-              <input type="text" id="profileQuote" maxlength="140" placeholder="Egy gondolat, ami fontos neked..." />
-            </div>
-          </div>
-          <div class="form-row">
-            <div>
-              <label for="profileAvatarFile">Profilkép feltöltése</label>
-              <input type="file" id="profileAvatarFile" accept="image/*" />
-            </div>
-            <div>
-              <label for="profileBio">Bemutatkozás</label>
-              <textarea id="profileBio" maxlength="500" placeholder="Írj pár sort magadról..."></textarea>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button type="submit" class="btn">Profil mentése</button>
-          </div>
-          <p id="profileSavedMsg" class="status-banner" role="status" aria-live="polite" style="display: none;"></p>
-        </form>
-
-        <div class="profile-preview" id="profilePreview">
-          <img id="previewAvatarImg" class="avatar-img" alt="Profilkép előnézete" style="display: none;" />
-          <div id="previewAvatarFallback" class="avatar-placeholder" aria-hidden="true">V</div>
-          <div class="profile-preview-text">
-            <h3 id="previewNick">Velluna Tag</h3>
-            <p class="profile-quote" id="previewQuote">Még nincs beállított idézet.</p>
-            <p class="profile-bio" id="previewBio">Még nincs kitöltött bemutatkozás.</p>
-          </div>
+        <div class="rec-grid">
+          <button type="button" class="rec-tile rec-ui" data-room-jump="Kreatív sarok">
+            <span>✍️</span>
+            <span>Kreatív</span>
+          </button>
+          <button type="button" class="rec-tile rec-music" data-room-jump="Zene és film">
+            <span>🎵</span>
+            <span>Zene</span>
+          </button>
+          <button type="button" class="rec-tile rec-cooking" data-room-jump="Közösségi beszélgetés">
+            <span>💬</span>
+            <span>Társalgó</span>
+          </button>
+          <button type="button" class="rec-tile rec-hiking" data-room-jump="Esti gondolatok">
+            <span>🌙</span>
+            <span>Esti</span>
+          </button>
         </div>
       </section>
-    </div>
-
-    <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
-      <section class="card" aria-labelledby="rules-title">
-        <h2 id="rules-title">Közösségi szabályzat és működési elvek</h2>
-        <ul style="padding-left: 20px; display: grid; gap: 10px;">
-          <li><strong>Ingyenesség és bevételmentesség:</strong> A Velluna ingyenes közösségi térként tervezett, személyes bevételszerzés vagy reklámverseny nélkül.</li>
-          <li><strong>Tiszteletteljes hangnem:</strong> Személyeskedés, zaklatás, gyűlöletbeszéd és kéretlen reklám nem engedélyezett.</li>
-          <li><strong>Szerzői jogok:</strong> Csak olyan szöveget, idézetet vagy tartalmat ossz meg, amelyre van jogosultságod, vagy megfelel a közösségi irányelveknek.</li>
-          <li><strong>Bejelentés:</strong> Bármely bejegyzésnél vagy hozzászólásnál jelezheted, ha valami sérti a közösségi elveket.</li>
-          <li><strong>Politikamentesség:</strong> A Velluna nem pártpolitikai vagy közéleti vitatér – politikai kampány, pártállás és politikai uszítás nem megengedett.</li>
-          <li><strong>18+-mentes tartalom:</strong> Szigorúan tilos a pornográfia, erotikus vagy 18 éven aluliaknak nem való tartalom megosztása.</li>
-        </ul>
-      </section>
-    </div>
-  </main>
-
-  <footer>
-    Velluna – Közösségi tér • Akadálymentes, nyugodt, ingyenes
-  </footer>
+    </aside>
+  </div>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script>
@@ -994,6 +1478,13 @@
     const registerBtn = document.getElementById('registerBtn');
     const logoutBtn = document.getElementById('logoutBtn');
 
+    const sideDisplayName = document.getElementById('sideDisplayName');
+    const sideUserHandle = document.getElementById('sideUserHandle');
+    const sideAvatarImg = document.getElementById('sideAvatarImg');
+    const sideAvatarFallback = document.getElementById('sideAvatarFallback');
+    const composerAvatar = document.getElementById('composerAvatar');
+    const roleBadgeShort = document.getElementById('roleBadgeShort');
+
     const profileForm = document.getElementById('profileForm');
     const profileNick = document.getElementById('profileNick');
     const profileQuote = document.getElementById('profileQuote');
@@ -1001,22 +1492,17 @@
     const profileBio = document.getElementById('profileBio');
     const profileSavedMsg = document.getElementById('profileSavedMsg');
 
-    const previewAvatarImg = document.getElementById('previewAvatarImg');
-    const previewAvatarFallback = document.getElementById('previewAvatarFallback');
-    const previewNick = document.getElementById('previewNick');
-    const previewQuote = document.getElementById('previewQuote');
-    const previewBio = document.getElementById('previewBio');
-
     const roomsBar = document.getElementById('roomsBar');
-    const activeRoomBadge = document.getElementById('activeRoomBadge');
+    const activeRoomLabel = document.getElementById('activeRoomLabel');
     const chatStream = document.getElementById('chatStream');
     const chatForm = document.getElementById('chatForm');
     const chatRoomSelect = document.getElementById('chatRoomSelect');
-    const chatNickPreview = document.getElementById('chatNickPreview');
     const chatMessageInput = document.getElementById('chatMessageInput');
     const sendChatBtn = document.getElementById('sendChatBtn');
     const refreshChatBtn = document.getElementById('refreshChatBtn');
     const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+    const insertSmileBtn = document.getElementById('insertSmileBtn');
+    const speakLastChatBtn = document.getElementById('speakLastChatBtn');
 
     const dmAuthNotice = document.getElementById('dmAuthNotice');
     const dmContent = document.getElementById('dmContent');
@@ -1029,16 +1515,17 @@
     const dmForm = document.getElementById('dmForm');
     const dmMessageInput = document.getElementById('dmMessageInput');
     const sendDmBtn = document.getElementById('sendDmBtn');
+    const dmBadgeCount = document.getElementById('dmBadgeCount');
 
     const radioAudio = document.getElementById('radioAudio');
     const radioToggleBtn = document.getElementById('radioToggleBtn');
     const radioStopBtn = document.getElementById('radioStopBtn');
-    const radioStatus = document.getElementById('radioStatus');
+    const radioMiniStatus = document.getElementById('radioMiniStatus');
     const radioStreamUrl = document.getElementById('radioStreamUrl');
 
-    const duelOptions = document.querySelectorAll('#duelOptions .duel-btn');
+    const duelOptions = document.querySelectorAll('#duelOptions .choice-pill');
     const duelResult = document.getElementById('duelResult');
-    const quizOptions = document.querySelectorAll('#quizOptions .quiz-option');
+    const quizOptions = document.querySelectorAll('#quizOptions .choice-pill');
     const quizResult = document.getElementById('quizResult');
 
     const fontDecBtn = document.getElementById('fontDecBtn');
@@ -1052,9 +1539,7 @@
     const panels = document.querySelectorAll('[role="tabpanel"]');
 
     const DEFAULT_RADIO_URL = localStorage.getItem('velluna_bestfm_url') || 'https://icast.connectmedia.hu/5101/live.mp3';
-    if (radioStreamUrl) {
-      radioStreamUrl.value = DEFAULT_RADIO_URL;
-    }
+    if (radioStreamUrl) radioStreamUrl.value = DEFAULT_RADIO_URL;
 
     let supabaseClient = null;
     let currentUser = null;
@@ -1065,12 +1550,14 @@
     let soundEnabled = localStorage.getItem('velluna_sound_enabled') !== 'false';
     let lastSeenMessageId = null;
     let initialMessagesLoaded = false;
+    let latestChatText = '';
 
     let profilesById = new Map();
     let conversationsList = [];
     let activeConversationId = null;
     let lastSeenDmId = null;
     let initialDmLoaded = false;
+    let isOwner = false;
 
     function normalizeRoom(name) {
       return (name || '').trim();
@@ -1083,28 +1570,17 @@
 
     function getPartnerNickname(userId) {
       const prof = profilesById.get(userId);
-      const nick = (prof?.nickname || '').trim();
-      return nick || 'Velluna Tag';
-    }
-
-    function syncNickPreview() {
-      if (chatNickPreview) {
-        chatNickPreview.value = getDisplayNickname();
-      }
+      return (prof?.nickname || '').trim() || 'Velluna Tag';
     }
 
     function formatTimeHu(isoString) {
       const d = isoString ? new Date(isoString) : new Date();
       if (Number.isNaN(d.getTime())) return '00:00:00';
-      return d.toLocaleTimeString('hu-HU', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
+      return d.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
     function speak(text) {
-      if (!('speechSynthesis' in window)) return;
+      if (!('speechSynthesis' in window) || !text) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'hu-HU';
@@ -1112,9 +1588,7 @@
     }
 
     function setStatus(msg, shouldSpeak = false) {
-      if (liveStatus) {
-        liveStatus.textContent = msg;
-      }
+      if (liveStatus) liveStatus.textContent = msg;
       if (shouldSpeak) speak(msg);
     }
 
@@ -1139,35 +1613,25 @@
       toggleSoundBtn.textContent = soundEnabled ? '🔔 Hangjelzés: Be' : '🔕 Hangjelzés: Ki';
     }
 
-    function playHotdogStyleChime() {
-      if (!soundEnabled) return;
-      if (document.body.classList.contains('reduced-motion')) return;
-
+    function playChime() {
+      if (!soundEnabled || document.body.classList.contains('reduced-motion')) return;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-
       osc.type = 'sine';
       osc.frequency.setValueAtTime(520, now);
       osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.12, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
-
       osc.connect(gain);
       gain.connect(ctx.destination);
-
       osc.start(now);
       osc.stop(now + 0.15);
-
-      osc.onended = () => {
-        ctx.close().catch(() => {});
-      };
+      osc.onended = () => ctx.close().catch(() => {});
     }
 
     syncSoundButton();
@@ -1176,46 +1640,42 @@
         soundEnabled = !soundEnabled;
         localStorage.setItem('velluna_sound_enabled', String(soundEnabled));
         syncSoundButton();
-        if (soundEnabled) {
-          playHotdogStyleChime();
-        }
-        setStatus(soundEnabled ? 'Üzenet hangjelzés bekapcsolva.' : 'Üzenet hangjelzés kikapcsolva.');
+        if (soundEnabled) playChime();
+        setStatus(soundEnabled ? 'Hangjelzés bekapcsolva.' : 'Hangjelzés kikapcsolva.');
       });
     }
 
     function stopRadio() {
-      if (!radioAudio || !radioToggleBtn || !radioStatus) return;
+      if (!radioAudio || !radioToggleBtn || !radioMiniStatus) return;
       radioAudio.pause();
       radioAudio.removeAttribute('src');
       radioAudio.load();
       radioToggleBtn.setAttribute('aria-pressed', 'false');
-      radioToggleBtn.textContent = '▶ Best FM bekapcsolása';
-      radioStatus.textContent = 'Kikapcsolva – kattints a gombra a hallgatáshoz.';
+      radioToggleBtn.textContent = '▶ Indítás';
+      radioMiniStatus.textContent = 'Kikapcsolva';
     }
 
     async function toggleRadio() {
-      if (!radioAudio || !radioToggleBtn || !radioStatus) return;
+      if (!radioAudio || !radioToggleBtn || !radioMiniStatus) return;
       const isPlaying = radioToggleBtn.getAttribute('aria-pressed') === 'true';
       if (isPlaying) {
         stopRadio();
         setStatus('Best FM rádió kikapcsolva.');
         return;
       }
-
       const url = (radioStreamUrl ? radioStreamUrl.value : '').trim() || 'https://icast.connectmedia.hu/5101/live.mp3';
       localStorage.setItem('velluna_bestfm_url', url);
-      radioStatus.textContent = 'Csatlakozás a Best FM adásához...';
-
+      radioMiniStatus.textContent = 'Csatlakozás...';
       try {
         radioAudio.src = url;
         await radioAudio.play();
         radioToggleBtn.setAttribute('aria-pressed', 'true');
-        radioToggleBtn.textContent = '⏸ Szüneteltetés';
-        radioStatus.textContent = 'Élő adás szól: Best FM';
+        radioToggleBtn.textContent = '⏸ Szünet';
+        radioMiniStatus.textContent = 'Élő adás szól';
         setStatus('Best FM rádió elindult.');
       } catch (err) {
         stopRadio();
-        radioStatus.textContent = 'A stream nem indítható el közvetlenül – próbáld meg a Best FM weboldalt vagy ellenőrizd a stream-címet.';
+        radioMiniStatus.textContent = 'Stream hiba';
         reportError('Rádió hiba', err);
       }
     }
@@ -1229,7 +1689,7 @@
     }
 
     function setFontScale(val) {
-      fontScale = Math.min(1.4, Math.max(0.85, Number(val.toFixed(2))));
+      fontScale = Math.min(1.35, Math.max(0.85, Number(val.toFixed(2))));
       document.documentElement.style.setProperty('--font-scale', String(fontScale));
       setStatus(`Betűméret: ${Math.round(fontScale * 100)}%.`);
     }
@@ -1258,55 +1718,60 @@
 
     if (stopSpeechBtn) {
       stopSpeechBtn.addEventListener('click', () => {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         setStatus('Felolvasás leállítva.');
       });
     }
 
+    const titlesByTab = {
+      'tab-feed': 'Hírfolyam',
+      'tab-dm': 'Privát üzenetek',
+      'tab-quiz': 'Kvíz és közösség',
+      'tab-profile': 'Profilom',
+      'tab-auth': 'Belépés és fiók',
+      'tab-rules': 'Közösségi szabályzat'
+    };
+
     function activateTab(tabId) {
-      tabs.forEach((t) => {
-        const selected = t.id === tabId;
-        t.setAttribute('aria-selected', String(selected));
-      });
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.id === tabId)));
       panels.forEach((p) => {
-        const controls = p.getAttribute('aria-labelledby');
-        p.hidden = controls !== tabId;
+        p.hidden = p.getAttribute('aria-labelledby') !== tabId;
       });
-      if (tabId === 'tab-dm' && currentUser) {
-        loadDmWorkspace();
-      }
+      const titleEl = document.getElementById('mainSectionTitle');
+      if (titleEl && titlesByTab[tabId]) titleEl.textContent = titlesByTab[tabId];
+      if (tabId === 'tab-dm' && currentUser) loadDmWorkspace();
     }
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
         activateTab(tab.id);
-        setStatus(`Megnyitva: ${tab.textContent.trim()}.`);
+        setStatus(`Megnyitva: ${titlesByTab[tab.id] || tab.textContent.trim()}.`);
       });
     });
 
-    function renderProfilePreview({ nick, quote, bio, avatarUrl }) {
-      const cleanNick = (nick || '').trim() || 'Velluna Tag';
-      const cleanQuote = (quote || '').trim() || 'Még nincs beállított idézet.';
-      const cleanBio = (bio || '').trim() || 'Még nincs kitöltött bemutatkozás.';
-
-      if (previewNick) previewNick.textContent = cleanNick;
-      if (previewQuote) previewQuote.textContent = cleanQuote;
-      if (previewBio) previewBio.textContent = cleanBio;
-
-      if (avatarUrl && previewAvatarImg && previewAvatarFallback) {
-        previewAvatarImg.src = avatarUrl;
-        previewAvatarImg.style.display = 'block';
-        previewAvatarFallback.style.display = 'none';
-      } else if (previewAvatarImg && previewAvatarFallback) {
-        previewAvatarImg.removeAttribute('src');
-        previewAvatarImg.style.display = 'none';
-        previewAvatarFallback.style.display = 'inline-flex';
-        previewAvatarFallback.textContent = cleanNick.charAt(0).toUpperCase() || 'V';
+    function syncSidebarIdentity() {
+      const nick = getDisplayNickname();
+      if (sideDisplayName) sideDisplayName.textContent = nick;
+      if (sideUserHandle) {
+        const slug = nick.toLowerCase().replace(/[^a-z0-9áéíóöőúüű]+/gi, '').slice(0, 16) || 'velluna';
+        sideUserHandle.textContent = `@${slug}`;
       }
+      if (roleBadgeShort) {
+        roleBadgeShort.textContent = isOwner ? '👑' : 'Tag';
+      }
+      const initial = nick.charAt(0).toUpperCase() || 'V';
+      if (composerAvatar) composerAvatar.textContent = initial;
 
-      syncNickPreview();
+      if (currentAvatarUrl && sideAvatarImg && sideAvatarFallback) {
+        sideAvatarImg.src = currentAvatarUrl;
+        sideAvatarImg.style.display = 'block';
+        sideAvatarFallback.style.display = 'none';
+      } else if (sideAvatarImg && sideAvatarFallback) {
+        sideAvatarImg.removeAttribute('src');
+        sideAvatarImg.style.display = 'none';
+        sideAvatarFallback.style.display = 'inline';
+        sideAvatarFallback.textContent = initial;
+      }
     }
 
     function readFileAsDataUrl(file) {
@@ -1325,53 +1790,34 @@
         if (profileNick) profileNick.value = '';
         if (profileQuote) profileQuote.value = '';
         if (profileBio) profileBio.value = '';
-        renderProfilePreview({ nick: 'Velluna Tag', quote: '', bio: '', avatarUrl: '' });
+        syncSidebarIdentity();
         return false;
       }
-
       const client = ensureSupabaseClient();
       if (!client) return false;
-
       try {
         const { data, error } = await client
           .from('profiles')
           .select('*')
           .eq('id', user.id)
           .maybeSingle();
-
-        if (error) {
-          console.warn('Profil betöltési megjegyzés:', error.message);
-        }
-
+        if (error) console.warn('Profil betöltési megjegyzés:', error.message);
         const metaNick = user.user_metadata?.nickname || '';
         currentNickname = (data?.nickname || metaNick || '').trim();
         currentAvatarUrl = (data?.avatar_url || '').trim();
-
         if (profileNick) profileNick.value = currentNickname;
         if (profileQuote) profileQuote.value = data?.quote || '';
         if (profileBio) profileBio.value = data?.bio || '';
-
-        renderProfilePreview({
-          nick: currentNickname,
-          quote: data?.quote || '',
-          bio: data?.bio || '',
-          avatarUrl: currentAvatarUrl
-        });
-
+        syncSidebarIdentity();
         return String(data?.role || '').toLowerCase() === 'owner';
-      } catch (err) {
-        console.warn('Profil lekérdezési hiba:', err);
+      } catch (_err) {
         return false;
       }
     }
 
-    let isOwner = false;
-
     function syncOwnerUI() {
-      const ownerBox = document.getElementById('ownerMagBox');
-      if (ownerBox) {
-        ownerBox.style.display = isOwner ? 'block' : 'none';
-      }
+      const box = document.getElementById('ownerMagBox');
+      if (box) box.style.display = isOwner ? 'block' : 'none';
     }
 
     function syncDmAuthState() {
@@ -1384,6 +1830,7 @@
         dmContent.style.display = 'none';
         activeConversationId = null;
         conversationsList = [];
+        if (dmBadgeCount) dmBadgeCount.textContent = '0';
         if (dmMessageInput) dmMessageInput.disabled = true;
         if (sendDmBtn) sendDmBtn.disabled = true;
       }
@@ -1396,17 +1843,14 @@
         if (signedInBox) signedInBox.style.display = 'block';
         isOwner = await loadUserProfile(currentUser);
         syncOwnerUI();
+        syncSidebarIdentity();
         const roleLabel = isOwner ? ' • 👑 Tulajdonos' : '';
         if (currentUserInfo) {
           currentUserInfo.textContent = `Bejelentkezve mint: ${getDisplayNickname()} (${currentUser.email || 'tag'})${roleLabel}`;
         }
         setStatus(`Bejelentkezve mint ${getDisplayNickname()}${roleLabel}.`);
         syncDmAuthState();
-        try {
-          await loadDmWorkspace();
-        } catch (dmErr) {
-          console.warn('Privát üzenetek betöltési megjegyzés:', dmErr?.message || dmErr);
-        }
+        try { await loadDmWorkspace(); } catch (_e) {}
       } else {
         isOwner = false;
         syncOwnerUI();
@@ -1416,7 +1860,6 @@
         await loadUserProfile(null);
         syncDmAuthState();
       }
-      syncNickPreview();
     }
 
     if (loginBtn) {
@@ -1425,12 +1868,8 @@
         if (!client) return reportError('Belépési hiba', 'A Supabase kliens nem érhető el.');
         const email = (authEmail ? authEmail.value : '').trim();
         const password = authPassword ? authPassword.value : '';
-        if (!email || !password) {
-          setStatus('Add meg az e-mail címed és a jelszavad.');
-          return;
-        }
+        if (!email || !password) return setStatus('Add meg az e-mail címed és a jelszavad.');
         loginBtn.disabled = true;
-        setStatus('Bejelentkezés folyamatban...');
         try {
           const { data, error } = await client.auth.signInWithPassword({ email, password });
           if (error) throw error;
@@ -1450,12 +1889,8 @@
         const email = (authEmail ? authEmail.value : '').trim();
         const password = authPassword ? authPassword.value : '';
         const nick = (authNickname ? authNickname.value : '').trim() || 'Velluna Tag';
-        if (!email || password.length < 6) {
-          setStatus('Add meg az e-mail címed és egy legalább 6 karakteres jelszót.');
-          return;
-        }
+        if (!email || password.length < 6) return setStatus('Add meg az e-mail címed és legalább 6 karakteres jelszót.');
         registerBtn.disabled = true;
-        setStatus('Regisztráció folyamatban...');
         try {
           const { data, error } = await client.auth.signUp({
             email,
@@ -1463,17 +1898,13 @@
             options: { data: { nickname: nick } }
           });
           if (error) throw error;
-          if (data.user && client) {
-            await client.from('profiles').upsert({
-              id: data.user.id,
-              nickname: nick
-            }, { onConflict: 'id' });
+          if (data.user) {
+            await client.from('profiles').upsert({ id: data.user.id, nickname: nick }, { onConflict: 'id' });
           }
           if (data.session?.user) {
             await updateAuthUI(data.session.user);
-            setStatus('Regisztráció sikeres, automatikusan beléptél!');
           } else {
-            setStatus('Regisztráció sikeres! Ha szükséges, erősítsd meg az e-mail címed, majd lépj be.');
+            setStatus('Regisztráció sikeres! Lépj be a fiókodba.');
           }
         } catch (err) {
           reportError('Regisztrációs hiba', err);
@@ -1487,52 +1918,39 @@
       logoutBtn.addEventListener('click', async () => {
         const client = ensureSupabaseClient();
         if (!client) return;
-        try {
-          await client.auth.signOut();
-          await updateAuthUI(null);
-          setStatus('Kijelentkeztél.');
-        } catch (err) {
-          reportError('Kijelentkezési hiba', err);
-        }
+        await client.auth.signOut();
+        await updateAuthUI(null);
+        setStatus('Kijelentkeztél.');
       });
     }
 
     if (profileForm) {
       profileForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!currentUser) {
-          setStatus('A profil mentéséhez előbb jelentkezz be.');
-          return;
-        }
+        if (!currentUser) return setStatus('A profil mentéséhez előbb jelentkezz be.');
         const client = ensureSupabaseClient();
-        if (!client) return reportError('Mentési hiba', 'A Supabase kliens nem érhető el.');
-
+        if (!client) return;
         const nick = (profileNick ? profileNick.value : '').trim() || 'Velluna Tag';
         const quote = (profileQuote ? profileQuote.value : '').trim();
         const bio = (profileBio ? profileBio.value : '').trim();
         let avatarUrl = currentAvatarUrl;
-
         try {
           if (profileAvatarFile && profileAvatarFile.files && profileAvatarFile.files[0]) {
             avatarUrl = await readFileAsDataUrl(profileAvatarFile.files[0]);
           }
-
-          const payload = {
+          const { error } = await client.from('profiles').upsert({
             id: currentUser.id,
             nickname: nick,
             quote,
             bio,
             avatar_url: avatarUrl
-          };
-
-          const { error } = await client.from('profiles').upsert(payload, { onConflict: 'id' });
+          }, { onConflict: 'id' });
           if (error) throw error;
-
           currentNickname = nick;
           currentAvatarUrl = avatarUrl;
-          renderProfilePreview({ nick, quote, bio, avatarUrl });
+          syncSidebarIdentity();
           if (profileSavedMsg) {
-            profileSavedMsg.textContent = 'Profil sikeresen elmentve.';
+            profileSavedMsg.textContent = 'Profil mentve.';
             profileSavedMsg.style.display = 'block';
           }
           setStatus('Profil elmentve.');
@@ -1545,89 +1963,58 @@
     function renderChatMessages(messages) {
       if (!chatStream) return;
       chatStream.innerHTML = '';
-
       if (!messages || messages.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'chat-empty';
-        empty.textContent = activeRoom === 'Összes'
-          ? 'Még nincs üzenet a szobákban.'
-          : `Még nincs üzenet a(z) „${activeRoom}” szobában.`;
+        empty.textContent = activeRoom === 'Összes' ? 'Még nincs üzenet.' : `Még nincs üzenet itt: ${activeRoom}.`;
         chatStream.appendChild(empty);
+        latestChatText = '';
         return;
       }
-
+      const last = messages[messages.length - 1];
+      latestChatText = `${last.nickname || 'Tag'} mondja: ${last.content || ''}`;
       messages.forEach((msg) => {
         const row = document.createElement('div');
         row.className = 'chat-line';
-
-        const timeSpan = document.createElement('span');
-        timeSpan.className = 'chat-time';
-        timeSpan.textContent = `[${formatTimeHu(msg.created_at)}]`;
-
-        const nickSpan = document.createElement('span');
-        const isSelf = Boolean(currentUser && msg.user_id === currentUser.id);
-        nickSpan.className = isSelf ? 'chat-nick is-self' : 'chat-nick';
-        nickSpan.textContent = `${msg.nickname || 'Velluna Tag'}:`;
-
-        const textSpan = document.createElement('span');
-        textSpan.textContent = ` ${msg.content || ''}`;
-
-        row.appendChild(timeSpan);
-        row.appendChild(nickSpan);
-        row.appendChild(textSpan);
-
-        if (activeRoom === 'Összes' && msg.room) {
-          const roomTag = document.createElement('span');
-          roomTag.className = 'chat-room-tag';
-          roomTag.textContent = `(${msg.room})`;
-          row.appendChild(roomTag);
-        }
-
+        const t = document.createElement('span');
+        t.className = 'chat-time';
+        t.textContent = `[${formatTimeHu(msg.created_at)}]`;
+        const n = document.createElement('span');
+        const self = Boolean(currentUser && msg.user_id === currentUser.id);
+        n.className = self ? 'chat-nick is-self' : 'chat-nick';
+        n.textContent = `${msg.nickname || 'Velluna Tag'}:`;
+        const body = document.createElement('span');
+        body.textContent = ` ${msg.content || ''}`;
+        row.appendChild(t);
+        row.appendChild(n);
+        row.appendChild(body);
         chatStream.appendChild(row);
       });
-
       chatStream.scrollTop = chatStream.scrollHeight;
     }
 
     async function loadRoomMessages() {
       const client = ensureSupabaseClient();
-      if (!client) {
-        renderChatMessages([]);
-        return;
-      }
-
+      if (!client) return renderChatMessages([]);
       try {
         let query = client
           .from('room_messages')
           .select('id, room, nickname, content, user_id, created_at')
           .order('created_at', { ascending: true })
           .limit(80);
-
-        if (activeRoom !== 'Összes') {
-          query = query.eq('room', activeRoom);
-        }
-
+        if (activeRoom !== 'Összes') query = query.eq('room', activeRoom);
         const { data, error } = await query;
         if (error) throw error;
-
         const rows = data || [];
         const newestId = rows.length > 0 ? rows[rows.length - 1].id : null;
-
         if (initialMessagesLoaded && newestId && newestId !== lastSeenMessageId) {
           const lastMsg = rows[rows.length - 1];
-          if (!currentUser || lastMsg.user_id !== currentUser.id) {
-            playHotdogStyleChime();
-          }
+          if (!currentUser || lastMsg.user_id !== currentUser.id) playChime();
         }
-
-        if (newestId) {
-          lastSeenMessageId = newestId;
-        }
+        if (newestId) lastSeenMessageId = newestId;
         initialMessagesLoaded = true;
-
         renderChatMessages(rows);
-      } catch (err) {
-        console.warn('Üzenetek betöltési hiba:', err);
+      } catch (_err) {
         renderChatMessages([]);
       }
     }
@@ -1636,41 +2023,30 @@
       const client = ensureSupabaseClient();
       if (!client) return;
       try {
-        const { data, error } = await client
-          .from('chat_rooms')
-          .select('slug, name')
-          .order('created_at', { ascending: true });
-        if (error || !Array.isArray(data) || data.length === 0) return;
-
-        const existingValues = new Set(
-          Array.from(chatRoomSelect ? chatRoomSelect.options : []).map((o) => o.value)
-        );
-        data.forEach((roomRow) => {
-          const label = (roomRow.name || roomRow.slug || '').trim();
-          if (!label || existingValues.has(label)) return;
-          existingValues.add(label);
-
+        const { data, error } = await client.from('chat_rooms').select('slug, name').order('created_at', { ascending: true });
+        if (error || !Array.isArray(data)) return;
+        const existing = new Set(Array.from(chatRoomSelect ? chatRoomSelect.options : []).map((o) => o.value));
+        data.forEach((r) => {
+          const label = (r.name || r.slug || '').trim();
+          if (!label || existing.has(label)) return;
+          existing.add(label);
           if (chatRoomSelect) {
             const opt = document.createElement('option');
             opt.value = label;
             opt.textContent = label;
             chatRoomSelect.appendChild(opt);
           }
-
           if (roomsBar) {
             const allBtn = roomsBar.querySelector('[data-room="Összes"]');
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'room-btn';
+            btn.className = 'room-pill-btn';
             btn.setAttribute('data-room', label);
             btn.setAttribute('aria-pressed', String(activeRoom === label));
             btn.textContent = label;
             btn.addEventListener('click', () => selectRoom(label));
-            if (allBtn) {
-              roomsBar.insertBefore(btn, allBtn);
-            } else {
-              roomsBar.appendChild(btn);
-            }
+            if (allBtn) roomsBar.insertBefore(btn, allBtn);
+            else roomsBar.appendChild(btn);
           }
         });
       } catch (_e) {}
@@ -1678,63 +2054,65 @@
 
     function selectRoom(roomName) {
       activeRoom = normalizeRoom(roomName) || 'Esti gondolatok';
-      if (activeRoomBadge) {
-        activeRoomBadge.textContent = `Aktív szoba: ${activeRoom}`;
-      }
+      if (activeRoomLabel) activeRoomLabel.textContent = activeRoom;
       if (roomsBar) {
-        roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
-          const pressed = btn.getAttribute('data-room') === activeRoom;
-          btn.setAttribute('aria-pressed', String(pressed));
+        roomsBar.querySelectorAll('.room-pill-btn').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-room') === activeRoom));
         });
       }
-      if (chatRoomSelect && activeRoom !== 'Összes') {
-        chatRoomSelect.value = activeRoom;
-      }
+      if (chatRoomSelect && activeRoom !== 'Összes') chatRoomSelect.value = activeRoom;
       initialMessagesLoaded = false;
       loadRoomMessages();
     }
 
     if (roomsBar) {
-      roomsBar.querySelectorAll('.room-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectRoom(btn.getAttribute('data-room'));
-        });
+      roomsBar.querySelectorAll('.room-pill-btn').forEach((b) => {
+        b.addEventListener('click', () => selectRoom(b.getAttribute('data-room')));
       });
     }
 
-    if (refreshChatBtn) {
-      refreshChatBtn.addEventListener('click', () => {
-        loadRoomMessages();
-        setStatus('Üzenetek frissítve.');
+    document.querySelectorAll('[data-room-jump]').forEach((el) => {
+      el.addEventListener('click', () => {
+        activateTab('tab-feed');
+        selectRoom(el.getAttribute('data-room-jump'));
+        setStatus(`Szoba kiválasztva: ${el.getAttribute('data-room-jump')}.`);
+      });
+    });
+
+    if (refreshChatBtn) refreshChatBtn.addEventListener('click', () => loadRoomMessages());
+    if (insertSmileBtn) {
+      insertSmileBtn.addEventListener('click', () => {
+        if (chatMessageInput) {
+          chatMessageInput.value = `${chatMessageInput.value} ✨`.trimStart();
+          chatMessageInput.focus();
+        }
+      });
+    }
+    if (speakLastChatBtn) {
+      speakLastChatBtn.addEventListener('click', () => {
+        speak(latestChatText || 'Még nincs felolvasható üzenet.');
       });
     }
 
     async function submitChatMessage() {
-      if (!currentUser) {
-        setStatus('Üzenet küldéséhez előbb jelentkezz be.');
-        return;
-      }
+      if (!currentUser) return setStatus('Üzenet küldéséhez jelentkezz be.');
       const client = ensureSupabaseClient();
-      if (!client) return reportError('Küldési hiba', 'A Supabase kliens nem érhető el.');
-
+      if (!client) return;
       const content = (chatMessageInput ? chatMessageInput.value : '').trim();
       if (!content) return;
-
       const targetRoom = normalizeRoom(chatRoomSelect ? chatRoomSelect.value : activeRoom) || 'Esti gondolatok';
-      const nick = getDisplayNickname();
-
       if (sendChatBtn) sendChatBtn.disabled = true;
       try {
         const { error } = await client.from('room_messages').insert({
           room: targetRoom,
-          nickname: nick,
+          nickname: getDisplayNickname(),
           content,
           user_id: currentUser.id
         });
         if (error) throw error;
         if (chatMessageInput) chatMessageInput.value = '';
         await loadRoomMessages();
-        setStatus(`Üzenet elküldve ide: ${targetRoom}.`);
+        setStatus(`Üzenet elküldve: ${targetRoom}.`);
       } catch (err) {
         reportError('Üzenetküldési hiba', err);
       } finally {
@@ -1749,31 +2127,15 @@
       });
     }
 
-    if (chatMessageInput) {
-      chatMessageInput.addEventListener('keydown', async (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          await submitChatMessage();
-        }
-      });
-    }
-
-    // --- PRIVÁT BESZÉLGETÉSEK (conversations) ÉS PRIVÁT ÜZENETEK (private_messages) ---
+    // --- PRIVÁT ÜZENETEK ---
     async function loadProfilesDirectory() {
       const client = ensureSupabaseClient();
       if (!client || !currentUser) return;
       try {
-        const { data, error } = await client
-          .from('profiles')
-          .select('id, nickname')
-          .order('nickname', { ascending: true });
+        const { data, error } = await client.from('profiles').select('id, nickname').order('nickname', { ascending: true });
         if (error) throw error;
-
         profilesById = new Map();
-        (data || []).forEach((p) => {
-          profilesById.set(p.id, p);
-        });
-
+        (data || []).forEach((p) => profilesById.set(p.id, p));
         if (dmPartnerSelect) {
           const prev = dmPartnerSelect.value;
           dmPartnerSelect.innerHTML = '<option value="">Válassz tagot...</option>';
@@ -1786,41 +2148,24 @@
           });
           if (prev) dmPartnerSelect.value = prev;
         }
-      } catch (err) {
-        console.warn('Tagok betöltési megjegyzés:', err?.message || err);
-      }
+      } catch (_err) {}
     }
 
     function renderDmThreads() {
       if (!dmThreadList) return;
       dmThreadList.innerHTML = '';
-
+      if (dmBadgeCount) dmBadgeCount.textContent = String(conversationsList.length);
       if (!currentUser || conversationsList.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'chat-empty';
-        empty.textContent = 'Még nincs privát beszélgetésed.';
-        dmThreadList.appendChild(empty);
+        dmThreadList.innerHTML = '<div class="chat-empty">Még nincs beszélgetés.</div>';
         return;
       }
-
       conversationsList.forEach((conv) => {
         const otherId = conv.participant_1 === currentUser.id ? conv.participant_2 : conv.participant_1;
-        const partnerName = getPartnerNickname(otherId);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'dm-thread-btn';
         btn.setAttribute('aria-pressed', String(conv.id === activeConversationId));
-
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'dm-thread-title';
-        titleSpan.textContent = partnerName;
-
-        const metaSpan = document.createElement('span');
-        metaSpan.className = 'dm-thread-meta';
-        metaSpan.textContent = `Aktív: ${formatTimeHu(conv.last_message_at || conv.created_at)}`;
-
-        btn.appendChild(titleSpan);
-        btn.appendChild(metaSpan);
+        btn.innerHTML = `<strong>${getPartnerNickname(otherId)}</strong><br><small>${formatTimeHu(conv.last_message_at || conv.created_at)}</small>`;
         btn.addEventListener('click', () => openConversation(conv.id));
         dmThreadList.appendChild(btn);
       });
@@ -1829,57 +2174,28 @@
     function renderPrivateMessages(messages) {
       if (!dmStream) return;
       dmStream.innerHTML = '';
-
       if (!activeConversationId) {
-        const empty = document.createElement('div');
-        empty.className = 'chat-empty';
-        empty.textContent = 'Válassz balról egy beszélgetést, vagy indíts újat.';
-        dmStream.appendChild(empty);
+        dmStream.innerHTML = '<div class="chat-empty">Válassz beszélgetést.</div>';
         return;
       }
-
       if (!messages || messages.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'chat-empty';
-        empty.textContent = 'Még nincs üzenet ebben a privát beszélgetésben. Írj az elsőként!';
-        dmStream.appendChild(empty);
+        dmStream.innerHTML = '<div class="chat-empty">Még nincs privát üzenet.</div>';
         return;
       }
-
       messages.forEach((msg) => {
         const row = document.createElement('div');
         row.className = 'chat-line';
-
-        const isSelf = Boolean(currentUser && msg.sender_id === currentUser.id);
-        const senderLabel = isSelf ? getDisplayNickname() : getPartnerNickname(msg.sender_id);
-
-        const timeSpan = document.createElement('span');
-        timeSpan.className = 'chat-time';
-        timeSpan.textContent = `[${formatTimeHu(msg.created_at)}]`;
-
-        const nickSpan = document.createElement('span');
-        nickSpan.className = isSelf ? 'chat-nick is-self' : 'chat-nick';
-        nickSpan.textContent = `${senderLabel}:`;
-
-        const textSpan = document.createElement('span');
-        textSpan.textContent = ` ${msg.content || ''}`;
-
-        row.appendChild(timeSpan);
-        row.appendChild(nickSpan);
-        row.appendChild(textSpan);
+        const self = Boolean(currentUser && msg.sender_id === currentUser.id);
+        const sender = self ? getDisplayNickname() : getPartnerNickname(msg.sender_id);
+        row.innerHTML = `<span class="chat-time">[${formatTimeHu(msg.created_at)}]</span><span class="chat-nick ${self ? 'is-self' : ''}">${sender}:</span> ${msg.content || ''}`;
         dmStream.appendChild(row);
       });
-
       dmStream.scrollTop = dmStream.scrollHeight;
     }
 
     async function loadPrivateMessages() {
       const client = ensureSupabaseClient();
-      if (!client || !currentUser || !activeConversationId) {
-        renderPrivateMessages([]);
-        return;
-      }
-
+      if (!client || !currentUser || !activeConversationId) return renderPrivateMessages([]);
       try {
         const { data, error } = await client
           .from('private_messages')
@@ -1887,28 +2203,18 @@
           .eq('conversation_id', activeConversationId)
           .order('created_at', { ascending: true })
           .limit(100);
-
         if (error) throw error;
-
         const rows = data || [];
         const newestId = rows.length > 0 ? rows[rows.length - 1].id : null;
-
         if (initialDmLoaded && newestId && newestId !== lastSeenDmId) {
           const lastMsg = rows[rows.length - 1];
-          if (lastMsg.sender_id !== currentUser.id) {
-            playHotdogStyleChime();
-          }
+          if (lastMsg.sender_id !== currentUser.id) playChime();
         }
-
-        if (newestId) {
-          lastSeenDmId = newestId;
-        }
+        if (newestId) lastSeenDmId = newestId;
         initialDmLoaded = true;
-
         renderPrivateMessages(rows);
       } catch (err) {
-        reportError('Privát üzenetek betöltési hiba', err);
-        renderPrivateMessages([]);
+        reportError('Privát üzenetek hiba', err);
       }
     }
 
@@ -1916,22 +2222,18 @@
       activeConversationId = conversationId || null;
       lastSeenDmId = null;
       initialDmLoaded = false;
-
       const conv = conversationsList.find((c) => c.id === activeConversationId);
       const hasConv = Boolean(conv && currentUser);
-
       if (dmMessageInput) dmMessageInput.disabled = !hasConv;
       if (sendDmBtn) sendDmBtn.disabled = !hasConv;
-
-      if (hasConv) {
-        const otherId = conv.participant_1 === currentUser.id ? conv.participant_2 : conv.participant_1;
-        if (activeDmBadge) {
-          activeDmBadge.textContent = `Privát beszélgetés: ${getPartnerNickname(otherId)}`;
+      if (activeDmBadge) {
+        if (hasConv) {
+          const otherId = conv.participant_1 === currentUser.id ? conv.participant_2 : conv.participant_1;
+          activeDmBadge.textContent = `Beszélgetés: ${getPartnerNickname(otherId)}`;
+        } else {
+          activeDmBadge.textContent = 'Nincs kiválasztott beszélgetés';
         }
-      } else if (activeDmBadge) {
-        activeDmBadge.textContent = 'Nincs kiválasztott beszélgetés';
       }
-
       renderDmThreads();
       await loadPrivateMessages();
     }
@@ -1943,19 +2245,15 @@
         renderDmThreads();
         return;
       }
-
       try {
         const { data, error } = await client
           .from('conversations')
           .select('id, participant_1, participant_2, last_message_at, created_at')
           .or(`participant_1.eq.${currentUser.id},participant_2.eq.${currentUser.id}`)
           .order('last_message_at', { ascending: false });
-
         if (error) throw error;
-
         conversationsList = data || [];
         renderDmThreads();
-
         if (activeConversationId && conversationsList.some((c) => c.id === activeConversationId)) {
           await openConversation(activeConversationId);
         } else if (conversationsList.length > 0) {
@@ -1964,15 +2262,12 @@
           await openConversation(null);
         }
       } catch (err) {
-        reportError('Beszélgetések betöltési hiba', err);
+        reportError('Beszélgetések hiba', err);
       }
     }
 
     async function loadDmWorkspace() {
-      if (!currentUser) {
-        syncDmAuthState();
-        return;
-      }
+      if (!currentUser) return syncDmAuthState();
       syncDmAuthState();
       await loadProfilesDirectory();
       await loadConversationsList();
@@ -1980,129 +2275,115 @@
 
     if (startDmBtn) {
       startDmBtn.addEventListener('click', async () => {
-        if (!currentUser) {
-          setStatus('Privát beszélgetés indításához előbb jelentkezz be.');
-          return;
-        }
+        if (!currentUser) return setStatus('Jelentkezz be a privát beszélgetéshez.');
         const partnerId = (dmPartnerSelect ? dmPartnerSelect.value : '').trim();
-        if (!partnerId) {
-          setStatus('Válassz ki egy tagot a privát beszélgetéshez.');
-          return;
-        }
-        if (partnerId === currentUser.id) {
-          setStatus('Saját magaddal nem tudsz privát beszélgetést indítani.');
-          return;
-        }
-
+        if (!partnerId || partnerId === currentUser.id) return;
         const client = ensureSupabaseClient();
-        if (!client) return reportError('Beszélgetés hiba', 'A Supabase kliens nem érhető el.');
-
-        startDmBtn.disabled = true;
+        if (!client) return;
         try {
-          const { data: existingRows, error: findErr } = await client
+          const { data: existing } = await client
             .from('conversations')
-            .select('id, participant_1, participant_2')
-            .or(
-              `and(participant_1.eq.${currentUser.id},participant_2.eq.${partnerId}),and(participant_1.eq.${partnerId},participant_2.eq.${currentUser.id})`
-            )
+            .select('id')
+            .or(`and(participant_1.eq.${currentUser.id},participant_2.eq.${partnerId}),and(participant_1.eq.${partnerId},participant_2.eq.${currentUser.id})`)
             .limit(1);
-
-          if (findErr) throw findErr;
-
-          let convId = existingRows && existingRows[0] ? existingRows[0].id : null;
-
+          let convId = existing && existing[0] ? existing[0].id : null;
           if (!convId) {
-            const { data: created, error: insErr } = await client
+            const { data: created, error } = await client
               .from('conversations')
-              .insert({
-                participant_1: currentUser.id,
-                participant_2: partnerId
-              })
+              .insert({ participant_1: currentUser.id, participant_2: partnerId })
               .select('id')
               .single();
-
-            if (insErr) throw insErr;
+            if (error) throw error;
             convId = created.id;
           }
-
           await loadConversationsList();
           await openConversation(convId);
-          setStatus(`Privát beszélgetés megnyitva: ${getPartnerNickname(partnerId)}.`);
         } catch (err) {
-          reportError('Nem sikerült megnyitni a beszélgetést', err);
-        } finally {
-          startDmBtn.disabled = false;
+          reportError('Beszélgetés indítási hiba', err);
         }
       });
     }
 
-    if (refreshDmBtn) {
-      refreshDmBtn.addEventListener('click', async () => {
-        await loadDmWorkspace();
-        setStatus('Privát üzenetek frissítve.');
-      });
-    }
-
-    async function submitPrivateMessage() {
-      if (!currentUser || !activeConversationId) {
-        setStatus('Előbb válassz vagy indíts egy privát beszélgetést.');
-        return;
-      }
-      const client = ensureSupabaseClient();
-      if (!client) return reportError('Küldési hiba', 'A Supabase kliens nem érhető el.');
-
-      const content = (dmMessageInput ? dmMessageInput.value : '').trim();
-      if (!content) return;
-
-      if (sendDmBtn) sendDmBtn.disabled = true;
-      try {
-        const { error: msgErr } = await client.from('private_messages').insert({
-          conversation_id: activeConversationId,
-          sender_id: currentUser.id,
-          content
-        });
-        if (msgErr) throw msgErr;
-
-        await client
-          .from('conversations')
-          .update({ last_message_at: new Date().toISOString() })
-          .eq('id', activeConversationId);
-
-        if (dmMessageInput) dmMessageInput.value = '';
-        await loadPrivateMessages();
-        await loadConversationsList();
-        setStatus('Privát üzenet elküldve.');
-      } catch (err) {
-        reportError('Privát üzenet küldési hiba', err);
-      } finally {
-        if (sendDmBtn && activeConversationId) sendDmBtn.disabled = false;
-      }
-    }
+    if (refreshDmBtn) refreshDmBtn.addEventListener('click', () => loadDmWorkspace());
 
     if (dmForm) {
       dmForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        await submitPrivateMessage();
-      });
-    }
-
-    if (dmMessageInput) {
-      dmMessageInput.addEventListener('keydown', async (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          await submitPrivateMessage();
+        if (!currentUser || !activeConversationId) return;
+        const client = ensureSupabaseClient();
+        if (!client) return;
+        const content = (dmMessageInput ? dmMessageInput.value : '').trim();
+        if (!content) return;
+        try {
+          const { error } = await client.from('private_messages').insert({
+            conversation_id: activeConversationId,
+            sender_id: currentUser.id,
+            content
+          });
+          if (error) throw error;
+          await client.from('conversations').update({ last_message_at: new Date().toISOString() }).eq('id', activeConversationId);
+          if (dmMessageInput) dmMessageInput.value = '';
+          await loadPrivateMessages();
+          await loadConversationsList();
+        } catch (err) {
+          reportError('Privát üzenet küldési hiba', err);
         }
       });
     }
+
+    // --- KVÍZ, INTERAKTÍV GOMBOK ÉS MAGAZIN ---
+    let woowVal = 24;
+    const woowBtn = document.getElementById('woowBtn');
+    const woowCount = document.getElementById('woowCount');
+    if (woowBtn && woowCount) {
+      woowBtn.addEventListener('click', () => {
+        woowVal += 1;
+        woowCount.textContent = String(woowVal);
+        setStatus('Woow reakció elküldve!');
+      });
+    }
+
+    let liked = false;
+    let likesVal = 128;
+    const heroLikeBtn = document.getElementById('heroLikeBtn');
+    const heroLikesCount = document.getElementById('heroLikesCount');
+    if (heroLikeBtn && heroLikesCount) {
+      heroLikeBtn.addEventListener('click', () => {
+        liked = !liked;
+        likesVal += liked ? 1 : -1;
+        heroLikeBtn.setAttribute('aria-pressed', String(liked));
+        heroLikesCount.textContent = String(likesVal);
+      });
+    }
+
+    const speakHeroPostBtn = document.getElementById('speakHeroPostBtn');
+    if (speakHeroPostBtn) {
+      speakHeroPostBtn.addEventListener('click', () => {
+        speak('Üdv a Vellunán. Nyugodt, akadálymentes közösségi térben beszélgethetsz és hallgathatod a Best FM-et.');
+      });
+    }
+
+    const focusChatBtn = document.getElementById('focusChatBtn');
+    if (focusChatBtn && chatMessageInput) {
+      focusChatBtn.addEventListener('click', () => chatMessageInput.focus());
+    }
+
+    document.querySelectorAll('.follow-pill-btn[aria-pressed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(next));
+        btn.textContent = next ? 'Követve' : 'Követés';
+      });
+    });
+
+    const openDmFromRailBtn = document.getElementById('openDmFromRailBtn');
+    if (openDmFromRailBtn) openDmFromRailBtn.addEventListener('click', () => activateTab('tab-dm'));
 
     duelOptions.forEach((btn) => {
       btn.addEventListener('click', () => {
         const choice = btn.getAttribute('data-duel');
         duelOptions.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        if (duelResult) {
-          duelResult.textContent = `Szavazatod rögzítve: „${choice}”.`;
-        }
-        setStatus(`Napi párbaj szavazat: ${choice}.`);
+        if (duelResult) duelResult.textContent = `Szavazatod: ${choice}.`;
       });
     });
 
@@ -2110,135 +2391,71 @@
       opt.addEventListener('click', () => {
         const choice = opt.getAttribute('data-choice');
         quizOptions.forEach((o) => o.setAttribute('aria-checked', String(o === opt)));
-        if (quizResult) {
-          quizResult.textContent = `Választásod rögzítve: ${opt.textContent.trim()} (${choice}).`;
-        }
-        setStatus(`Körkérdés válasz rögzítve: ${choice}.`);
+        if (quizResult) quizResult.textContent = `Választásod: ${choice}.`;
       });
     });
 
-    const BLOCKED_POLICY_AND_ADULT_PATTERNS = [
+    const BLOCKED_PATTERNS = [
       / (p[aá]rt|politika|politik[aá]i|korm[aá]ny|ellenz[eé]k|miniszter|parlament|szavaz[aá]s|v[aá]laszt[aá]s|kamp[aá]ny|minisztereln[oö]k|fidesz|tisza|dk|mi\s*haz[aá]nk|mkkp) /i,
       / (porn[oó]|xxx|erotik[aá]s|szex|meztelen|18\+|nsfw|fetis) /i
     ];
 
-    function violatesContentRules(title, summary) {
-      const combined = `${title || ''} ${summary || ''}`.trim();
-      return BLOCKED_POLICY_AND_ADULT_PATTERNS.some((rx) => rx.test(combined));
-    }
-
     const magForm = document.getElementById('magForm');
-    const magTagSelect = document.getElementById('magTagSelect');
-    const magTitleInput = document.getElementById('magTitleInput');
-    const magSummaryInput = document.getElementById('magSummaryInput');
-    const publishMagBtn = document.getElementById('publishMagBtn');
-    const magGrid = document.getElementById('magGrid');
-
-    function renderMagazinePosts(posts) {
-      if (!magGrid || !Array.isArray(posts) || posts.length === 0) return;
-
-      magGrid.innerHTML = '';
-      posts.forEach((post) => {
-        const article = document.createElement('article');
-        article.className = 'mag-item';
-
-        const tag = document.createElement('span');
-        tag.className = 'mag-tag';
-        tag.textContent = post.tag || 'AJÁNLÓ';
-
-        const heading = document.createElement('h3');
-        heading.textContent = post.title || 'Bejegyzés';
-
-        const body = document.createElement('p');
-        body.textContent = post.summary || '';
-
-        article.appendChild(tag);
-        article.appendChild(heading);
-        article.appendChild(body);
-
-        if (isOwner && post.id) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn-secondary';
-          delBtn.style.marginTop = '10px';
-          delBtn.textContent = '🗑 Törlés';
-          delBtn.addEventListener('click', async () => {
-            const client = ensureSupabaseClient();
-            if (!client) return;
-            try {
-              const { error } = await client.from('magazine_posts').delete().eq('id', post.id);
-              if (error) throw error;
-              await loadMagazinePosts();
-              setStatus('Magazinbejegyzés törölve.');
-            } catch (err) {
-              reportError('Törlési hiba', err);
-            }
-          });
-          article.appendChild(delBtn);
-        }
-
-        magGrid.appendChild(article);
-      });
-    }
+    const magListContainer = document.getElementById('magListContainer');
 
     async function loadMagazinePosts() {
       const client = ensureSupabaseClient();
-      if (!client) return;
+      if (!client || !magListContainer) return;
       try {
         const { data, error } = await client
           .from('magazine_posts')
           .select('id, tag, title, summary, created_at')
           .order('created_at', { ascending: false })
-          .limit(24);
-        if (error) throw error;
-        if (data && data.length > 0) {
-          renderMagazinePosts(data);
-        }
-      } catch (err) {
-        console.warn('Magazin bejegyzések betöltési megjegyzés:', err?.message || err);
-      }
+          .limit(10);
+        if (error || !data || data.length === 0) return;
+        magListContainer.innerHTML = '';
+        data.forEach((p) => {
+          const item = document.createElement('div');
+          item.className = 'chat-line';
+          item.innerHTML = `<strong>[${p.tag || 'AJÁNLÓ'}] ${p.title}:</strong> ${p.summary}`;
+          magListContainer.appendChild(item);
+        });
+      } catch (_e) {}
     }
 
     if (magForm) {
       magForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!currentUser || !isOwner) {
-          setStatus('Csak a tulajdonos tölthet fel bejegyzést a magazinba.');
-          return;
-        }
+        if (!currentUser || !isOwner) return;
         const client = ensureSupabaseClient();
-        if (!client) return reportError('Magazin hiba', 'A Supabase kliens nem érhető el.');
-
-        const tag = (magTagSelect ? magTagSelect.value : 'AJÁNLÓ').trim();
-        const title = (magTitleInput ? magTitleInput.value : '').trim();
-        const summary = (magSummaryInput ? magSummaryInput.value : '').trim();
-
+        if (!client) return;
+        const tag = (document.getElementById('magTagSelect')?.value || 'AJÁNLÓ').trim();
+        const title = (document.getElementById('magTitleInput')?.value || '').trim();
+        const summary = (document.getElementById('magSummaryInput')?.value || '').trim();
         if (!title || !summary) return;
-
-        if (violatesContentRules(title, summary)) {
-          setStatus('A bejegyzés nem tehető közzé: a Velluna politikamentes és 18+-mentes tér.');
-          return;
+        if (BLOCKED_PATTERNS.some((rx) => rx.test(`${title} ${summary}`))) {
+          return setStatus('Politikamentes és 18+-mentes szabály miatt nem tehető közzé.');
         }
-
-        if (publishMagBtn) publishMagBtn.disabled = true;
         try {
-          const { error } = await client.from('magazine_posts').insert({
-            tag,
-            title,
-            summary,
-            author_id: currentUser.id
-          });
+          const { error } = await client.from('magazine_posts').insert({ tag, title, summary, author_id: currentUser.id });
           if (error) throw error;
-
-          if (magTitleInput) magTitleInput.value = '';
-          if (magSummaryInput) magSummaryInput.value = '';
+          document.getElementById('magTitleInput').value = '';
+          document.getElementById('magSummaryInput').value = '';
           await loadMagazinePosts();
-          setStatus(`Új magazinbejegyzés közzétéve: „${title}”.`);
+          setStatus('Magazinbejegyzés közzétéve.');
         } catch (err) {
-          reportError('Magazin feltöltési hiba', err);
-        } finally {
-          if (publishMagBtn) publishMagBtn.disabled = false;
+          reportError('Magazin hiba', err);
         }
+      });
+    }
+
+    const refreshAllBtn = document.getElementById('refreshAllBtn');
+    if (refreshAllBtn) {
+      refreshAllBtn.addEventListener('click', async () => {
+        await loadRoomMessages();
+        await loadMagazinePosts();
+        if (currentUser) await loadDmWorkspace();
+        setStatus('Frissítve.');
       });
     }
 
@@ -2247,34 +2464,16 @@
       await syncChatRoomsFromDb();
       await loadRoomMessages();
       await loadMagazinePosts();
-
-      if (!client) {
-        await updateAuthUI(null);
-        setStatus('Készen áll – jelentkezz be vagy válassz szobát.');
-        return;
-      }
-
+      if (!client) return await updateAuthUI(null);
       client.auth.onAuthStateChange(async (_event, session) => {
         const nextUser = session?.user || null;
-        if ((nextUser?.id || null) !== (currentUser?.id || null)) {
-          await updateAuthUI(nextUser);
-        }
+        if ((nextUser?.id || null) !== (currentUser?.id || null)) await updateAuthUI(nextUser);
       });
-
       try {
-        const sessionPromise = client.auth.getSession();
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Időtúllépés (3 mp)')), 3000)
-        );
-        const { data, error } = await Promise.race([sessionPromise, timeoutPromise]);
-        if (error) throw error;
+        const { data } = await client.auth.getSession();
         await updateAuthUI(data?.session?.user || null);
-      } catch (err) {
-        console.warn('Indítási megjegyzés:', err?.message || err);
-        try {
-          await updateAuthUI(null);
-        } catch (_e) {}
-        setStatus('Készen áll – add meg az adataidat a belépéshez.');
+      } catch (_e) {
+        await updateAuthUI(null);
       }
     })();
   </script>
