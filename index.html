@@ -3229,21 +3229,29 @@
       if (sendChatBtn) sendChatBtn.disabled = true;
       try {
         const nick = getDisplayNickname();
-        const payload = {
+        let payload = {
           room: targetRoom,
+          room_name: targetRoom,
           nickname: nick,
           author_nick: nick,
           content,
           user_id: currentUser.id
         };
         let { error } = await client.from('room_messages').insert(payload);
+        if (error && String(error.message || '').includes('room_name') && !String(error.message || '').includes('not-null')) {
+          const { room_name, ...rest } = payload;
+          payload = rest;
+          ({ error } = await client.from('room_messages').insert(payload));
+        }
         if (error && String(error.message || '').includes('author_nick')) {
-          const { author_nick, ...fallbackPayload } = payload;
-          ({ error } = await client.from('room_messages').insert(fallbackPayload));
+          const { author_nick, ...rest } = payload;
+          payload = rest;
+          ({ error } = await client.from('room_messages').insert(payload));
         }
         if (error && String(error.message || '').includes('nickname')) {
-          const { nickname, ...fallbackPayload2 } = payload;
-          ({ error } = await client.from('room_messages').insert(fallbackPayload2));
+          const { nickname, ...rest } = payload;
+          payload = rest;
+          ({ error } = await client.from('room_messages').insert(payload));
         }
         if (error) throw error;
         if (chatMessageInput) chatMessageInput.value = '';
