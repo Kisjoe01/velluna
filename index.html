@@ -446,6 +446,16 @@
       font-size: 0.72rem;
     }
 
+
+    .sound-toggle-btn {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-chat);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
     .post-item {
       border-bottom: 1px solid var(--border);
       padding: 10px 0;
@@ -493,6 +503,7 @@
       <div class="top-bar">
         <h2 id="pageHeading">Velluna Közösség – Hírfolyam</h2>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button id="soundToggleBtn" type="button" class="sound-toggle-btn" title="Üzenethang ki/be">🔊 Hang: BE</button>
           <label style="font-size:0.85rem;">
             Téma:
             <select id="themeSelect">
@@ -710,6 +721,122 @@
     const roomMembersList = document.getElementById("roomMembersList");
     const roomMemberCount = document.getElementById("roomMemberCount");
 
+
+    // --- Web Audio API üzenethangok (külső hangfájl nélkül) ---
+    const SOUND_PREF_KEY = "velluna_chat_sound_enabled_v1";
+    let soundEnabled = localStorage.getItem(SOUND_PREF_KEY) !== "false";
+    let audioCtx = null;
+    let initialMessagesLoaded = false;
+    const seenMessageIds = new Set();
+
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+    function updateSoundButtonUI() {
+      if (!soundToggleBtn) return;
+      soundToggleBtn.textContent = soundEnabled ? "🔊 Hang: BE" : "🔇 Hang: KI";
+    }
+
+    function ensureAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, durationSec, type = "sine", delaySec = 0, gainPeak = 0.14) {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const startTime = ctx.currentTime + delaySec;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + durationSec + 0.02);
+    }
+
+    function playSendSound() {
+      playTone(580, 0.09, "triangle", 0, 0.12);
+      playTone(780, 0.11, "triangle", 0.06, 0.12);
+    }
+
+    function playIncomingSound(isWarning = false) {
+      if (isWarning) {
+        playTone(420, 0.14, "sawtooth", 0, 0.14);
+        playTone(320, 0.18, "sawtooth", 0.12, 0.14);
+        return;
+      }
+      playTone(660, 0.09, "sine", 0, 0.14);
+      playTone(880, 0.13, "sine", 0.08, 0.14);
+    }
+
+    function handleNewMessagesSound(list) {
+      if (!Array.isArray(list)) return;
+
+      if (!initialMessagesLoaded) {
+        list.forEach((m, idx) => {
+          if (m && m.id) seenMessageIds.add(m.id);
+          else seenMessageIds.add("idx_" + idx);
+        });
+        initialMessagesLoaded = true;
+        return;
+      }
+
+      let hasNewIncoming = false;
+      let hasNewWarning = false;
+
+      list.forEach((m, idx) => {
+        const key = (m && m.id) ? m.id : ("idx_" + idx);
+        if (!seenMessageIds.has(key)) {
+          seenMessageIds.add(key);
+          const isOwn = currentAuthUser && m && m.authorId === currentAuthUser.uid;
+          if (!isOwn) {
+            hasNewIncoming = true;
+            if (m && m.type === "warning") {
+              hasNewWarning = true;
+            }
+          }
+        }
+      });
+
+      if (hasNewIncoming) {
+        playIncomingSound(hasNewWarning);
+      }
+    }
+
+    if (soundToggleBtn) {
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem(SOUND_PREF_KEY, String(soundEnabled));
+        updateSoundButtonUI();
+        if (soundEnabled) {
+          playTone(720, 0.09, "sine", 0, 0.12);
+        }
+      });
+    }
+
+    document.addEventListener("pointerdown", () => {
+      if (soundEnabled) ensureAudioContext();
+    }, { once: false });
+
+    updateSoundButtonUI();
+
     function setDailyHoroscope() {
       const horoscopes = [
         "Ma érdemes nyitott szemmel járni a közösségben: egy őszinte beszélgetés új lendületet adhat.",
@@ -862,6 +989,7 @@
 
     function renderMessages(list) {
       if (!roomEntered) return;
+      handleNewMessagesSound(list);
       const canMod = isModOrAdmin(currentProfile);
       chatMessages.innerHTML = "";
 
@@ -1074,6 +1202,7 @@
       };
 
       chatInput.value = "";
+      playSendSound();
       if (!hasRealFirebase) {
         demoState.messages.push(msgObj);
         saveDemo();
