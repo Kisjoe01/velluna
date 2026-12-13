@@ -1416,6 +1416,40 @@
       color: #000000;
     }
 
+
+    .horoscope-period-tabs {
+      display: inline-flex;
+      gap: 6px;
+      margin: 8px 0 4px;
+    }
+
+    .horoscope-period-btn {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    body.high-contrast .horoscope-period-btn {
+      background: #141a26;
+      color: #ffffff;
+    }
+
+    .horoscope-period-btn[aria-pressed="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
+      border-color: var(--pill-dark);
+    }
+
+    body.high-contrast .horoscope-period-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: #000000;
+    }
+
     .zodiac-spotlight-box {
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border-soft);
@@ -3800,18 +3834,78 @@
     ];
 
     const ZODIAC_SIGNS = [
-      { name: 'Kos', symbol: '♈', advice: 'Ma érdemes egy apró, határozott lépést tenni a terveid felé, de ne kapkodd el a részleteket.' },
-      { name: 'Bika', symbol: '♉', advice: 'A kényelem és a stabilitás most különösen fontos: keress nyugodt, kézzelfogható örömöket.' },
-      { name: 'Ikrek', symbol: '♊', advice: 'Jó nap a beszélgetésekre és az új ötletekre – egyetlen jó gondolatból szép írás születhet.' },
-      { name: 'Rák', symbol: '♋', advice: 'Hallgass a megérzéseidre, és adj magadnak meghitt, védett időt a feltöltődésre.' },
-      { name: 'Oroszlán', symbol: '♌', advice: 'A melegséged és a lelkesedésed ma másoknak is erőt adhat; oszd meg, ami szívből jön.' },
-      { name: 'Szűz', symbol: '♍', advice: 'A rend és az átláthatóság most megnyugtat – haladj lépésről lépésre, türelemmel magadhoz.' },
-      { name: 'Mérleg', symbol: '♎', advice: 'Az egyensúly keresése áll a középpontban: találj harmóniát a pihenés és a teendők között.' },
-      { name: 'Skorpió', symbol: '♏', advice: 'Mélyebb felismerések érhetnek ma; nem kell mindent kimondani, elég, ha tisztán látod.' },
-      { name: 'Nyilas', symbol: '♐', advice: 'Kíváncsiság és friss szemlélet kísér – egy új téma vagy inspiráció most könnyen magával ragad.' },
-      { name: 'Bak', symbol: '♑', advice: 'Kitartásod ma csendes biztonságot ad; jutalmazd meg magad egy kis szünettel a munka mellett.' },
-      { name: 'Vízöntő', symbol: '♒', advice: 'Szokatlan, friss ötletek járhatnak a fejedben – jegyezd fel őket, akkor is, ha még csak formálódnak.' },
-      { name: 'Halak', symbol: '♓', advice: 'Élénk a képzelőerőd és az empátiád: zene, írás vagy csendes szemlélődés hoz ma békét.' }
+      {
+        name: 'Kos', symbol: '♈',
+        advice: 'Ma érdemes egy apró, határozott lépést tenni a terveid felé, de ne kapkodd el a részleteket.',
+        weekly: 'Ezen a héten lendület és kezdeményezőkészség kísér: haladj előre a legfontosabb ügyedben, de tarts szünetet is.',
+        monthly: 'A hónap egészében az önálló döntések és az új célok kijelölése kerül előtérbe – türelmed most különösen kifizetődő.'
+      },
+      {
+        name: 'Bika', symbol: '♉',
+        advice: 'A kényelem és a stabilitás most különösen fontos: keress nyugodt, kézzelfogható örömöket.',
+        weekly: 'A hét során a biztos alapok megerősítése hoz nyugalmat; ne engedd, hogy mások siettetése kibillentsen.',
+        monthly: 'Havi szinten a tartós értékek, az otthoni harmónia és az átgondolt haladás támogatja leginkább a közérzetedet.'
+      },
+      {
+        name: 'Ikrek', symbol: '♊',
+        advice: 'Jó nap a beszélgetésekre és az új ötletekre – egyetlen jó gondolatból szép írás születhet.',
+        weekly: 'Ezen a héten sok impulzus, üzenet és ötlet érhet: válogasd ki, ami valóban lelkesít, és írd le a legjobbakat.',
+        monthly: 'A hónap kiváló a kapcsolódásra, az írásra és a tanulásra – a kíváncsiságod most szép ajtókat nyithat meg.'
+      },
+      {
+        name: 'Rák', symbol: '♋',
+        advice: 'Hallgass a megérzéseidre, és adj magadnak meghitt, védett időt a feltöltődésre.',
+        weekly: 'A héten fontos a belső egyensúly és a közeli kapcsolatok figyelme: ott tegyél lépést, ahol igazán biztonságban érzed magad.',
+        monthly: 'Havi távlatban az érzelmi feltöltődés és az önmagadra szánt csendes idő hozza meg a legtisztább válaszokat.'
+      },
+      {
+        name: 'Oroszlán', symbol: '♌',
+        advice: 'A melegséged és a lelkesedésed ma másoknak is erőt adhat; oszd meg, ami szívből jön.',
+        weekly: 'Ezen a héten a kreatív önkifejezés és a közösségi jelenlét áll fókuszban – a bátorításod másoknak is sokat ad.',
+        monthly: 'A hónap során érdemes a saját ötleteid mögé állni, és olyan tevékenységekre időt szánni, amelyek örömmel töltenek el.'
+      },
+      {
+        name: 'Szűz', symbol: '♍',
+        advice: 'A rend és az átláthatóság most megnyugtat – haladj lépésről lépésre, türelemmel magadhoz.',
+        weekly: 'A hét folyamán a gyakorlati teendők rendszerezése és a kisebb javítások hoznak elégedettséget – ne várj tökéletességet.',
+        monthly: 'Havi szinten a tudatos tervezés, a jó szokások kialakítása és a felesleges terhek letevése hoz könnyebbséget.'
+      },
+      {
+        name: 'Mérleg', symbol: '♎',
+        advice: 'Az egyensúly keresése áll a középpontban: találj harmóniát a pihenés és a teendők között.',
+        weekly: 'Ezen a héten a párbeszédek, az együttműködés és a belső béke megőrzése segít a leginkább előre.',
+        monthly: 'A hónap a harmónia megteremtéséről és a tudatos választásokról szól – figyelj arra, mi ad valódi nyugalmat.'
+      },
+      {
+        name: 'Skorpió', symbol: '♏',
+        advice: 'Mélyebb felismerések érhetnek ma; nem kell mindent kimondani, elég, ha tisztán látod.',
+        weekly: 'A héten fókuszáltabb, elmélyültebb napok jönnek: jó időszak arra, hogy lezárd a félbehagyott dolgokat.',
+        monthly: 'Havi távlatban a belső átalakulás és az őszinte prioritások segítenek abban, hogy csak a lényeges ügyekre figyelj.'
+      },
+      {
+        name: 'Nyilas', symbol: '♐',
+        advice: 'Kíváncsiság és friss szemlélet kísér – egy új téma vagy inspiráció most könnyen magával ragad.',
+        weekly: 'Ezen a héten nyitottabb lehetsz az új inspirációkra, történetekre és távlati tervekre – hagyd, hogy ötletelj.',
+        monthly: 'A hónap során a tágabb nézőpont, a felfedezés és a derűs szemlélet segít túllendülni a napi apróságokon.'
+      },
+      {
+        name: 'Bak', symbol: '♑',
+        advice: 'Kitartásod ma csendes biztonságot ad; jutalmazd meg magad egy kis szünettel a munka mellett.',
+        weekly: 'A hét folyamán a kitartásod és a megbízhatóságod eredményeket hoz, de a pihenést is vedd komolyan.',
+        monthly: 'Havi szinten a hosszú távú építkezés és a következetesség meghozza a gyümölcsét, ha közben magadra is figyelsz.'
+      },
+      {
+        name: 'Vízöntő', symbol: '♒',
+        advice: 'Szokatlan, friss ötletek járhatnak a fejedben – jegyezd fel őket, akkor is, ha még csak formálódnak.',
+        weekly: 'Ezen a héten szokatlan, eredeti meglátások segíthetnek megoldani egy régi helyzetet – oszd meg a legjobb ötleteket.',
+        monthly: 'A hónap a kísérletezés, a közösségi ötletelés és a friss irányok kipróbálásának kedvez.'
+      },
+      {
+        name: 'Halak', symbol: '♓',
+        advice: 'Élénk a képzelőerőd és az empátiád: zene, írás vagy csendes szemlélődés hoz ma békét.',
+        weekly: 'A héten az alkotó kedv, a zene és a nyugodt, befelé figyelő pillanatok hoznak igazán jó érzéseket.',
+        monthly: 'Havi távlatban az intuíció, a kreativitás és a gyengéd önmagadhoz való fordulás segít megtalálni a belső ritmusod.'
+      }
     ];
 
     function getDayIndex() {
@@ -3821,96 +3915,148 @@
       return Math.floor(diff / 86400000);
     }
 
-    let selectedZodiacName = localStorage.getItem('velluna_selected_zodiac') || ZODIAC_SIGNS[getDayIndex() % ZODIAC_SIGNS.length].name;
+        let selectedZodiacName = localStorage.getItem('velluna_selected_zodiac') || ZODIAC_SIGNS[getDayIndex() % ZODIAC_SIGNS.length].name;
+    let selectedHoroscopePeriod = localStorage.getItem('velluna_horoscope_period') || 'daily';
+
+    function getHoroscopeTextForPeriod(signObj, period) {
+    if (period === 'weekly') {
+    return { label: 'Heti kilátás', text: signObj.weekly };
+    }
+    if (period === 'monthly') {
+    return { label: 'Havi kilátás', text: signObj.monthly };
+    }
+    return { label: 'Napi üzenet', text: signObj.advice };
+    }
 
     function renderDailyColumnsAndHoroscope() {
-      if (!dailyColumnsContainer) return;
-      const now = new Date();
-      const dayIdx = getDayIndex();
-      const dateStr = now.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
-      if (dailyColumnsDateLabel) {
-        dailyColumnsDateLabel.textContent = `Frissítve: ${dateStr} • Naponta automatikusan megújul`;
-      }
+    if (!dailyColumnsContainer) return;
+    const now = new Date();
+    const dayIdx = getDayIndex();
+    const dateStr = now.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+    if (dailyColumnsDateLabel) {
+    dailyColumnsDateLabel.textContent = `Frissítve: ${dateStr} • Naponta automatikusan megújul`;
+    }
 
-      const mainStory = DAILY_STORIES_POOL[dayIdx % DAILY_STORIES_POOL.length];
-      const secondaryStory = DAILY_STORIES_POOL[(dayIdx + 1) % DAILY_STORIES_POOL.length];
-      const dailyFeaturedZodiac = ZODIAC_SIGNS[dayIdx % ZODIAC_SIGNS.length];
-      const activeZodiac = ZODIAC_SIGNS.find((z) => z.name === selectedZodiacName) || dailyFeaturedZodiac;
+    const mainStory = DAILY_STORIES_POOL[dayIdx % DAILY_STORIES_POOL.length];
+    const secondaryStory = DAILY_STORIES_POOL[(dayIdx + 1) % DAILY_STORIES_POOL.length];
+    const dailyFeaturedZodiac = ZODIAC_SIGNS[dayIdx % ZODIAC_SIGNS.length];
+    const activeZodiac = ZODIAC_SIGNS.find((z) => z.name === selectedZodiacName) || dailyFeaturedZodiac;
 
-      dailyColumnsContainer.innerHTML = '';
+    dailyColumnsContainer.innerHTML = '';
 
-      // 1. Napi rovat írás + kép
-      const storyCard = document.createElement('article');
-      storyCard.className = 'daily-column-card';
-      storyCard.innerHTML = `
-        <div class="daily-column-head">
-          <span class="daily-column-badge">${mainStory.badge}</span>
-          <span class="post-meta-time">${dateStr}</span>
-        </div>
-        <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 6px;">${mainStory.title}</h3>
-        <img src="${mainStory.image}" alt="${mainStory.title}" class="daily-column-img" />
-        <p class="post-body-text" style="margin-bottom: 8px;">${mainStory.body}</p>
-        <div class="post-meta-time"><strong>Mai ajánló:</strong> ${secondaryStory.title} — ${secondaryStory.body}</div>
-      `;
-      dailyColumnsContainer.appendChild(storyCard);
+    // 1. Napi rovat írás + kép
+    const storyCard = document.createElement('article');
+    storyCard.className = 'daily-column-card';
+    storyCard.innerHTML = `
+    <div class="daily-column-head">
+    <span class="daily-column-badge">${mainStory.badge}</span>
+    <span class="post-meta-time">${dateStr}</span>
+    </div>
+    <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 6px;">${mainStory.title}</h3>
+    <img src="${mainStory.image}" alt="${mainStory.title}" class="daily-column-img" />
+    <p class="post-body-text" style="margin-bottom: 8px;">${mainStory.body}</p>
+    <div class="post-meta-time"><strong>Mai ajánló:</strong> ${secondaryStory.title} — ${secondaryStory.body}</div>
+    `;
+    dailyColumnsContainer.appendChild(storyCard);
 
-      // 2. Napi horoszkóp rovat (csillagjegyekkel)
-      const horoscopeCard = document.createElement('article');
-      horoscopeCard.className = 'daily-column-card';
+    // 2. Napi, heti és havi horoszkóp rovat (csillagjegyekkel)
+    const horoscopeCard = document.createElement('article');
+    horoscopeCard.className = 'daily-column-card';
 
-      const horoHead = document.createElement('div');
-      horoHead.className = 'daily-column-head';
-      horoHead.innerHTML = `
-        <span class="daily-column-badge">🔮 Napi horoszkóp</span>
-        <span class="post-meta-time">Mai kiemelt jegy: <strong>${dailyFeaturedZodiac.symbol} ${dailyFeaturedZodiac.name}</strong></span>
-      `;
-      horoscopeCard.appendChild(horoHead);
+    const horoHead = document.createElement('div');
+    horoHead.className = 'daily-column-head';
+    horoHead.innerHTML = `
+    <span class="daily-column-badge">🔮 Horoszkóp (Napi • Heti • Havi)</span>
+    <span class="post-meta-time">Mai kiemelt jegy: <strong>${dailyFeaturedZodiac.symbol} ${dailyFeaturedZodiac.name}</strong></span>
+    `;
+    horoscopeCard.appendChild(horoHead);
 
-      const switcher = document.createElement('div');
-      switcher.className = 'zodiac-switcher';
-      switcher.setAttribute('role', 'group');
-      switcher.setAttribute('aria-label', 'Csillagjegyek');
+    const periodTabs = document.createElement('div');
+    periodTabs.className = 'horoscope-period-tabs';
+    periodTabs.setAttribute('role', 'group');
+    periodTabs.setAttribute('aria-label', 'Horoszkóp időtáv');
 
-      const spotlight = document.createElement('div');
-      spotlight.className = 'zodiac-spotlight-box';
+    const periods = [
+    { id: 'daily', label: 'Napi' },
+    { id: 'weekly', label: 'Heti' },
+    { id: 'monthly', label: 'Havi' }
+    ];
 
-      function updateSpotlight(signObj) {
-        selectedZodiacName = signObj.name;
-        localStorage.setItem('velluna_selected_zodiac', signObj.name);
-        switcher.querySelectorAll('.zodiac-chip-btn').forEach((btn) => {
-          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-zodiac') === signObj.name));
-        });
-        spotlight.innerHTML = `
-          <div style="font-weight: 800; font-size: 0.96rem; margin-bottom: 4px;">${signObj.symbol} ${signObj.name} – Napi üzenet</div>
-          <p style="font-size: 0.9rem; margin: 0;">${signObj.advice}</p>
-        `;
-      }
+    const switcher = document.createElement('div');
+    switcher.className = 'zodiac-switcher';
+    switcher.setAttribute('role', 'group');
+    switcher.setAttribute('aria-label', 'Csillagjegyek');
 
-      ZODIAC_SIGNS.forEach((z) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'zodiac-chip-btn';
-        btn.setAttribute('data-zodiac', z.name);
-        btn.setAttribute('aria-pressed', String(z.name === activeZodiac.name));
-        btn.textContent = `${z.symbol} ${z.name}`;
-        btn.addEventListener('click', () => updateSpotlight(z));
-        switcher.appendChild(btn);
-      });
+    const spotlight = document.createElement('div');
+    spotlight.className = 'zodiac-spotlight-box';
 
-      horoscopeCard.appendChild(switcher);
-      updateSpotlight(activeZodiac);
-      horoscopeCard.appendChild(spotlight);
+    function updateSpotlight(signObj, period = selectedHoroscopePeriod) {
+    selectedZodiacName = signObj.name;
+    selectedHoroscopePeriod = period;
+    localStorage.setItem('velluna_selected_zodiac', signObj.name);
+    localStorage.setItem('velluna_horoscope_period', period);
 
-      dailyColumnsContainer.appendChild(horoscopeCard);
+    periodTabs.querySelectorAll('.horoscope-period-btn').forEach((pBtn) => {
+    pBtn.setAttribute('aria-pressed', String(pBtn.getAttribute('data-period') === period));
+    });
+
+    switcher.querySelectorAll('.zodiac-chip-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('data-zodiac') === signObj.name));
+    });
+
+    const chosen = getHoroscopeTextForPeriod(signObj, period);
+    spotlight.innerHTML = `
+    <div style="font-weight: 800; font-size: 0.96rem; margin-bottom: 6px;">${signObj.symbol} ${signObj.name} – ${chosen.label}</div>
+    <p style="font-size: 0.9rem; margin: 0 0 8px;">${chosen.text}</p>
+    <div class="post-meta-time" style="display: grid; gap: 4px; border-top: 1px dashed var(--border-soft); padding-top: 8px;">
+    <div><strong>Napi:</strong> ${signObj.advice}</div>
+    <div><strong>Heti:</strong> ${signObj.weekly}</div>
+    <div><strong>Havi:</strong> ${signObj.monthly}</div>
+    </div>
+    `;
+    }
+
+    periods.forEach((p) => {
+    const pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.className = 'horoscope-period-btn';
+    pBtn.setAttribute('data-period', p.id);
+    pBtn.setAttribute('aria-pressed', String(p.id === selectedHoroscopePeriod));
+    pBtn.textContent = p.label;
+    pBtn.addEventListener('click', () => {
+    const curSign = ZODIAC_SIGNS.find((z) => z.name === selectedZodiacName) || dailyFeaturedZodiac;
+    updateSpotlight(curSign, p.id);
+    });
+    periodTabs.appendChild(pBtn);
+    });
+
+    horoscopeCard.appendChild(periodTabs);
+
+    ZODIAC_SIGNS.forEach((z) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zodiac-chip-btn';
+    btn.setAttribute('data-zodiac', z.name);
+    btn.setAttribute('aria-pressed', String(z.name === activeZodiac.name));
+    btn.textContent = `${z.symbol} ${z.name}`;
+    btn.addEventListener('click', () => updateSpotlight(z, selectedHoroscopePeriod));
+    switcher.appendChild(btn);
+    });
+
+    horoscopeCard.appendChild(switcher);
+    updateSpotlight(activeZodiac, selectedHoroscopePeriod);
+    horoscopeCard.appendChild(spotlight);
+
+    dailyColumnsContainer.appendChild(horoscopeCard);
     }
 
     if (speakDailyColumnsBtn) {
-      speakDailyColumnsBtn.addEventListener('click', () => {
-        const dayIdx = getDayIndex();
-        const mainStory = DAILY_STORIES_POOL[dayIdx % DAILY_STORIES_POOL.length];
-        const signObj = ZODIAC_SIGNS.find((z) => z.name === selectedZodiacName) || ZODIAC_SIGNS[dayIdx % ZODIAC_SIGNS.length];
-        speak(`Napi rovat: ${mainStory.title}. ${mainStory.body} Napi horoszkóp, ${signObj.name}: ${signObj.advice}`);
-      });
+    speakDailyColumnsBtn.addEventListener('click', () => {
+    const dayIdx = getDayIndex();
+    const mainStory = DAILY_STORIES_POOL[dayIdx % DAILY_STORIES_POOL.length];
+    const signObj = ZODIAC_SIGNS.find((z) => z.name === selectedZodiacName) || ZODIAC_SIGNS[dayIdx % ZODIAC_SIGNS.length];
+    speak(`Napi rovat: ${mainStory.title}. ${mainStory.body} ${signObj.name} horoszkóp. Napi: ${signObj.advice} Heti: ${signObj.weekly} Havi: ${signObj.monthly}`);
+    });
     }
 
     renderDailyColumnsAndHoroscope();
