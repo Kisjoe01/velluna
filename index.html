@@ -3230,6 +3230,7 @@
       try {
         const { error } = await client.from('room_messages').insert({
           room: targetRoom,
+          room_name: targetRoom,
           nickname: getDisplayNickname(),
           content,
           user_id: currentUser.id
