@@ -3228,10 +3228,12 @@
       const targetRoom = normalizeRoom(chatRoomSelect ? chatRoomSelect.value : activeRoom) || 'Esti gondolatok';
       if (sendChatBtn) sendChatBtn.disabled = true;
       try {
+        const nick = getDisplayNickname();
         const { error } = await client.from('room_messages').insert({
           room: targetRoom,
           room_name: targetRoom,
-          nickname: getDisplayNickname(),
+          nickname: nick,
+          author_nick: nick,
           content,
           user_id: currentUser.id
         });
