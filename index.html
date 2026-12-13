@@ -1536,60 +1536,9 @@
           </div>
         </section>
 
-        <article class="pastel-card" aria-label="Kiemelt közösségi bejegyzés">
-          <div class="post-head">
-            <div class="post-author-row">
-              <div class="mini-avatar" id="heroPostAvatar">V</div>
-              <div>
-                <div class="post-author-name" id="heroPostAuthor">Velluna Magazin</div>
-                <div class="post-meta-time">2 órája • Közösségi ajánló</div>
-              </div>
-            </div>
-            <button type="button" class="more-dots-btn" id="speakHeroPostBtn" aria-label="Bejegyzés felolvasása">⋮</button>
-          </div>
 
-          <p class="post-body-text">
-            Üdv a Vellunán ✨ Nyugodt, akadálymentes közösségi térben beszélgethetsz, hallgathatod a Best FM-et, és megoszthatod gondolataidat a <span class="mention-chip">🌙 Esti gondolatok</span>, <span class="mention-chip">✍️ Kreatív sarok</span> és <span class="mention-chip">🎧 Zene és film</span> szobákban!
-          </p>
 
-          <div class="photo-triad">
-            <div class="photo-tile t1"><span>Esti séta</span></div>
-            <div class="photo-tile t2"><span>Kreatív sarok</span></div>
-            <div class="photo-tile t3"><span>Hegyvidék</span></div>
-          </div>
 
-          <div class="post-footer-bar">
-            <div class="post-stats">
-              <span>👁 <span id="heroViewsCount">6355</span></span>
-              <button type="button" class="stat-btn" id="heroLikeBtn" aria-pressed="false">❤ <span id="heroLikesCount">128</span></button>
-              <button type="button" class="stat-btn" id="focusChatBtn">💬 Üzenetek</button>
-            </div>
-            <button type="button" class="woow-pill" id="woowBtn">🔥 Woow! <span id="woowCount">24</span></button>
-          </div>
-        </article>
-
-        <!-- Élő szobaüzenetek kártya -->
-        <section class="pastel-card cream" aria-labelledby="rooms-live-heading">
-          <div class="post-head">
-            <div>
-              <h2 id="rooms-live-heading" style="font-size: 1.08rem; font-weight: 800;">💬 Szobák – <span id="activeRoomLabel">Esti gondolatok</span></h2>
-              <div class="post-meta-time">Valós idejű szobaüzenetek a közösségtől</div>
-            </div>
-            <button type="button" class="a11y-btn" id="refreshChatBtn">🔄 Frissítés</button>
-          </div>
-
-          <div class="rooms-pills" id="roomsBar" role="group" aria-label="Szobák">
-            <button type="button" class="room-pill-btn" data-room="Esti gondolatok" aria-pressed="true">🌙 Esti gondolatok</button>
-            <button type="button" class="room-pill-btn" data-room="Kreatív sarok" aria-pressed="false">✍️ Kreatív sarok</button>
-            <button type="button" class="room-pill-btn" data-room="Zene és film" aria-pressed="false">🎧 Zene és film</button>
-            <button type="button" class="room-pill-btn" data-room="Közösségi beszélgetés" aria-pressed="false">💬 Közösségi beszélgetés</button>
-            <button type="button" class="room-pill-btn" data-room="Összes" aria-pressed="false">✨ Összes</button>
-          </div>
-
-          <div class="chat-log-box" id="chatStream" role="log" aria-live="polite" aria-label="Szoba üzenetei">
-            <div class="chat-empty">Üzenetek betöltése...</div>
-          </div>
-        </section>
 
         <!-- Közösségi rovatok / magazin bejegyzések (ha tulajdonos, itt tud új bejegyzést is írni) -->
         <section class="pastel-card mint" aria-labelledby="mag-feed-heading">
@@ -2821,22 +2770,7 @@
         if (parsed && Array.isArray(parsed.posts)) return parsed;
       } catch (_e) {}
       return {
-        posts: [
-          {
-            id: 'demo-1',
-            author_id: 'system-1',
-            author_name: 'Velluna Közösség',
-            content: 'Sziasztok! Ide jöhetnek a napi élmények, fotók, kedvenc YouTube-videók és ajánlók. Reagáljatok és írjatok kommentet bátran!',
-            image_url: '',
-            link_url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
-            created_at: new Date(Date.now() - 3600 * 1000 * 3).toISOString(),
-            reactions: { like: 6, heart: 4, wow: 2, laugh: 1 },
-            userReactions: {},
-            comments: [
-
-            ]
-          }
-        ]
+        posts: []
       };
     }
 
@@ -3147,7 +3081,7 @@
     async function loadMemberFeed() {
       const client = ensureSupabaseClient();
       const localStore = readLocalFeedStore();
-      let combinedPosts = [...localStore.posts];
+      let combinedPosts = (localStore.posts || []).filter((p) => String(p.id) !== 'demo-1');
 
       if (client) {
         try {
