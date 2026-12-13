@@ -178,6 +178,166 @@
       align-items: center;
       gap: 6px;
     }
+    /* Hírfolyam bejegyzések, reakciók és kommentek */
+    .feed-composer-card {
+      margin-bottom: 18px;
+    }
+
+    .feed-media-preview {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .feed-media-preview.active {
+      display: block;
+    }
+
+    .feed-media-preview img {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 12px;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .feed-post-card {
+      border-radius: var(--radius-card);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      background: var(--card-blue);
+    }
+
+    .feed-post-card:nth-child(4n + 2) {
+      background: var(--card-cream);
+    }
+
+    .feed-post-card:nth-child(4n + 3) {
+      background: var(--card-mint);
+    }
+
+    .feed-post-card:nth-child(4n + 4) {
+      background: var(--card-lavender);
+    }
+
+    .feed-post-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin: 10px 0 12px;
+      display: block;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .feed-yt-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 16px;
+      margin: 10px 0 12px;
+      display: block;
+      background: #0d1018;
+    }
+
+    .feed-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 12px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    body.high-contrast .feed-link-chip {
+      background: #141a26;
+      color: #ffffff;
+    }
+
+    .feed-reactions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .reaction-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .reaction-btn {
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    body.high-contrast .reaction-btn {
+      background: #141926;
+      color: #ffffff;
+    }
+
+    .reaction-btn[aria-pressed="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
+      border-color: var(--pill-dark);
+    }
+
+    body.high-contrast .reaction-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .feed-comments-box {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.76);
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-soft);
+    }
+
+    body.high-contrast .feed-comments-box {
+      background: #0a0d14;
+    }
+
+    .feed-comment-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-soft);
+      font-size: 0.88rem;
+    }
+
+    .feed-comment-item:last-of-type {
+      border-bottom: none;
+    }
+
+    .feed-comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
 
     .a11y-btn {
       background: rgba(255, 255, 255, 0.85);
@@ -1193,6 +1353,66 @@
 
       <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + élő szobaüzenetek + alsó írósor) -->
       <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + tagi hírfolyam + élő szobaüzenetek + alsó írósor) -->
+      <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+        <!-- Tagok által megosztható hírfolyam bejegyzés író -->
+        <section class="pastel-card feed-composer-card" aria-labelledby="member-feed-composer-title">
+          <div class="post-head">
+            <div>
+              <h2 id="member-feed-composer-title" style="font-size: 1.08rem; font-weight: 800;">✨ Megosztás a hírfolyamban</h2>
+              <div class="post-meta-time">Szöveg, kép, YouTube-link vagy hivatkozás megosztása a tagoknak</div>
+            </div>
+            <span class="a11y-btn" id="feedSortLabel">Közösség</span>
+          </div>
+
+          <form id="memberFeedForm">
+            <div style="margin-bottom: 10px;">
+              <label for="feedPostText" class="skip-link">Bejegyzés szövege</label>
+              <textarea id="feedPostText" class="field-textarea" rows="2" maxlength="1200" placeholder="Mit osztasz meg ma a tagokkal? Írj gondolatot, élményt vagy ajánlót..." required></textarea>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="feedImageFile">Kép feltöltése</label>
+                <input type="file" id="feedImageFile" class="field-input" accept="image/*" />
+              </div>
+              <div>
+                <label class="field-label" for="feedLinkInput">YouTube vagy webes link</label>
+                <input type="url" id="feedLinkInput" class="field-input" placeholder="https://www.youtube.com/watch?v=... vagy https://..." />
+              </div>
+            </div>
+
+            <div class="feed-media-preview" id="feedMediaPreview">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <strong style="font-size: 0.84rem;">Előnézet</strong>
+                <button type="button" class="a11y-btn" id="clearFeedMediaBtn">Média törlése</button>
+              </div>
+              <div id="feedMediaPreviewBody"></div>
+            </div>
+
+            <div class="post-footer-bar">
+              <div class="composer-tools">
+                <button type="button" class="tool-chip-btn" id="feedAddEmojiBtn">😊 Hangulatjel</button>
+                <span class="post-meta-time" id="feedAuthHint">Bejelentkezve bárki posztolhat, reagálhat és kommentelhet.</span>
+              </div>
+              <button type="button" class="send-pill-btn" id="publishFeedPostBtn">Megosztás</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Tagok hírfolyama -->
+        <section aria-labelledby="member-feed-stream-title" style="margin-bottom: 18px;">
+          <div class="rail-section-head">
+            <h2 id="member-feed-stream-title">🗞️ Tagok hírfolyama</h2>
+            <button type="button" class="a11y-btn" id="refreshMemberFeedBtn">🔄 Hírfolyam frissítése</button>
+          </div>
+          <div id="memberFeedStream">
+            <div class="pastel-card cream">
+              <div class="chat-empty">Hírfolyam betöltése...</div>
+            </div>
+          </div>
+        </section>
+
         <article class="pastel-card" aria-label="Kiemelt közösségi bejegyzés">
           <div class="post-head">
             <div class="post-author-row">
@@ -2434,6 +2654,607 @@
       });
     }
 
+    // --- TAGI HÍRFOLYAM: SZÖVEG, KÉP, YOUTUBE, REAKCIÓK ÉS KOMMENTEK ---
+    const memberFeedForm = document.getElementById('memberFeedForm');
+    const feedPostText = document.getElementById('feedPostText');
+    const feedImageFile = document.getElementById('feedImageFile');
+    const feedLinkInput = document.getElementById('feedLinkInput');
+    const feedMediaPreview = document.getElementById('feedMediaPreview');
+    const feedMediaPreviewBody = document.getElementById('feedMediaPreviewBody');
+    const clearFeedMediaBtn = document.getElementById('clearFeedMediaBtn');
+    const feedAddEmojiBtn = document.getElementById('feedAddEmojiBtn');
+    const publishFeedPostBtn = document.getElementById('publishFeedPostBtn');
+    const refreshMemberFeedBtn = document.getElementById('refreshMemberFeedBtn');
+    const memberFeedStream = document.getElementById('memberFeedStream');
+
+    const LOCAL_FEED_STORAGE_KEY = 'velluna_member_feed_v1';
+    const FEED_REACTIONS = [
+      { key: 'like', icon: '👍', label: 'Tetszik' },
+      { key: 'heart', icon: '❤️', label: 'Szív' },
+      { key: 'wow', icon: '🔥', label: 'Szuper' },
+      { key: 'laugh', icon: '😄', label: 'Vidám' }
+    ];
+
+    let activeFeedFilter = 'friends';
+    let pendingFeedImageData = '';
+    let memberPostsCache = [];
+    let memberCommentsByPost = new Map();
+    let memberReactionsByPost = new Map();
+
+    function extractYoutubeId(rawUrl) {
+      const val = (rawUrl || '').trim();
+      if (!val) return '';
+      const rxList = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/i
+      ];
+      for (const rx of rxList) {
+        const m = val.match(rx);
+        if (m && m[1]) return m[1];
+      }
+      return '';
+    }
+
+    function sanitizeHttpUrl(rawUrl) {
+      const val = (rawUrl || '').trim();
+      if (!val) return '';
+      try {
+        const u = new URL(val);
+        if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+      } catch (_e) {}
+      return '';
+    }
+
+    function getCurrentActorId() {
+      if (currentUser?.id) return currentUser.id;
+      let anonId = localStorage.getItem('velluna_anon_actor_id');
+      if (!anonId) {
+        anonId = `anon-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem('velluna_anon_actor_id', anonId);
+      }
+      return anonId;
+    }
+
+    function getCurrentActorName() {
+      if (currentUser) return getDisplayNickname();
+      const customNick = (profileNick?.value || '').trim();
+      return customNick || 'Vendég Tag';
+    }
+
+    function readLocalFeedStore() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_FEED_STORAGE_KEY) || 'null');
+        if (parsed && Array.isArray(parsed.posts)) return parsed;
+      } catch (_e) {}
+      return {
+        posts: [
+          {
+            id: 'demo-1',
+            author_id: 'system-1',
+            author_name: 'Velluna Közösség',
+            content: 'Sziasztok! Ide jöhetnek a napi élmények, fotók, kedvenc YouTube-videók és ajánlók. Reagáljatok és írjatok kommentet bátran!',
+            image_url: '',
+            link_url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
+            created_at: new Date(Date.now() - 3600 * 1000 * 3).toISOString(),
+            reactions: { like: 6, heart: 4, wow: 2, laugh: 1 },
+            userReactions: {},
+            comments: [
+              {
+                id: 'c-demo-1',
+                author_name: 'Szandi',
+                content: 'Nagyon jó lett ez a hírfolyam, könnyen átlátható!',
+                created_at: new Date(Date.now() - 3600 * 1000 * 2).toISOString()
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function writeLocalFeedStore(store) {
+      try {
+        localStorage.setItem(LOCAL_FEED_STORAGE_KEY, JSON.stringify(store));
+      } catch (_e) {}
+    }
+
+    function renderFeedPreview() {
+      if (!feedMediaPreview || !feedMediaPreviewBody) return;
+      const safeLink = sanitizeHttpUrl(feedLinkInput?.value || '');
+      const ytId = extractYoutubeId(safeLink);
+      if (!pendingFeedImageData && !safeLink) {
+        feedMediaPreview.classList.remove('active');
+        feedMediaPreviewBody.innerHTML = '';
+        return;
+      }
+      feedMediaPreview.classList.add('active');
+      feedMediaPreviewBody.innerHTML = '';
+      if (pendingFeedImageData) {
+        const img = document.createElement('img');
+        img.src = pendingFeedImageData;
+        img.alt = 'Feltöltött kép előnézete';
+        feedMediaPreviewBody.appendChild(img);
+      }
+      if (safeLink) {
+        const info = document.createElement('div');
+        info.style.marginTop = '8px';
+        info.style.fontSize = '0.82rem';
+        info.textContent = ytId ? `YouTube videó felismerve (${ytId})` : `Hivatkozás: ${safeLink}`;
+        feedMediaPreviewBody.appendChild(info);
+      }
+    }
+
+    if (feedImageFile) {
+      feedImageFile.addEventListener('change', async () => {
+        const file = feedImageFile.files && feedImageFile.files[0];
+        if (!file) {
+          pendingFeedImageData = '';
+          renderFeedPreview();
+          return;
+        }
+        try {
+          pendingFeedImageData = await readFileAsDataUrl(file);
+          renderFeedPreview();
+        } catch (err) {
+          reportError('Kép előnézet hiba', err);
+        }
+      });
+    }
+
+    if (feedLinkInput) {
+      feedLinkInput.addEventListener('input', renderFeedPreview);
+    }
+
+    if (clearFeedMediaBtn) {
+      clearFeedMediaBtn.addEventListener('click', () => {
+        pendingFeedImageData = '';
+        if (feedImageFile) feedImageFile.value = '';
+        if (feedLinkInput) feedLinkInput.value = '';
+        renderFeedPreview();
+      });
+    }
+
+    if (feedAddEmojiBtn) {
+      feedAddEmojiBtn.addEventListener('click', () => {
+        if (feedPostText) {
+          feedPostText.value = `${feedPostText.value} ✨`.trimStart();
+          feedPostText.focus();
+        }
+      });
+    }
+
+    function buildPostReactionSummary(post) {
+      const actorId = getCurrentActorId();
+      const counts = { like: 0, heart: 0, wow: 0, laugh: 0 };
+      const mine = new Set();
+
+      if (Array.isArray(post._dbReactions)) {
+        post._dbReactions.forEach((r) => {
+          const k = r.reaction_type;
+          if (Object.prototype.hasOwnProperty.call(counts, k)) counts[k] += 1;
+          if (r.user_id === actorId) mine.add(k);
+        });
+      } else {
+        const baseCounts = post.reactions || {};
+        Object.keys(counts).forEach((k) => {
+          counts[k] = Number(baseCounts[k] || 0);
+        });
+        const localMine = post.userReactions?.[actorId] || [];
+        localMine.forEach((k) => mine.add(k));
+      }
+      return { counts, mine };
+    }
+
+    function getPostComments(post) {
+      if (Array.isArray(post._dbComments)) return post._dbComments;
+      return Array.isArray(post.comments) ? post.comments : [];
+    }
+
+    function getSortedFilteredPosts() {
+      const list = [...memberPostsCache];
+      if (activeFeedFilter === 'popular') {
+        list.sort((a, b) => {
+          const sa = buildPostReactionSummary(a).counts;
+          const sb = buildPostReactionSummary(b).counts;
+          const totA = Object.values(sa).reduce((x, y) => x + y, 0) + getPostComments(a).length * 2;
+          const totB = Object.values(sb).reduce((x, y) => x + y, 0) + getPostComments(b).length * 2;
+          return totB - totA;
+        });
+      } else if (activeFeedFilter === 'recents') {
+        list.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      } else {
+        list.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      }
+      return list;
+    }
+
+    function renderMemberFeed() {
+      if (!memberFeedStream) return;
+      const items = getSortedFilteredPosts();
+      memberFeedStream.innerHTML = '';
+
+      if (items.length === 0) {
+        memberFeedStream.innerHTML = '<div class="pastel-card cream"><div class="chat-empty">Még nincs bejegyzés a hírfolyamban. Legyél te az első!</div></div>';
+        return;
+      }
+
+      items.forEach((post) => {
+        const card = document.createElement('article');
+        card.className = 'feed-post-card';
+        card.setAttribute('aria-label', `${post.author_name || 'Tag'} bejegyzése`);
+
+        const head = document.createElement('div');
+        head.className = 'post-head';
+
+        const authorRow = document.createElement('div');
+        authorRow.className = 'post-author-row';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'mini-avatar';
+        avatar.textContent = ((post.author_name || 'T').trim().charAt(0) || 'T').toUpperCase();
+
+        const metaWrap = document.createElement('div');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'post-author-name';
+        nameEl.textContent = post.author_name || 'Velluna Tag';
+
+        const timeEl = document.createElement('div');
+        timeEl.className = 'post-meta-time';
+        timeEl.textContent = formatTimeHu(post.created_at);
+
+        metaWrap.appendChild(nameEl);
+        metaWrap.appendChild(timeEl);
+        authorRow.appendChild(avatar);
+        authorRow.appendChild(metaWrap);
+
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'more-dots-btn';
+        speakBtn.setAttribute('aria-label', 'Bejegyzés felolvasása');
+        speakBtn.textContent = '🔊';
+        speakBtn.addEventListener('click', () => {
+          speak(`${post.author_name || 'Tag'} bejegyzése: ${post.content || ''}`);
+        });
+
+        head.appendChild(authorRow);
+        head.appendChild(speakBtn);
+        card.appendChild(head);
+
+        const bodyEl = document.createElement('p');
+        bodyEl.className = 'post-body-text';
+        bodyEl.textContent = post.content || '';
+        card.appendChild(bodyEl);
+
+        if (post.image_url) {
+          const img = document.createElement('img');
+          img.className = 'feed-post-img';
+          img.src = post.image_url;
+          img.alt = `${post.author_name || 'Tag'} megosztott képe`;
+          card.appendChild(img);
+        }
+
+        const safeUrl = sanitizeHttpUrl(post.link_url || '');
+        if (safeUrl) {
+          const ytId = extractYoutubeId(safeUrl);
+          if (ytId) {
+            const iframe = document.createElement('iframe');
+            iframe.className = 'feed-yt-frame';
+            iframe.src = `https://www.youtube.com/embed/${ytId}`;
+            iframe.title = `YouTube videó: ${post.author_name || 'Tag'}`;
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true;
+            card.appendChild(iframe);
+          }
+
+          const linkEl = document.createElement('a');
+          linkEl.className = 'feed-link-chip';
+          linkEl.href = safeUrl;
+          linkEl.target = '_blank';
+          linkEl.rel = 'noopener noreferrer';
+          linkEl.textContent = ytId ? `▶ Megnyitás YouTube-on (${safeUrl})` : `🔗 ${safeUrl}`;
+          card.appendChild(linkEl);
+        }
+
+        const { counts, mine } = buildPostReactionSummary(post);
+        const comments = getPostComments(post);
+
+        const reactionsBar = document.createElement('div');
+        reactionsBar.className = 'feed-reactions-bar';
+
+        const pillsWrap = document.createElement('div');
+        pillsWrap.className = 'reaction-pills';
+        pillsWrap.setAttribute('role', 'group');
+        pillsWrap.setAttribute('aria-label', 'Reakciók');
+
+        FEED_REACTIONS.forEach((rx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'reaction-btn';
+          const active = mine.has(rx.key);
+          btn.setAttribute('aria-pressed', String(active));
+          btn.setAttribute('aria-label', `${rx.label} reakció`);
+          btn.textContent = `${rx.icon} ${counts[rx.key] || 0}`;
+          btn.addEventListener('click', () => toggleFeedReaction(post.id, rx.key));
+          pillsWrap.appendChild(btn);
+        });
+
+        const commentCounter = document.createElement('span');
+        commentCounter.className = 'post-meta-time';
+        commentCounter.textContent = `💬 ${comments.length} komment`;
+
+        reactionsBar.appendChild(pillsWrap);
+        reactionsBar.appendChild(commentCounter);
+        card.appendChild(reactionsBar);
+
+        const commentsBox = document.createElement('div');
+        commentsBox.className = 'feed-comments-box';
+
+        if (comments.length === 0) {
+          const noCmt = document.createElement('div');
+          noCmt.className = 'chat-empty';
+          noCmt.textContent = 'Még nincs komment ehhez a bejegyzéshez.';
+          commentsBox.appendChild(noCmt);
+        } else {
+          comments.forEach((cmt) => {
+            const cRow = document.createElement('div');
+            cRow.className = 'feed-comment-item';
+            cRow.innerHTML = `<span class="chat-time">[${formatTimeHu(cmt.created_at)}]</span><span class="chat-nick">${cmt.author_name || 'Velluna Tag'}:</span> ${cmt.content || ''}`;
+            commentsBox.appendChild(cRow);
+          });
+        }
+
+        const cmtForm = document.createElement('form');
+        cmtForm.className = 'feed-comment-form';
+
+        const cmtInput = document.createElement('input');
+        cmtInput.type = 'text';
+        cmtInput.className = 'field-input';
+        cmtInput.maxLength = 500;
+        cmtInput.placeholder = 'Írj kommentet a bejegyzéshez...';
+        cmtInput.setAttribute('aria-label', 'Komment írása');
+        cmtInput.required = true;
+
+        const cmtSubmit = document.createElement('button');
+        cmtSubmit.type = 'submit';
+        cmtSubmit.className = 'a11y-btn';
+        cmtSubmit.textContent = 'Komment';
+
+        cmtForm.appendChild(cmtInput);
+        cmtForm.appendChild(cmtSubmit);
+
+        cmtForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const txt = cmtInput.value.trim();
+          if (!txt) return;
+          cmtInput.value = '';
+          await addFeedComment(post.id, txt);
+        });
+
+        commentsBox.appendChild(cmtForm);
+        card.appendChild(commentsBox);
+        memberFeedStream.appendChild(card);
+      });
+    }
+
+    async function loadMemberFeed() {
+      const client = ensureSupabaseClient();
+      const localStore = readLocalFeedStore();
+      let combinedPosts = [...localStore.posts];
+
+      if (client) {
+        try {
+          const { data: dbPosts, error: postsErr } = await client
+            .from('feed_posts')
+            .select('id, author_id, author_name, content, image_url, link_url, created_at')
+            .order('created_at', { ascending: false })
+            .limit(40);
+
+          if (!postsErr && Array.isArray(dbPosts) && dbPosts.length > 0) {
+            const postIds = dbPosts.map((p) => p.id);
+            const [{ data: dbComments }, { data: dbReactions }] = await Promise.all([
+              client
+                .from('feed_comments')
+                .select('id, post_id, author_id, author_name, content, created_at')
+                .in('post_id', postIds)
+                .order('created_at', { ascending: true }),
+              client
+                .from('feed_reactions')
+                .select('id, post_id, user_id, reaction_type')
+                .in('post_id', postIds)
+            ]);
+
+            const commentsMap = new Map();
+            (dbComments || []).forEach((c) => {
+              if (!commentsMap.has(c.post_id)) commentsMap.set(c.post_id, []);
+              commentsMap.get(c.post_id).push(c);
+            });
+
+            const reactionsMap = new Map();
+            (dbReactions || []).forEach((r) => {
+              if (!reactionsMap.has(r.post_id)) reactionsMap.set(r.post_id, []);
+              reactionsMap.get(r.post_id).push(r);
+            });
+
+            const hydratedDb = dbPosts.map((p) => ({
+              ...p,
+              _dbComments: commentsMap.get(p.id) || [],
+              _dbReactions: reactionsMap.get(p.id) || []
+            }));
+
+            const seenIds = new Set(hydratedDb.map((p) => String(p.id)));
+            const extraLocal = localStore.posts.filter((p) => !seenIds.has(String(p.id)));
+            combinedPosts = [...hydratedDb, ...extraLocal];
+          }
+        } catch (_e) {
+          // Ha még nincs létrehozva a tábla a Supabase-ben, a helyi tároló zökkenőmentesen működik
+        }
+      }
+
+      memberPostsCache = combinedPosts;
+      renderMemberFeed();
+    }
+
+    async function publishMemberFeedPost() {
+      const content = (feedPostText?.value || '').trim();
+      const safeLink = sanitizeHttpUrl(feedLinkInput?.value || '');
+      if (!content && !pendingFeedImageData && !safeLink) {
+        return setStatus('Írj szöveget, tölts fel képet, vagy adj meg egy linket a megosztáshoz.');
+      }
+
+      const actorId = getCurrentActorId();
+      const actorName = getCurrentActorName();
+      const client = ensureSupabaseClient();
+      let insertedInDb = false;
+
+      if (client && currentUser) {
+        try {
+          const { error } = await client.from('feed_posts').insert({
+            author_id: currentUser.id,
+            author_name: actorName,
+            content: content || (safeLink ? 'Megosztott link' : 'Megosztott kép'),
+            image_url: pendingFeedImageData || null,
+            link_url: safeLink || null
+          });
+          if (!error) insertedInDb = true;
+        } catch (_e) {}
+      }
+
+      if (!insertedInDb) {
+        const localStore = readLocalFeedStore();
+        localStore.posts.unshift({
+          id: `local-${Date.now()}`,
+          author_id: actorId,
+          author_name: actorName,
+          content: content || (safeLink ? 'Megosztott link' : 'Megosztott kép'),
+          image_url: pendingFeedImageData || '',
+          link_url: safeLink || '',
+          created_at: new Date().toISOString(),
+          reactions: { like: 0, heart: 0, wow: 0, laugh: 0 },
+          userReactions: {},
+          comments: []
+        });
+        writeLocalFeedStore(localStore);
+      }
+
+      if (feedPostText) feedPostText.value = '';
+      if (feedLinkInput) feedLinkInput.value = '';
+      if (feedImageFile) feedImageFile.value = '';
+      pendingFeedImageData = '';
+      renderFeedPreview();
+      await loadMemberFeed();
+      setStatus('Bejegyzés megosztva a hírfolyamban.');
+    }
+
+    if (publishFeedPostBtn) {
+      publishFeedPostBtn.addEventListener('click', publishMemberFeedPost);
+    }
+    if (memberFeedForm) {
+      memberFeedForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await publishMemberFeedPost();
+      });
+    }
+    if (refreshMemberFeedBtn) {
+      refreshMemberFeedBtn.addEventListener('click', async () => {
+        await loadMemberFeed();
+        setStatus('Hírfolyam frissítve.');
+      });
+    }
+
+    async function toggleFeedReaction(postId, reactionKey) {
+      const actorId = getCurrentActorId();
+      const client = ensureSupabaseClient();
+      const targetPost = memberPostsCache.find((p) => String(p.id) === String(postId));
+      if (!targetPost) return;
+
+      if (client && currentUser && Array.isArray(targetPost._dbReactions)) {
+        try {
+          const existing = targetPost._dbReactions.find(
+            (r) => r.user_id === currentUser.id && r.reaction_type === reactionKey
+          );
+          if (existing) {
+            await client.from('feed_reactions').delete().eq('id', existing.id);
+          } else {
+            await client.from('feed_reactions').insert({
+              post_id: postId,
+              user_id: currentUser.id,
+              reaction_type: reactionKey
+            });
+          }
+          await loadMemberFeed();
+          return;
+        } catch (_e) {}
+      }
+
+      const localStore = readLocalFeedStore();
+      const localPost = localStore.posts.find((p) => String(p.id) === String(postId));
+      if (localPost) {
+        localPost.reactions = localPost.reactions || { like: 0, heart: 0, wow: 0, laugh: 0 };
+        localPost.userReactions = localPost.userReactions || {};
+        const actorList = new Set(localPost.userReactions[actorId] || []);
+        if (actorList.has(reactionKey)) {
+          actorList.delete(reactionKey);
+          localPost.reactions[reactionKey] = Math.max(0, Number(localPost.reactions[reactionKey] || 0) - 1);
+        } else {
+          actorList.add(reactionKey);
+          localPost.reactions[reactionKey] = Number(localPost.reactions[reactionKey] || 0) + 1;
+        }
+        localPost.userReactions[actorId] = Array.from(actorList);
+        writeLocalFeedStore(localStore);
+        await loadMemberFeed();
+      }
+    }
+
+    async function addFeedComment(postId, commentText) {
+      const actorId = getCurrentActorId();
+      const actorName = getCurrentActorName();
+      const client = ensureSupabaseClient();
+      const targetPost = memberPostsCache.find((p) => String(p.id) === String(postId));
+      if (!targetPost) return;
+
+      if (client && currentUser && Array.isArray(targetPost._dbComments)) {
+        try {
+          const { error } = await client.from('feed_comments').insert({
+            post_id: postId,
+            author_id: currentUser.id,
+            author_name: actorName,
+            content: commentText
+          });
+          if (!error) {
+            await loadMemberFeed();
+            setStatus('Komment elküldve.');
+            return;
+          }
+        } catch (_e) {}
+      }
+
+      const localStore = readLocalFeedStore();
+      const localPost = localStore.posts.find((p) => String(p.id) === String(postId));
+      if (localPost) {
+        localPost.comments = Array.isArray(localPost.comments) ? localPost.comments : [];
+        localPost.comments.push({
+          id: `cmt-${Date.now()}`,
+          author_id: actorId,
+          author_name: actorName,
+          content: commentText,
+          created_at: new Date().toISOString()
+        });
+        writeLocalFeedStore(localStore);
+        await loadMemberFeed();
+        setStatus('Komment elküldve.');
+      }
+    }
+
+    document.querySelectorAll('.filter-link-btn[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFeedFilter = btn.getAttribute('data-filter') || 'friends';
+        document.querySelectorAll('.filter-link-btn[data-filter]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        const labelEl = document.getElementById('feedSortLabel');
+        if (labelEl) labelEl.textContent = btn.textContent.trim();
+        renderMemberFeed();
+      });
+    });
+
     // --- KVÍZ, INTERAKTÍV GOMBOK ÉS MAGAZIN ---
     let woowVal = 24;
     const woowBtn = document.getElementById('woowBtn');
@@ -2565,6 +3386,7 @@
     (async () => {
       const client = ensureSupabaseClient();
       await syncChatRoomsFromDb();
+      await loadMemberFeed();
       await loadRoomMessages();
       await loadMagazinePosts();
       if (!client) return await updateAuthUI(null);
