@@ -1351,8 +1351,6 @@
         <button type="button" class="a11y-btn" id="refreshAllBtn">🔄 Frissítés</button>
       </div>
 
-      <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + élő szobaüzenetek + alsó írósor) -->
-      <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
       <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + tagi hírfolyam + élő szobaüzenetek + alsó írósor) -->
       <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
         <!-- Tagok által megosztható hírfolyam bejegyzés író -->
@@ -1395,7 +1393,7 @@
                 <button type="button" class="tool-chip-btn" id="feedAddEmojiBtn">😊 Hangulatjel</button>
                 <span class="post-meta-time" id="feedAuthHint">Bejelentkezve bárki posztolhat, reagálhat és kommentelhet.</span>
               </div>
-              <button type="button" class="send-pill-btn" id="publishFeedPostBtn">Megosztás</button>
+              <button type="submit" class="send-pill-btn" id="publishFeedPostBtn">Megosztás</button>
             </div>
           </form>
         </section>
@@ -3092,60 +3090,86 @@
       renderMemberFeed();
     }
 
+    let isPublishingFeedPost = false;
+
     async function publishMemberFeedPost() {
+      if (isPublishingFeedPost) return;
       const content = (feedPostText?.value || '').trim();
       const safeLink = sanitizeHttpUrl(feedLinkInput?.value || '');
       if (!content && !pendingFeedImageData && !safeLink) {
-        return setStatus('Írj szöveget, tölts fel képet, vagy adj meg egy linket a megosztáshoz.');
+        setStatus('Írj szöveget, tölts fel képet, vagy adj meg egy linket a megosztáshoz.');
+        if (feedPostText) feedPostText.focus();
+        return;
       }
 
-      const actorId = getCurrentActorId();
-      const actorName = getCurrentActorName();
-      const client = ensureSupabaseClient();
-      let insertedInDb = false;
+      isPublishingFeedPost = true;
+      if (publishFeedPostBtn) publishFeedPostBtn.disabled = true;
 
-      if (client && currentUser) {
-        try {
-          const { error } = await client.from('feed_posts').insert({
-            author_id: currentUser.id,
-            author_name: actorName,
-            content: content || (safeLink ? 'Megosztott link' : 'Megosztott kép'),
-            image_url: pendingFeedImageData || null,
-            link_url: safeLink || null
-          });
-          if (!error) insertedInDb = true;
-        } catch (_e) {}
-      }
+      try {
+        const actorId = getCurrentActorId();
+        const actorName = getCurrentActorName();
+        const finalContent = content || (safeLink ? 'Megosztott link' : 'Megosztott kép');
+        const finalImage = pendingFeedImageData || '';
+        const finalLink = safeLink || '';
 
-      if (!insertedInDb) {
-        const localStore = readLocalFeedStore();
-        localStore.posts.unshift({
-          id: `local-${Date.now()}`,
+        // Azonnali helyi bejegyzés, hogy mindenképp megjelenjen és megmaradjon
+        const localPost = {
+          id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           author_id: actorId,
           author_name: actorName,
-          content: content || (safeLink ? 'Megosztott link' : 'Megosztott kép'),
-          image_url: pendingFeedImageData || '',
-          link_url: safeLink || '',
+          content: finalContent,
+          image_url: finalImage,
+          link_url: finalLink,
           created_at: new Date().toISOString(),
           reactions: { like: 0, heart: 0, wow: 0, laugh: 0 },
           userReactions: {},
           comments: []
-        });
+        };
+
+        const localStore = readLocalFeedStore();
+        localStore.posts.unshift(localPost);
         writeLocalFeedStore(localStore);
+
+        // Azonnali megjelenítés a képernyőn
+        activeFeedFilter = 'friends';
+        document.querySelectorAll('.filter-link-btn[data-filter]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === 'friends'));
+        });
+        memberPostsCache = [localPost, ...memberPostsCache.filter((p) => String(p.id) !== String(localPost.id))];
+        renderMemberFeed();
+
+        const client = ensureSupabaseClient();
+        if (client && currentUser) {
+          try {
+            const { error } = await client.from('feed_posts').insert({
+              author_id: currentUser.id,
+              author_name: actorName,
+              content: finalContent,
+              image_url: finalImage || null,
+              link_url: finalLink || null
+            });
+            if (error) {
+              console.warn('Supabase feed_posts insert megjegyzés:', error.message);
+            }
+          } catch (dbErr) {
+            console.warn('Supabase feed_posts hiba:', dbErr);
+          }
+        }
+
+        if (feedPostText) feedPostText.value = '';
+        if (feedLinkInput) feedLinkInput.value = '';
+        if (feedImageFile) feedImageFile.value = '';
+        pendingFeedImageData = '';
+        renderFeedPreview();
+
+        await loadMemberFeed();
+        setStatus('Bejegyzés megosztva a hírfolyamban.');
+      } finally {
+        isPublishingFeedPost = false;
+        if (publishFeedPostBtn) publishFeedPostBtn.disabled = false;
       }
-
-      if (feedPostText) feedPostText.value = '';
-      if (feedLinkInput) feedLinkInput.value = '';
-      if (feedImageFile) feedImageFile.value = '';
-      pendingFeedImageData = '';
-      renderFeedPreview();
-      await loadMemberFeed();
-      setStatus('Bejegyzés megosztva a hírfolyamban.');
     }
 
-    if (publishFeedPostBtn) {
-      publishFeedPostBtn.addEventListener('click', publishMemberFeedPost);
-    }
     if (memberFeedForm) {
       memberFeedForm.addEventListener('submit', async (e) => {
         e.preventDefault();
