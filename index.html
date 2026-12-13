@@ -2444,11 +2444,23 @@
       toggleSoundBtn.textContent = soundEnabled ? '🔔 Hangjelzés: Be' : '🔕 Hangjelzés: Ki';
     }
 
-    function playChime() {
-      if (!soundEnabled || dumaSoundMode === 'off' || document.body.classList.contains('reduced-motion')) return;
+    let dumaAudioCtx = null;
+    function ensureDumaAudioContext() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!AudioCtx) return null;
+      if (!dumaAudioCtx || dumaAudioCtx.state === 'closed') {
+        dumaAudioCtx = new AudioCtx();
+      }
+      if (dumaAudioCtx.state === 'suspended') {
+        dumaAudioCtx.resume().catch(() => {});
+      }
+      return dumaAudioCtx;
+    }
+
+    function playChime() {
+      if (dumaSoundMode === 'off' || document.body.classList.contains('reduced-motion')) return;
+      const ctx = ensureDumaAudioContext();
+      if (!ctx) return;
       const now = ctx.currentTime;
       const tone = dumaToneType || 'chime';
 
@@ -3135,7 +3147,13 @@
         const newestId = rows.length > 0 ? rows[rows.length - 1].id : null;
         if (initialMessagesLoaded && newestId && newestId !== lastSeenMessageId) {
           const lastMsg = rows[rows.length - 1];
-          if (!currentUser || lastMsg.user_id !== currentUser.id) playChime();
+          const isOwnMsg = Boolean(
+            (currentUser && lastMsg.user_id === currentUser.id) ||
+            (!currentUser && String(lastMsg.nickname || '').trim() === getDisplayNickname())
+          );
+          if (!isOwnMsg && shouldPlayDumaSound(lastMsg)) {
+            playChime();
+          }
         }
         if (newestId) lastSeenMessageId = newestId;
         initialMessagesLoaded = true;
@@ -4703,12 +4721,22 @@
             async (payload) => {
               const row = payload?.new || null;
               const matchesRoom = !row || activeRoom === 'Összes' || normalizeRoom(row.room) === activeRoom;
+              const isOwnRow = Boolean(
+                row && (
+                  (currentUser && row.user_id === currentUser.id) ||
+                  (!currentUser && String(row.nickname || '').trim() === getDisplayNickname())
+                )
+              );
               if (matchesRoom) {
+                if (row && row.id) lastSeenMessageId = row.id;
                 await loadRoomMessages();
+                if (!isOwnRow && shouldPlayDumaSound(row)) {
+                  playChime();
+                }
               } else {
                 unreadRoomCount += 1;
                 updateRoomTabBadge();
-                if (!currentUser || (row && row.user_id !== currentUser.id)) {
+                if (!isOwnRow && shouldPlayDumaSound(row)) {
                   playChime();
                 }
               }
@@ -4812,6 +4840,10 @@
     }
 
     applyStandaloneDumaModeIfRequested();
+    document.addEventListener('pointerdown', () => {
+      if (dumaSoundMode !== 'off') ensureDumaAudioContext();
+    }, { passive: true });
+
 
     (async () => {
       const client = ensureSupabaseClient();
