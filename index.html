@@ -3,35 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Velluna Közösség – Dumaszoba Élő Chat (Firebase)</title>
+  <title>Velluna Közösség</title>
   <style>
     :root {
-      --bg-outer: #141824;
-      --bg-panel: #1e2436;
-      --bg-chat: #171c2b;
-      --bg-msg: #252c42;
+      --bg-main: #0f1420;
+      --bg-surface: #182032;
+      --bg-card: #1e283e;
+      --bg-chat: #131926;
+      --bg-msg: #232f49;
       --bg-warn: rgba(245, 158, 11, 0.16);
-      --border-warn: #f59e0b;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
+      --border: #2c3a56;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --accent: #38bdf8;
-      --border: #334155;
+      --accent-2: #a855f7;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --ok: #22c55e;
     }
 
     body.theme-retro {
-      --bg-outer: #1b263b;
-      --bg-panel: #24344d;
-      --bg-chat: #131d2e;
-      --bg-msg: #1e2d47;
+      --bg-main: #0e1916;
+      --bg-surface: #152621;
+      --bg-card: #1b302a;
+      --bg-chat: #0c1512;
+      --bg-msg: #1a2e28;
       --accent: #4ade80;
+      --border: #28463d;
     }
 
     body.theme-warm {
-      --bg-outer: #261b18;
-      --bg-panel: #332420;
-      --bg-chat: #1c1412;
-      --bg-msg: #2e201c;
+      --bg-main: #1d1411;
+      --bg-surface: #2a1d19;
+      --bg-card: #352520;
+      --bg-chat: #160f0d;
+      --bg-msg: #2f211c;
       --accent: #fb923c;
+      --border: #4a332c;
     }
 
     * {
@@ -42,54 +50,183 @@
     }
 
     body {
-      background: var(--bg-outer);
-      color: var(--text-main);
+      background: var(--bg-main);
+      color: var(--text);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 14px;
     }
 
-    .chat-app {
-      width: 100%;
-      max-width: 1140px;
-      height: 88vh;
-      min-height: 580px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .app-shell {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        border-right: none !important;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    /* Bal oldalsáv */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      gap: 14px;
     }
 
-    .topbar {
+    .logo-box h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+    }
+
+    .logo-box p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .user-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .nav-btn, .dumaszoba-link {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .dumaszoba-link {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .dumaszoba-link:hover {
+      opacity: 0.92;
+    }
+
+    /* Fő tartalom */
+    .content-area {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 12px 18px;
-      background: rgba(0, 0, 0, 0.22);
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
     }
 
-    .brand h1 {
-      font-size: 1.15rem;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    input, select, textarea, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-chat);
+      color: var(--text);
+      padding: 8px 11px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
       font-weight: 700;
     }
 
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .btn-mute {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .btn-unmute {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
     .badge {
-      font-size: 0.72rem;
-      padding: 2px 8px;
+      font-size: 0.7rem;
+      padding: 2px 7px;
       border-radius: 999px;
       font-weight: 700;
       text-transform: uppercase;
@@ -113,108 +250,70 @@
       border: 1px solid #38bdf8;
     }
 
-    .controls {
+    /* Dumaszoba nézet */
+    .dumaszoba-box {
+      display: none;
+      flex-direction: column;
+      height: 76vh;
+      min-height: 540px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .dumaszoba-box.active {
+      display: flex;
+    }
+
+    .room-header {
       display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid var(--border);
     }
 
-    select, button, input {
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg-chat);
-      color: var(--text-main);
-      padding: 6px 10px;
-      font-size: 0.85rem;
-    }
-
-    button {
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
-    }
-
-    button:hover:not(:disabled) {
-      opacity: 0.9;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 700;
-      border: none;
-    }
-
-    .btn-warn {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: #f59e0b;
-      color: #fde68a;
-    }
-
-    .btn-mute {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: #ef4444;
-      color: #fca5a5;
-    }
-
-    .btn-unmute {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: #22c55e;
-      color: #86efac;
-    }
-
-    .auth-box {
-      padding: 28px;
-      text-align: center;
+    .room-gate {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      padding: 24px;
       gap: 14px;
-      flex: 1;
       background: var(--bg-chat);
     }
 
-    .auth-box p {
+    .room-gate p {
       max-width: 520px;
-      color: var(--text-muted);
+      color: var(--muted);
       line-height: 1.5;
     }
 
-    .main-grid {
+    .room-grid {
       flex: 1;
       display: none;
-      grid-template-columns: 1fr 295px;
+      grid-template-columns: 1fr 285px;
       min-height: 0;
     }
 
-    .main-grid.active {
+    .room-grid.active {
       display: grid;
     }
 
     @media (max-width: 820px) {
-      .main-grid.active {
+      .room-grid.active {
         grid-template-columns: 1fr;
-        grid-template-rows: 1fr auto;
-      }
-      .sidebar {
-        max-height: 210px;
-        border-left: none !important;
-        border-top: 1px solid var(--border);
+        grid-template-rows: 1fr 200px;
       }
     }
 
-    .chat-column {
+    .room-chat-col {
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -224,10 +323,10 @@
     .messages {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .msg {
@@ -237,25 +336,18 @@
       padding: 10px 12px;
     }
 
-    .msg.system-warning {
+    .msg.warning {
       background: var(--bg-warn);
-      border-color: var(--border-warn);
+      border-color: var(--warn);
     }
 
-    .msg-header {
+    .msg-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 5px;
-      font-size: 0.82rem;
-    }
-
-    .msg-author-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
     }
 
     .msg-author {
@@ -264,203 +356,259 @@
     }
 
     .msg-time {
-      color: var(--text-muted);
-      font-size: 0.75rem;
+      color: var(--muted);
+      font-size: 0.74rem;
     }
 
-    .msg-body {
-      line-height: 1.42;
+    .msg-text {
+      font-size: 0.92rem;
+      line-height: 1.4;
       word-break: break-word;
-      font-size: 0.94rem;
     }
 
     .msg-actions {
       display: flex;
       gap: 5px;
-      margin-top: 7px;
+      margin-top: 6px;
       flex-wrap: wrap;
     }
 
     .msg-actions button {
       padding: 3px 8px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
     }
 
     .emoji-bar {
       display: flex;
-      gap: 6px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 6px 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
-      background: rgba(0, 0, 0, 0.14);
       flex-wrap: wrap;
     }
 
     .emoji-btn {
       background: transparent;
       border: none;
-      font-size: 1.05rem;
+      font-size: 1rem;
       padding: 2px 5px;
     }
 
     .mute-banner {
+      display: none;
       background: rgba(239, 68, 68, 0.22);
-      border-top: 1px solid #ef4444;
+      border-top: 1px solid var(--danger);
       color: #fecaca;
       padding: 8px 14px;
-      font-size: 0.85rem;
-      display: none;
+      font-size: 0.84rem;
     }
 
-    .input-row {
+    .chat-form {
       display: flex;
       gap: 8px;
-      padding: 12px 14px;
-      background: var(--bg-panel);
+      padding: 11px 14px;
+      background: var(--bg-surface);
       border-top: 1px solid var(--border);
     }
 
-    .input-row input {
+    .chat-form input {
       flex: 1;
-      padding: 10px 12px;
-      font-size: 0.94rem;
     }
 
-    .sidebar {
+    .room-sidebar {
       border-left: 1px solid var(--border);
-      background: var(--bg-panel);
+      background: var(--bg-surface);
+      padding: 11px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      overflow-y: auto;
-      padding: 12px;
       gap: 8px;
     }
 
-    .sidebar-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 4px;
-    }
-
-    .user-card {
+    .member-card {
       background: var(--bg-chat);
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 8px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-    }
-
-    .user-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .user-name {
-      font-weight: 600;
-      font-size: 0.88rem;
-    }
-
-    .user-meta {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .muted-tag {
-      color: #f87171;
-      font-weight: 600;
-    }
-
-    .user-btns {
-      display: flex;
       gap: 5px;
-      flex-wrap: wrap;
+      font-size: 0.82rem;
     }
 
-    .user-btns button {
+    .member-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .member-btns button {
       padding: 3px 7px;
       font-size: 0.72rem;
+    }
+
+    .post-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .post-item:last-child {
+      border-bottom: none;
     }
   </style>
 </head>
 <body>
-  <div class="chat-app">
-    <div class="topbar">
-      <div class="brand">
-        <h1>💬 Dumaszoba Élő Chat</h1>
-        <span id="currentRoleBadge" class="badge badge-member">TAG</span>
+  <div class="app-shell">
+    <!-- BAL OLDALSÁV -->
+    <aside class="sidebar">
+      <div class="logo-box">
+        <h1>✨ Velluna Közösség</h1>
+        <p>Közösségi tér &amp; Dumaszoba</p>
       </div>
 
-      <div class="controls">
-        <span id="signedInUserLabel" class="user-meta">Nincs bejelentkezve</span>
-
-        <label>
-          Téma:
-          <select id="themeSelect">
-            <option value="">Sötét kék</option>
-            <option value="theme-retro">Retro zöld</option>
-            <option value="theme-warm">Meleg barna</option>
-          </select>
-        </label>
-
-        <button id="logoutBtn" style="display:none;">Kijelentkezés</button>
-      </div>
-    </div>
-
-    <div id="authGate" class="auth-box">
-      <h2>Csak regisztrált tagoknak</h2>
-      <p>
-        A Dumaszoba élő chatben csak bejelentkezett tagok vehetnek részt. A saját Firebase
-        beállításaidat a lenti <code>firebaseConfig</code> részben kell kitölteni.
-      </p>
-      <button id="googleLoginBtn" class="btn-primary">Belépés Google-fiókkal</button>
-    </div>
-
-    <div id="mainGrid" class="main-grid">
-      <div class="chat-column">
-        <div id="messagesList" class="messages"></div>
-        <div id="emojiBar" class="emoji-bar"></div>
-        <div id="muteBanner" class="mute-banner"></div>
-
-        <form id="messageForm" class="input-row">
-          <input
-            id="messageInput"
-            type="text"
-            maxlength="400"
-            placeholder="Írj egy üzenetet a szobába..."
-            autocomplete="off"
-          />
-          <button type="submit" id="sendBtn" class="btn-primary">Küldés</button>
-        </form>
+      <div class="user-box">
+        <div><strong id="sideUserName">Vendég</strong></div>
+        <div id="sideUserStatus" style="color: var(--muted);">Nincs bejelentkezve</div>
+        <div id="sideUserRoleWrap"></div>
       </div>
 
-      <aside class="sidebar">
-        <div class="sidebar-title">Regisztrált tagok (<span id="userCount">0</span>)</div>
-        <div id="usersList"></div>
-      </aside>
-    </div>
+      <nav class="nav-list">
+        <button id="tabFeedBtn" class="nav-btn active">🏠 Közösségi oldal</button>
+        <button id="tabRoomBtn" class="nav-btn">💬 Dumaszoba (fülön belül)</button>
+        <!-- Új lapon is megnyitható link ugyanerre a nézetre -->
+        <a
+          id="openRoomNewTabLink"
+          href="?view=dumaszoba"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="dumaszoba-link"
+        >
+          <span>💬 Dumaszoba</span>
+          <span>↗ Új lap</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- JOBB OLDALI TARTALOM -->
+    <main class="content-area">
+      <div class="top-bar">
+        <h2 id="pageHeading">Velluna Közösség – Hírfolyam</h2>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label style="font-size:0.85rem;">
+            Téma:
+            <select id="themeSelect">
+              <option value="">Sötét kék</option>
+              <option value="theme-retro">Retro zöld</option>
+              <option value="theme-warm">Meleg barna</option>
+            </select>
+          </label>
+          <button id="logoutBtn" style="display:none;">Kijelentkezés</button>
+        </div>
+      </div>
+
+      <!-- VELLUNA FŐOLDALI NÉZET -->
+      <section id="vellunaFeedSection">
+        <div id="authCard" class="card" style="margin-bottom:16px;">
+          <h3 style="margin-bottom:8px;">Belépés / Regisztráció a Velluna oldalra</h3>
+          <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">
+            Ha belépsz a Velluna fiókoddal, a Dumaszobában is automatikusan be leszel jelentkeztetve
+            külön Google-belépés nélkül. (A lenti <code>FIREBASE_CONFIG</code> részben add meg a saját kulcsaidat.)
+          </p>
+          <form id="loginForm" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input id="loginName" type="text" placeholder="Megjelenített név (pl. Gábor)" required />
+            <input id="loginEmail" type="email" placeholder="E-mail cím" required />
+            <input id="loginPassword" type="password" placeholder="Jelszó (min. 6 karakter)" required />
+            <button type="submit" id="loginSubmitBtn" class="btn-primary">Belépés / Regisztráció</button>
+          </form>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:8px;">🔮 Napi horoszkóp</h3>
+            <p id="dailyHoroscopeText" style="color:var(--muted); line-height:1.5; font-size:0.9rem;"></p>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:8px;">📝 Új bejegyzés a közösségbe</h3>
+            <form id="postForm" style="display:flex; flex-direction:column; gap:8px;">
+              <textarea id="postInput" rows="2" maxlength="300" placeholder="Mit osztasz meg a Velluna tagokkal?"></textarea>
+              <button type="submit" id="postBtn" class="btn-primary">Közzététel</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-bottom:6px;">Közösségi bejegyzések</h3>
+          <div id="postsList"></div>
+        </div>
+      </section>
+
+      <!-- DUMASZOBA NÉZET -->
+      <section id="dumaszobaSection" class="dumaszoba-box">
+        <div class="room-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h3>💬 Dumaszoba</h3>
+            <span id="roomRoleBadge" class="badge badge-member">TAG</span>
+          </div>
+          <span id="roomAccountInfo" style="font-size:0.84rem; color:var(--muted);"></span>
+        </div>
+
+        <!-- 1. Ha nincs bejelentkezve a Velluna oldalra -->
+        <div id="roomNotLoggedIn" class="room-gate" style="display:none;">
+          <h3>Nem vagy bejelentkezve a Velluna oldalra</h3>
+          <p>
+            A Dumaszobát csak bejelentkezett Velluna tagok használhatják. Lépj be először a Közösségi oldal fülön.
+          </p>
+          <button id="goToLoginBtn" class="btn-primary">Ugrás a bejelentkezéshez</button>
+        </div>
+
+        <!-- 2. Ha be van jelentkezve a Velluna oldalra, de még nem lépett be a beszélgetésbe -->
+        <div id="roomEnterGate" class="room-gate" style="display:none;">
+          <h3>Automatikusan beléptettünk a Velluna fiókoddal</h3>
+          <p>
+            A beszélgetések és a taglista betöltéséhez kattints az alábbi gombra. Addig a chat üzeneteit nem töltjük be.
+          </p>
+          <button id="enterChatBtn" class="btn-primary">Belépés a Dumaszoba beszélgetésbe</button>
+        </div>
+
+        <!-- 3. Aktív Dumaszoba beszélgetés -->
+        <div id="roomActiveGrid" class="room-grid">
+          <div class="room-chat-col">
+            <div id="chatMessages" class="messages"></div>
+            <div id="emojiBar" class="emoji-bar"></div>
+            <div id="muteBanner" class="mute-banner"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" type="text" maxlength="400" placeholder="Írj a Dumaszobába..." autocomplete="off" />
+              <button type="submit" id="chatSendBtn" class="btn-primary">Küldés</button>
+            </form>
+          </div>
+
+          <aside class="room-sidebar">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--muted); text-transform:uppercase;">
+              Tagok (<span id="roomMemberCount">0</span>)
+            </div>
+            <div id="roomMembersList"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
       signOut,
-      onAuthStateChanged
+      onAuthStateChanged,
+      updateProfile
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       collection,
       doc,
-      setDoc,
       getDoc,
+      setDoc,
       updateDoc,
       addDoc,
       deleteDoc,
@@ -472,7 +620,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // CSERÉLD LE A SAJÁT FIREBASE BEÁLLÍTÁSAIDRA:
-    const firebaseConfig = {
+    const FIREBASE_CONFIG = {
       apiKey: "SAJAT_API_KEY",
       authDomain: "SAJAT_PROJEKT.firebaseapp.com",
       projectId: "SAJAT_PROJEKT",
@@ -481,53 +629,125 @@
       appId: "SAJAT_APP_ID"
     };
 
-    // Add meg a saját Firebase Auth UID-dat (vagy e-mailedet), hogy automatikusan admin legyél
+    // Írd be ide a saját Firebase Auth UID-dat, hogy automatikusan admin legyél:
     const ADMIN_UIDS = ["IDE_MASOLD_A_SAJAT_FIREBASE_UID_KODODAT"];
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const EMOJIS = ["😊", "😂", "🤣", "👍", "❤️", "🔥", "😎", "👏", "🤔", "🎉"];
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+    const hasRealFirebase = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "SAJAT_API_KEY";
+    let auth = null;
+    let db = null;
+
+    if (hasRealFirebase) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
+    // Lokal/demo fallback ha még nincs kitöltve a FIREBASE_CONFIG
+    const DEMO_KEY = "velluna_portal_demo_v1";
+    let demoState = JSON.parse(localStorage.getItem(DEMO_KEY) || "null") || {
+      currentUser: null,
+      users: {
+        demo_admin: { uid: "demo_admin", name: "Admin Tag", email: "admin@velluna.hu", role: "admin", warnings: 0, mutedUntil: null },
+        demo_mod: { uid: "demo_mod", name: "Moderátor", email: "mod@velluna.hu", role: "moderator", warnings: 0, mutedUntil: null },
+        demo_user: { uid: "demo_user", name: "Látogató", email: "tag@velluna.hu", role: "member", warnings: 0, mutedUntil: null }
+      },
+      posts: [
+        { id: "p1", authorName: "Velluna Közösség", text: "Üdvözlünk a Velluna Közösségben! A bal oldali Dumaszoba gombbal új lapon vagy fülön belül is beléphetsz.", createdAt: Date.now() - 3600000 }
+      ],
+      messages: [
+        { id: "m1", authorId: "demo_admin", authorName: "Admin Tag", authorRole: "admin", text: "Sziasztok a Dumaszobában!", type: "chat", createdAt: Date.now() - 1800000 }
+      ]
+    };
+
+    function saveDemo() {
+      localStorage.setItem(DEMO_KEY, JSON.stringify(demoState));
+    }
 
     let currentAuthUser = null;
-    let currentUserProfile = null;
-    let allUsersMap = {};
-    let unsubscribeUsers = null;
-    let unsubscribeMessages = null;
+    let currentProfile = null;
+    let roomEntered = false;
+    let membersMap = {};
+    let unsubMembers = null;
+    let unsubMessages = null;
+    let unsubPosts = null;
 
-    const authGate = document.getElementById("authGate");
-    const mainGrid = document.getElementById("mainGrid");
-    const googleLoginBtn = document.getElementById("googleLoginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const signedInUserLabel = document.getElementById("signedInUserLabel");
-    const currentRoleBadge = document.getElementById("currentRoleBadge");
+    // DOM elemek
+    const tabFeedBtn = document.getElementById("tabFeedBtn");
+    const tabRoomBtn = document.getElementById("tabRoomBtn");
+    const pageHeading = document.getElementById("pageHeading");
+    const vellunaFeedSection = document.getElementById("vellunaFeedSection");
+    const dumaszobaSection = document.getElementById("dumaszobaSection");
     const themeSelect = document.getElementById("themeSelect");
-    const messagesList = document.getElementById("messagesList");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const sideUserName = document.getElementById("sideUserName");
+    const sideUserStatus = document.getElementById("sideUserStatus");
+    const sideUserRoleWrap = document.getElementById("sideUserRoleWrap");
+    const authCard = document.getElementById("authCard");
+    const loginForm = document.getElementById("loginForm");
+    const loginName = document.getElementById("loginName");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginPassword = document.getElementById("loginPassword");
+    const postForm = document.getElementById("postForm");
+    const postInput = document.getElementById("postInput");
+    const postsList = document.getElementById("postsList");
+    const dailyHoroscopeText = document.getElementById("dailyHoroscopeText");
+
+    const roomRoleBadge = document.getElementById("roomRoleBadge");
+    const roomAccountInfo = document.getElementById("roomAccountInfo");
+    const roomNotLoggedIn = document.getElementById("roomNotLoggedIn");
+    const roomEnterGate = document.getElementById("roomEnterGate");
+    const roomActiveGrid = document.getElementById("roomActiveGrid");
+    const enterChatBtn = document.getElementById("enterChatBtn");
+    const goToLoginBtn = document.getElementById("goToLoginBtn");
+    const chatMessages = document.getElementById("chatMessages");
     const emojiBar = document.getElementById("emojiBar");
     const muteBanner = document.getElementById("muteBanner");
-    const messageForm = document.getElementById("messageForm");
-    const messageInput = document.getElementById("messageInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const usersList = document.getElementById("usersList");
-    const userCount = document.getElementById("userCount");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatSendBtn = document.getElementById("chatSendBtn");
+    const roomMembersList = document.getElementById("roomMembersList");
+    const roomMemberCount = document.getElementById("roomMemberCount");
 
-    function isModOrAdmin(user) {
-      return user && (user.role === "moderator" || user.role === "admin");
+    function setDailyHoroscope() {
+      const horoscopes = [
+        "Ma érdemes nyitott szemmel járni a közösségben: egy őszinte beszélgetés új lendületet adhat.",
+        "Jó nap a kreatív ötletekre és a türelmes kommunikációra. Figyelj a részletekre!",
+        "Nyugodt, kiegyensúlyozott energia kísér ma – szánj időt arra, ami valóban feltölt."
+      ];
+      const dayIdx = Math.floor(Date.now() / 86400000) % horoscopes.length;
+      dailyHoroscopeText.textContent = horoscopes[dayIdx];
     }
 
-    function isAdmin(user) {
-      return user && user.role === "admin";
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
     }
 
-    function getRemainingMuteText(mutedUntil) {
+    function roleBadge(role) {
+      if (role === "admin") return `<span class="badge badge-admin">Admin</span>`;
+      if (role === "moderator") return `<span class="badge badge-moderator">Moderátor</span>`;
+      return `<span class="badge badge-member">Tag</span>`;
+    }
+
+    function isModOrAdmin(p) {
+      return p && (p.role === "moderator" || p.role === "admin");
+    }
+
+    function isAdmin(p) {
+      return p && p.role === "admin";
+    }
+
+    function remainingMuteText(mutedUntil) {
       if (!mutedUntil || Date.now() >= mutedUntil) return null;
-      const diffMs = mutedUntil - Date.now();
-      const totalMinutes = Math.ceil(diffMs / 60000);
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      return hours > 0 ? `${hours} óra ${minutes} perc` : `${minutes} perc`;
+      const mins = Math.ceil((mutedUntil - Date.now()) / 60000);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? `${h} óra ${m} perc` : `${m} perc`;
     }
 
     function formatTime(ts) {
@@ -537,318 +757,342 @@
       });
     }
 
-    function getRoleBadgeHtml(role) {
-      if (role === "admin") return `<span class="badge badge-admin">Admin</span>`;
-      if (role === "moderator") return `<span class="badge badge-moderator">Moderátor</span>`;
-      return `<span class="badge badge-member">Tag</span>`;
+    function switchView(viewName) {
+      const isRoom = viewName === "dumaszoba";
+      tabFeedBtn.classList.toggle("active", !isRoom);
+      tabRoomBtn.classList.toggle("active", isRoom);
+      vellunaFeedSection.style.display = isRoom ? "none" : "block";
+      dumaszobaSection.classList.toggle("active", isRoom);
+      pageHeading.textContent = isRoom ? "Velluna Közösség – Dumaszoba" : "Velluna Közösség – Hírfolyam";
+
+      if (!isRoom) {
+        // Kilépés a nézetből leállítja a Dumaszoba élő üzenet-figyelőjét
+        roomEntered = false;
+        stopRoomListeners();
+        roomActiveGrid.classList.remove("active");
+        refreshRoomGate();
+      } else {
+        refreshRoomGate();
+      }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    async function ensureUserDocument(authUser) {
-      const userRef = doc(db, "users", authUser.uid);
-      const snap = await getDoc(userRef);
-      const defaultRole = ADMIN_UIDS.includes(authUser.uid) ? "admin" : "member";
-
-      if (!snap.exists()) {
-        const profile = {
-          uid: authUser.uid,
-          name: authUser.displayName || authUser.email || "Regisztrált tag",
-          role: defaultRole,
-          warnings: 0,
-          mutedUntil: null,
-          updatedAt: Date.now()
-        };
-        await setDoc(userRef, profile);
-        return profile;
+    function refreshRoomGate() {
+      const signedIn = Boolean(currentAuthUser);
+      if (!signedIn) {
+        roomNotLoggedIn.style.display = "flex";
+        roomEnterGate.style.display = "none";
+        roomActiveGrid.classList.remove("active");
+        roomAccountInfo.textContent = "Nincs bejelentkezve";
+        return;
       }
 
-      const existing = snap.data();
-      const nextRole = ADMIN_UIDS.includes(authUser.uid) ? "admin" : (existing.role || "member");
-      const updates = {
-        name: authUser.displayName || existing.name || "Regisztrált tag",
-        role: nextRole,
-        updatedAt: Date.now()
-      };
-      await updateDoc(userRef, updates);
-      return { ...existing, ...updates };
+      const displayName = currentProfile?.name || currentAuthUser.displayName || currentAuthUser.email || "Tag";
+      roomAccountInfo.textContent = `Fiók: ${displayName}`;
+      roomRoleBadge.className = `badge badge-${currentProfile?.role || "member"}`;
+      roomRoleBadge.textContent = (currentProfile?.role || "member").toUpperCase();
+
+      if (!roomEntered) {
+        roomNotLoggedIn.style.display = "none";
+        roomEnterGate.style.display = "flex";
+        roomActiveGrid.classList.remove("active");
+      } else {
+        roomNotLoggedIn.style.display = "none";
+        roomEnterGate.style.display = "none";
+        roomActiveGrid.classList.add("active");
+        renderMuteLock();
+      }
     }
 
-    function subscribeRealtimeData() {
-      if (unsubscribeUsers) unsubscribeUsers();
-      if (unsubscribeMessages) unsubscribeMessages();
-
-      unsubscribeUsers = onSnapshot(collection(db, "users"), (snapshot) => {
-        const map = {};
-        snapshot.forEach((docSnap) => {
-          map[docSnap.id] = docSnap.data();
-        });
-        allUsersMap = map;
-        if (currentAuthUser && map[currentAuthUser.uid]) {
-          currentUserProfile = map[currentAuthUser.uid];
-          updateRoleUI();
-          renderInputLockState();
-        }
-        renderUsers();
-      });
-
-      const msgQuery = query(
-        collection(db, "chatMessages"),
-        orderBy("createdAt", "asc"),
-        limit(150)
-      );
-
-      unsubscribeMessages = onSnapshot(msgQuery, (snapshot) => {
-        const msgs = [];
-        snapshot.forEach((docSnap) => {
-          msgs.push({ id: docSnap.id, ...docSnap.data() });
-        });
-        renderMessages(msgs);
-      });
-    }
-
-    function updateRoleUI() {
-      const role = currentUserProfile?.role || "member";
-      currentRoleBadge.className = `badge badge-${role}`;
-      currentRoleBadge.textContent = role.toUpperCase();
-    }
-
-    function renderInputLockState() {
-      const remaining = getRemainingMuteText(currentUserProfile?.mutedUntil);
-      if (remaining) {
+    function renderMuteLock() {
+      const rem = remainingMuteText(currentProfile?.mutedUntil);
+      if (rem) {
         muteBanner.style.display = "block";
-        muteBanner.textContent = `🔇 24 órás írási tiltás alatt állsz! Hátralévő idő: ${remaining}.`;
-        messageInput.disabled = true;
-        sendBtn.disabled = true;
+        muteBanner.textContent = `🔇 24 órás írási tiltás alatt állsz! Hátralévő idő: ${rem}.`;
+        chatInput.disabled = true;
+        chatSendBtn.disabled = true;
       } else {
         muteBanner.style.display = "none";
-        messageInput.disabled = false;
-        sendBtn.disabled = false;
+        chatInput.disabled = false;
+        chatSendBtn.disabled = false;
       }
     }
 
-    function renderMessages(msgs) {
-      const canModerate = isModOrAdmin(currentUserProfile);
-      messagesList.innerHTML = "";
-
-      msgs.forEach((msg) => {
-        const div = document.createElement("div");
-        div.className = "msg" + (msg.type === "warning" ? " system-warning" : "");
-
-        const header = document.createElement("div");
-        header.className = "msg-header";
-        header.innerHTML = `
-          <div class="msg-author-wrap">
-            <span class="msg-author">${escapeHtml(msg.authorName || "Tag")}</span>
-            ${getRoleBadgeHtml(msg.authorRole || "member")}
-          </div>
-          <span class="msg-time">${formatTime(msg.createdAt)}</span>
-        `;
-
-        const body = document.createElement("div");
-        body.className = "msg-body";
-        body.textContent = msg.text || "";
-
-        div.appendChild(header);
-        div.appendChild(body);
-
-        if (canModerate && msg.type === "chat" && msg.authorId) {
-          const actions = document.createElement("div");
-          actions.className = "msg-actions";
-
-          const warnBtn = document.createElement("button");
-          warnBtn.className = "btn-warn";
-          warnBtn.textContent = "⚠️ Figyelmeztet";
-          warnBtn.onclick = () => warnUser(msg.authorId);
-
-          const muteBtn = document.createElement("button");
-          muteBtn.className = "btn-mute";
-          muteBtn.textContent = "🔇 24h tiltás";
-          muteBtn.onclick = () => muteUser24h(msg.authorId);
-
-          const delBtn = document.createElement("button");
-          delBtn.textContent = "🗑️ Töröl";
-          delBtn.onclick = () => deleteMessage(msg.id);
-
-          actions.append(warnBtn, muteBtn, delBtn);
-          div.appendChild(actions);
-        }
-
-        messagesList.appendChild(div);
-      });
-
-      messagesList.scrollTop = messagesList.scrollHeight;
+    function stopRoomListeners() {
+      if (unsubMembers) unsubMembers();
+      if (unsubMessages) unsubMessages();
+      unsubMembers = null;
+      unsubMessages = null;
+      chatMessages.innerHTML = "";
+      roomMembersList.innerHTML = "";
     }
 
-    function renderUsers() {
-      const canModerate = isModOrAdmin(currentUserProfile);
-      const actorIsAdmin = isAdmin(currentUserProfile);
-      const usersArr = Object.values(allUsersMap);
+    function startRoomListeners() {
+      stopRoomListeners();
+      if (!currentAuthUser) return;
 
-      userCount.textContent = usersArr.length;
-      usersList.innerHTML = "";
+      if (!hasRealFirebase) {
+        membersMap = { ...demoState.users };
+        if (currentProfile) membersMap[currentProfile.uid] = currentProfile;
+        renderMembers();
+        renderMessages(demoState.messages);
+        return;
+      }
 
-      usersArr.forEach((u) => {
-        const remainingMute = getRemainingMuteText(u.mutedUntil);
-        const card = document.createElement("div");
-        card.className = "user-card";
+      unsubMembers = onSnapshot(collection(db, "users"), (snap) => {
+        const map = {};
+        snap.forEach((d) => {
+          map[d.id] = d.data();
+        });
+        membersMap = map;
+        if (currentAuthUser && map[currentAuthUser.uid]) {
+          currentProfile = map[currentAuthUser.uid];
+          refreshRoomGate();
+          renderSidebarUser();
+        }
+        renderMembers();
+      });
 
-        card.innerHTML = `
-          <div class="user-top">
-            <span class="user-name">${escapeHtml(u.name || "Tag")}</span>
-            ${getRoleBadgeHtml(u.role || "member")}
+      const qMsg = query(collection(db, "chatMessages"), orderBy("createdAt", "asc"), limit(150));
+      unsubMessages = onSnapshot(qMsg, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        renderMessages(list);
+      });
+    }
+
+    function renderMessages(list) {
+      if (!roomEntered) return;
+      const canMod = isModOrAdmin(currentProfile);
+      chatMessages.innerHTML = "";
+
+      list.forEach((m) => {
+        const el = document.createElement("div");
+        el.className = "msg" + (m.type === "warning" ? " warning" : "");
+        el.innerHTML = `
+          <div class="msg-top">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="msg-author">${escapeHtml(m.authorName)}</span>
+              ${roleBadge(m.authorRole || "member")}
+            </div>
+            <span class="msg-time">${formatTime(m.createdAt)}</span>
           </div>
-          <div class="user-meta">
+          <div class="msg-text">${escapeHtml(m.text)}</div>
+        `;
+
+        if (canMod && m.type === "chat" && m.authorId) {
+          const act = document.createElement("div");
+          act.className = "msg-actions";
+
+          const wBtn = document.createElement("button");
+          wBtn.className = "btn-warn";
+          wBtn.textContent = "⚠️ Figyelmeztet";
+          wBtn.onclick = () => warnMember(m.authorId);
+
+          const mBtn = document.createElement("button");
+          mBtn.className = "btn-mute";
+          mBtn.textContent = "🔇 24h tiltás";
+          mBtn.onclick = () => muteMember24h(m.authorId);
+
+          const dBtn = document.createElement("button");
+          dBtn.textContent = "🗑️ Töröl";
+          dBtn.onclick = () => removeMessage(m.id);
+
+          act.append(wBtn, mBtn, dBtn);
+          el.appendChild(act);
+        }
+
+        chatMessages.appendChild(el);
+      });
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function renderMembers() {
+      if (!roomEntered) return;
+      const canMod = isModOrAdmin(currentProfile);
+      const adminActor = isAdmin(currentProfile);
+      const arr = Object.values(membersMap);
+      roomMemberCount.textContent = arr.length;
+      roomMembersList.innerHTML = "";
+
+      arr.forEach((u) => {
+        const rem = remainingMuteText(u.mutedUntil);
+        const card = document.createElement("div");
+        card.className = "member-card";
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong>${escapeHtml(u.name)}</strong>
+            ${roleBadge(u.role || "member")}
+          </div>
+          <div style="color:var(--muted); font-size:0.74rem;">
             Figyelmeztetések: <strong>${u.warnings || 0}</strong>
-            ${remainingMute ? `<br><span class="muted-tag">🔇 Némítva (${remainingMute})</span>` : ""}
+            ${rem ? `<br><span style="color:#f87171; font-weight:700;">🔇 Némítva (${rem})</span>` : ""}
           </div>
         `;
 
         const btns = document.createElement("div");
-        btns.className = "user-btns";
+        btns.className = "member-btns";
 
-        if (canModerate && currentAuthUser && u.uid !== currentAuthUser.uid && u.role !== "admin") {
+        if (canMod && currentAuthUser && u.uid !== currentAuthUser.uid && u.role !== "admin") {
           const wBtn = document.createElement("button");
           wBtn.className = "btn-warn";
           wBtn.textContent = "Figyelmeztet";
-          wBtn.onclick = () => warnUser(u.uid);
+          wBtn.onclick = () => warnMember(u.uid);
           btns.appendChild(wBtn);
 
-          if (remainingMute) {
+          if (rem) {
             const unBtn = document.createElement("button");
             unBtn.className = "btn-unmute";
             unBtn.textContent = "Tiltás felold";
-            unBtn.onclick = () => unmuteUser(u.uid);
+            unBtn.onclick = () => unmuteMember(u.uid);
             btns.appendChild(unBtn);
           } else {
             const mBtn = document.createElement("button");
             mBtn.className = "btn-mute";
             mBtn.textContent = "24h tiltás";
-            mBtn.onclick = () => muteUser24h(u.uid);
+            mBtn.onclick = () => muteMember24h(u.uid);
             btns.appendChild(mBtn);
           }
         }
 
-        if (actorIsAdmin && currentAuthUser && u.uid !== currentAuthUser.uid && u.role !== "admin") {
-          const roleBtn = document.createElement("button");
-          roleBtn.textContent = u.role === "moderator" ? "Mod jog elvétele" : "Mod jog adása";
-          roleBtn.onclick = () => toggleModeratorRole(u.uid);
-          btns.appendChild(roleBtn);
+        if (adminActor && currentAuthUser && u.uid !== currentAuthUser.uid && u.role !== "admin") {
+          const rBtn = document.createElement("button");
+          rBtn.textContent = u.role === "moderator" ? "Mod jog elvétele" : "Mod jog adása";
+          rBtn.onclick = () => toggleModRole(u.uid);
+          btns.appendChild(rBtn);
         }
 
-        if (btns.children.length > 0) {
-          card.appendChild(btns);
-        }
-
-        usersList.appendChild(card);
+        if (btns.children.length > 0) card.appendChild(btns);
+        roomMembersList.appendChild(card);
       });
     }
 
-    async function warnUser(targetUid) {
-      if (!isModOrAdmin(currentUserProfile)) return;
-      const target = allUsersMap[targetUid];
-      if (!target) return;
-
+    async function warnMember(uid) {
+      if (!isModOrAdmin(currentProfile) || !membersMap[uid]) return;
+      const target = membersMap[uid];
       const nextCount = (target.warnings || 0) + 1;
-      await updateDoc(doc(db, "users", targetUid), {
-        warnings: increment(1)
-      });
-
-      await addDoc(collection(db, "chatMessages"), {
+      const warnMsg = {
+        id: "w_" + Date.now(),
         authorId: currentAuthUser.uid,
         authorName: "Moderáció",
         authorRole: "moderator",
-        text: `⚠️ Figyelmeztetés ${target.name} részére! (#${nextCount}. figyelmeztetés — kérjük a kulturált hangnemet és a szabályok betartását.)`,
+        text: `⚠️ Figyelmeztetés ${target.name} részére! (#${nextCount}. figyelmeztetés — kérjük a kulturált hangnemet.)`,
         type: "warning",
         createdAt: Date.now()
-      });
-    }
+      };
 
-    async function muteUser24h(targetUid) {
-      if (!isModOrAdmin(currentUserProfile)) return;
-      const target = allUsersMap[targetUid];
-      if (!target || target.role === "admin") return;
-
-      const mutedUntil = Date.now() + TWENTY_FOUR_HOURS_MS;
-      await updateDoc(doc(db, "users", targetUid), {
-        mutedUntil
-      });
-
-      await addDoc(collection(db, "chatMessages"), {
-        authorId: currentAuthUser.uid,
-        authorName: "Moderáció",
-        authorRole: "moderator",
-        text: `🔇 ${target.name} 24 órára írási tiltást (némítást) kapott a moderációtól.`,
-        type: "warning",
-        createdAt: Date.now()
-      });
-    }
-
-    async function unmuteUser(targetUid) {
-      if (!isModOrAdmin(currentUserProfile)) return;
-      await updateDoc(doc(db, "users", targetUid), {
-        mutedUntil: null
-      });
-    }
-
-    async function deleteMessage(messageId) {
-      if (!isModOrAdmin(currentUserProfile)) return;
-      await deleteDoc(doc(db, "chatMessages", messageId));
-    }
-
-    async function toggleModeratorRole(targetUid) {
-      if (!isAdmin(currentUserProfile)) return;
-      const target = allUsersMap[targetUid];
-      if (!target || target.role === "admin") return;
-
-      const nextRole = target.role === "moderator" ? "member" : "moderator";
-      await updateDoc(doc(db, "users", targetUid), {
-        role: nextRole
-      });
-    }
-
-    messageForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentAuthUser || !currentUserProfile) return;
-
-      const remaining = getRemainingMuteText(currentUserProfile.mutedUntil);
-      if (remaining) {
-        alert(`Jelenleg 24 órás írási tiltás alatt állsz. Hátralévő idő: ${remaining}.`);
+      if (!hasRealFirebase) {
+        demoState.users[uid].warnings = nextCount;
+        demoState.messages.push(warnMsg);
+        saveDemo();
+        startRoomListeners();
         return;
       }
 
-      const text = messageInput.value.trim();
+      await updateDoc(doc(db, "users", uid), { warnings: increment(1) });
+      await addDoc(collection(db, "chatMessages"), warnMsg);
+    }
+
+    async function muteMember24h(uid) {
+      if (!isModOrAdmin(currentProfile) || !membersMap[uid] || membersMap[uid].role === "admin") return;
+      const target = membersMap[uid];
+      const mutedUntil = Date.now() + TWENTY_FOUR_HOURS_MS;
+      const muteMsg = {
+        id: "m_" + Date.now(),
+        authorId: currentAuthUser.uid,
+        authorName: "Moderáció",
+        authorRole: "moderator",
+        text: `🔇 ${target.name} 24 órára írási tiltást kapott.`,
+        type: "warning",
+        createdAt: Date.now()
+      };
+
+      if (!hasRealFirebase) {
+        demoState.users[uid].mutedUntil = mutedUntil;
+        demoState.messages.push(muteMsg);
+        saveDemo();
+        startRoomListeners();
+        return;
+      }
+
+      await updateDoc(doc(db, "users", uid), { mutedUntil });
+      await addDoc(collection(db, "chatMessages"), muteMsg);
+    }
+
+    async function unmuteMember(uid) {
+      if (!isModOrAdmin(currentProfile)) return;
+      if (!hasRealFirebase) {
+        demoState.users[uid].mutedUntil = null;
+        saveDemo();
+        startRoomListeners();
+        return;
+      }
+      await updateDoc(doc(db, "users", uid), { mutedUntil: null });
+    }
+
+    async function removeMessage(msgId) {
+      if (!isModOrAdmin(currentProfile)) return;
+      if (!hasRealFirebase) {
+        demoState.messages = demoState.messages.filter((m) => m.id !== msgId);
+        saveDemo();
+        startRoomListeners();
+        return;
+      }
+      await deleteDoc(doc(db, "chatMessages", msgId));
+    }
+
+    async function toggleModRole(uid) {
+      if (!isAdmin(currentProfile) || !membersMap[uid] || membersMap[uid].role === "admin") return;
+      const nextRole = membersMap[uid].role === "moderator" ? "member" : "moderator";
+      if (!hasRealFirebase) {
+        demoState.users[uid].role = nextRole;
+        saveDemo();
+        startRoomListeners();
+        return;
+      }
+      await updateDoc(doc(db, "users", uid), { role: nextRole });
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentAuthUser || !currentProfile || !roomEntered) return;
+      if (remainingMuteText(currentProfile.mutedUntil)) {
+        alert("24 órás írási tiltás alatt állsz.");
+        return;
+      }
+      const text = chatInput.value.trim();
       if (!text) return;
 
-      await addDoc(collection(db, "chatMessages"), {
+      const msgObj = {
+        id: "c_" + Date.now(),
         authorId: currentAuthUser.uid,
-        authorName: currentUserProfile.name,
-        authorRole: currentUserProfile.role || "member",
+        authorName: currentProfile.name,
+        authorRole: currentProfile.role || "member",
         text,
         type: "chat",
         createdAt: Date.now()
-      });
+      };
 
-      messageInput.value = "";
-    });
-
-    googleLoginBtn.addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        alert("Belépési hiba: " + err.message);
+      chatInput.value = "";
+      if (!hasRealFirebase) {
+        demoState.messages.push(msgObj);
+        saveDemo();
+        renderMessages(demoState.messages);
+        return;
       }
+      await addDoc(collection(db, "chatMessages"), msgObj);
     });
 
-    logoutBtn.addEventListener("click", async () => {
-      await signOut(auth);
+    enterChatBtn.addEventListener("click", () => {
+      if (!currentAuthUser) return;
+      roomEntered = true;
+      refreshRoomGate();
+      startRoomListeners();
     });
+
+    goToLoginBtn.addEventListener("click", () => switchView("feed"));
+    tabFeedBtn.addEventListener("click", () => switchView("feed"));
+    tabRoomBtn.addEventListener("click", () => switchView("dumaszoba"));
 
     themeSelect.addEventListener("change", (e) => {
       document.body.className = e.target.value;
@@ -860,40 +1104,182 @@
       btn.className = "emoji-btn";
       btn.textContent = em;
       btn.onclick = () => {
-        if (!messageInput.disabled) {
-          messageInput.value += em;
-          messageInput.focus();
+        if (!chatInput.disabled) {
+          chatInput.value += em;
+          chatInput.focus();
         }
       };
       emojiBar.appendChild(btn);
     });
 
-    setInterval(() => {
-      renderUsers();
-      renderInputLockState();
-    }, 30000);
-
-    onAuthStateChanged(auth, async (user) => {
-      currentAuthUser = user;
-      if (user) {
-        signedInUserLabel.textContent = user.displayName || user.email || "Tag";
-        logoutBtn.style.display = "inline-block";
-        authGate.style.display = "none";
-        mainGrid.classList.add("active");
-        currentUserProfile = await ensureUserDocument(user);
-        updateRoleUI();
-        renderInputLockState();
-        subscribeRealtimeData();
-      } else {
-        if (unsubscribeUsers) unsubscribeUsers();
-        if (unsubscribeMessages) unsubscribeMessages();
-        currentUserProfile = null;
-        signedInUserLabel.textContent = "Nincs bejelentkezve";
+    function renderSidebarUser() {
+      if (!currentAuthUser) {
+        sideUserName.textContent = "Vendég";
+        sideUserStatus.textContent = "Nincs bejelentkezve";
+        sideUserRoleWrap.innerHTML = "";
         logoutBtn.style.display = "none";
-        mainGrid.classList.remove("active");
-        authGate.style.display = "flex";
+        authCard.style.display = "block";
+        return;
+      }
+
+      const name = currentProfile?.name || currentAuthUser.displayName || currentAuthUser.email || "Tag";
+      sideUserName.textContent = name;
+      sideUserStatus.textContent = "Bejelentkezve a Velluna oldalra";
+      sideUserRoleWrap.innerHTML = roleBadge(currentProfile?.role || "member");
+      logoutBtn.style.display = "inline-block";
+      authCard.style.display = "none";
+    }
+
+    function renderPosts(list) {
+      postsList.innerHTML = "";
+      list.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "post-item";
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted);">
+            <strong style="color:var(--accent);">${escapeHtml(p.authorName)}</strong>
+            <span>${formatTime(p.createdAt)}</span>
+          </div>
+          <p style="margin-top:4px; font-size:0.92rem;">${escapeHtml(p.text)}</p>
+        `;
+        postsList.appendChild(div);
+      });
+    }
+
+    postForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentAuthUser) {
+        alert("Előbb lépj be a Velluna oldalra!");
+        return;
+      }
+      const text = postInput.value.trim();
+      if (!text) return;
+      const postObj = {
+        id: "p_" + Date.now(),
+        authorId: currentAuthUser.uid,
+        authorName: currentProfile?.name || currentAuthUser.displayName || "Tag",
+        text,
+        createdAt: Date.now()
+      };
+      postInput.value = "";
+
+      if (!hasRealFirebase) {
+        demoState.posts.unshift(postObj);
+        saveDemo();
+        renderPosts(demoState.posts);
+        return;
+      }
+      await addDoc(collection(db, "posts"), postObj);
+    });
+
+    async function syncUserSession(authUser) {
+      currentAuthUser = authUser;
+      roomEntered = false;
+      stopRoomListeners();
+
+      if (!authUser) {
+        currentProfile = null;
+        renderSidebarUser();
+        refreshRoomGate();
+        return;
+      }
+
+      if (!hasRealFirebase) {
+        currentProfile = demoState.users[authUser.uid] || {
+          uid: authUser.uid,
+          name: authUser.name || authUser.email,
+          role: "member",
+          warnings: 0,
+          mutedUntil: null
+        };
+        demoState.users[authUser.uid] = currentProfile;
+        saveDemo();
+        renderSidebarUser();
+        refreshRoomGate();
+        return;
+      }
+
+      const ref = doc(db, "users", authUser.uid);
+      const snap = await getDoc(ref);
+      const role = ADMIN_UIDS.includes(authUser.uid) ? "admin" : (snap.exists() ? (snap.data().role || "member") : "member");
+      const profile = {
+        uid: authUser.uid,
+        name: authUser.displayName || (snap.exists() ? snap.data().name : null) || authUser.email || "Tag",
+        role,
+        warnings: snap.exists() ? (snap.data().warnings || 0) : 0,
+        mutedUntil: snap.exists() ? (snap.data().mutedUntil || null) : null,
+        updatedAt: Date.now()
+      };
+      await setDoc(ref, profile, { merge: true });
+      currentProfile = profile;
+      renderSidebarUser();
+      refreshRoomGate();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = loginName.value.trim() || "Velluna Tag";
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value;
+
+      if (!hasRealFirebase) {
+        const uid = "u_" + btoa(email).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12);
+        const isFirstUser = Object.keys(demoState.users).length === 3;
+        const userObj = {
+          uid,
+          name,
+          email,
+          role: isFirstUser ? "admin" : "member",
+          warnings: 0,
+          mutedUntil: null
+        };
+        demoState.users[uid] = userObj;
+        demoState.currentUser = userObj;
+        saveDemo();
+        await syncUserSession(userObj);
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (name && cred.user.displayName !== name) {
+          await updateProfile(cred.user, { displayName: name });
+        }
+      } catch {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
       }
     });
+
+    logoutBtn.addEventListener("click", async () => {
+      if (!hasRealFirebase) {
+        demoState.currentUser = null;
+        saveDemo();
+        await syncUserSession(null);
+        return;
+      }
+      await signOut(auth);
+    });
+
+    setDailyHoroscope();
+
+    if (!hasRealFirebase) {
+      renderPosts(demoState.posts);
+      syncUserSession(demoState.currentUser);
+    } else {
+      const qPosts = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
+      unsubPosts = onSnapshot(qPosts, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        renderPosts(list);
+      });
+      onAuthStateChanged(auth, (u) => syncUserSession(u));
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "dumaszoba") {
+      switchView("dumaszoba");
+    }
   </script>
 </body>
 </html>
