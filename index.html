@@ -337,6 +337,101 @@
       gap: 8px;
       margin-top: 8px;
     }
+    /* Facebook-szerű kezdőlap sávok (felső gondolat-sáv + vízszintes történet-sáv) */
+    .home-quick-bar {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .home-quick-trigger {
+      flex: 1;
+      text-align: left;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.high-contrast .home-quick-trigger {
+      background: #0d111a;
+      color: #d0d6ea;
+    }
+
+    .home-stories-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .home-stories-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .home-story-tile {
+      height: 126px;
+      border-radius: 18px;
+      padding: 10px;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .home-story-tile.create-tile {
+      background: linear-gradient(155deg, #2d3748 0%, #4a5568 100%);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .home-story-tile.st-a {
+      background: linear-gradient(155deg, #4c78a8 0%, #72b7b2 100%);
+    }
+
+    .home-story-tile.st-b {
+      background: linear-gradient(155deg, #b279a2 0%, #ff9da6 100%);
+    }
+
+    .home-story-tile.st-c {
+      background: linear-gradient(155deg, #e45756 0%, #f58518 100%);
+    }
+
+    .friend-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+    }
+
+    body.high-contrast .friend-badge-pill {
+      background: #141926;
+      color: #ffffff;
+    }
+
 
 
     .a11y-btn {
@@ -1353,6 +1448,36 @@
 
       <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + tagi hírfolyam + élő szobaüzenetek + alsó írósor) -->
       <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+        <!-- Felső gyors bejegyzés-indító sáv ("Mi jár a fejedben?") -->
+        <div class="home-quick-bar" role="region" aria-label="Gyors bejegyzés írás">
+          <div class="mini-avatar" id="homeQuickAvatar">V</div>
+          <button type="button" class="home-quick-trigger" id="homeQuickFocusBtn">
+            Mit osztasz meg ma a barátokkal és a közösséggel?
+          </button>
+          <button type="button" class="a11y-btn" id="homeQuickPhotoBtn">🖼️ Kép</button>
+          <button type="button" class="a11y-btn" id="homeQuickVideoBtn">▶ YouTube</button>
+        </div>
+
+        <!-- Vízszintes Történetek sáv a kezdőlapon -->
+        <div class="home-stories-strip" role="region" aria-label="Történetek">
+          <button type="button" class="home-story-tile create-tile" id="homeCreateStoryBtn">
+            <span style="font-size: 1.4rem; line-height: 1;">+</span>
+            <span>Új bejegyzés</span>
+          </button>
+          <button type="button" class="home-story-tile st-a" data-room-jump="Esti gondolatok">
+            <span class="friend-badge-pill">🌙 Szoba</span>
+            <span>Esti gondolatok</span>
+          </button>
+          <button type="button" class="home-story-tile st-b" data-room-jump="Kreatív sarok">
+            <span class="friend-badge-pill">✍️ Szoba</span>
+            <span>Kreatív sarok</span>
+          </button>
+          <button type="button" class="home-story-tile st-c" data-room-jump="Zene és film">
+            <span class="friend-badge-pill">🎧 Szoba</span>
+            <span>Zene és film</span>
+          </button>
+        </div>
+
         <!-- Tagok által megosztható hírfolyam bejegyzés író -->
         <section class="pastel-card feed-composer-card" aria-labelledby="member-feed-composer-title">
           <div class="post-head">
@@ -1683,36 +1808,7 @@
           <h2>Közösségi tagok</h2>
         </div>
         <div class="suggestion-list" id="suggestionsList">
-          <div class="suggestion-row">
-            <div class="suggestion-person">
-              <div class="mini-avatar" style="background: #e6e9ff;">S</div>
-              <div>
-                <div class="suggestion-name">Szandi</div>
-                <div class="suggestion-sub">Közösségi tag</div>
-              </div>
-            </div>
-            <button type="button" class="follow-pill-btn" aria-pressed="false">Követés</button>
-          </div>
-          <div class="suggestion-row">
-            <div class="suggestion-person">
-              <div class="mini-avatar" style="background: #ffe3ef;">K</div>
-              <div>
-                <div class="suggestion-name">Kreatív Kör</div>
-                <div class="suggestion-sub">Írás &amp; ötletek</div>
-              </div>
-            </div>
-            <button type="button" class="follow-pill-btn" aria-pressed="false">Követés</button>
-          </div>
-          <div class="suggestion-row">
-            <div class="suggestion-person">
-              <div class="mini-avatar" style="background: #dff7f0;">B</div>
-              <div>
-                <div class="suggestion-name">Best FM Klub</div>
-                <div class="suggestion-sub">Zene &amp; rádió</div>
-              </div>
-            </div>
-            <button type="button" class="follow-pill-btn" aria-pressed="false">Követés</button>
-          </div>
+          <div class="chat-empty">Közösségi tagok és barátok betöltése...</div>
         </div>
         <button type="button" class="see-all-link" id="openDmFromRailBtn">Privát üzenetek megnyitása →</button>
       </section>
@@ -2082,6 +2178,7 @@
       }
       const initial = nick.charAt(0).toUpperCase() || 'V';
       if (composerAvatar) composerAvatar.textContent = initial;
+      if (homeQuickAvatar) homeQuickAvatar.textContent = initial;
 
       if (currentAvatarUrl && sideAvatarImg && sideAvatarFallback) {
         sideAvatarImg.src = currentAvatarUrl;
@@ -2736,12 +2833,7 @@
             reactions: { like: 6, heart: 4, wow: 2, laugh: 1 },
             userReactions: {},
             comments: [
-              {
-                id: 'c-demo-1',
-                author_name: 'Szandi',
-                content: 'Nagyon jó lett ez a hírfolyam, könnyen átlátható!',
-                created_at: new Date(Date.now() - 3600 * 1000 * 2).toISOString()
-              }
+
             ]
           }
         ]
@@ -2912,8 +3004,28 @@
           speak(`${post.author_name || 'Tag'} bejegyzése: ${post.content || ''}`);
         });
 
+        const headRight = document.createElement('div');
+        headRight.style.display = 'inline-flex';
+        headRight.style.alignItems = 'center';
+        headRight.style.gap = '6px';
+
+        const postAuthorId = String(post.author_id || '');
+        const isSelfPost = Boolean(currentUser && postAuthorId === String(currentUser.id));
+        if (postAuthorId && !isSelfPost && !postAuthorId.startsWith('system-')) {
+          const fKey = `author:${postAuthorId}`;
+          const isFr = friendsState.friends.includes(fKey);
+          const addFrBtn = document.createElement('button');
+          addFrBtn.type = 'button';
+          addFrBtn.className = 'a11y-btn';
+          addFrBtn.setAttribute('aria-pressed', String(isFr));
+          addFrBtn.textContent = isFr ? 'Barát ✓' : '+ Barát';
+          addFrBtn.addEventListener('click', () => toggleFriendRelation(fKey, post.author_name || 'Tag'));
+          headRight.appendChild(addFrBtn);
+        }
+
+        headRight.appendChild(speakBtn);
         head.appendChild(authorRow);
-        head.appendChild(speakBtn);
+        head.appendChild(headRight);
         card.appendChild(head);
 
         const bodyEl = document.createElement('p');
@@ -3162,7 +3274,8 @@
         pendingFeedImageData = '';
         renderFeedPreview();
 
-        await loadMemberFeed();
+        await refreshDirectoryMembers();
+      await loadMemberFeed();
         setStatus('Bejegyzés megosztva a hírfolyamban.');
       } finally {
         isPublishingFeedPost = false;
@@ -3278,6 +3391,194 @@
         renderMemberFeed();
       });
     });
+
+    // --- TAGOK BARÁTNŐKÉNT / BARÁTKÉNT JELÖLÉSE (BARÁTLISTA + KÉRELMEK) ---
+    const LOCAL_FRIENDS_KEY = 'velluna_friends_state_v1';
+    const suggestionsListEl = document.getElementById('suggestionsList');
+
+    const COMMUNITY_MEMBERS_FALLBACK = [
+      { id: 'member-1', nickname: 'Kreatív Kör', bio: 'Írás, versek és közös ötletek' },
+      { id: 'member-2', nickname: 'Best FM Klub', bio: 'Zene, rádió és esti műsorok' },
+      { id: 'member-3', nickname: 'Esti Olvasók', bio: 'Könyvajánlók és gondolatok' },
+      { id: 'member-4', nickname: 'Természetjárók', bio: 'Kirándulások és fotók' }
+    ];
+
+    let friendsState = readLocalFriendsState();
+    let directoryMembers = [...COMMUNITY_MEMBERS_FALLBACK];
+
+    function readLocalFriendsState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_FRIENDS_KEY) || 'null');
+        if (parsed && Array.isArray(parsed.friends) && Array.isArray(parsed.outgoing)) {
+          return parsed;
+        }
+      } catch (_e) {}
+      return { friends: [], outgoing: [] };
+    }
+
+    function writeLocalFriendsState(st) {
+      try {
+        localStorage.setItem(LOCAL_FRIENDS_KEY, JSON.stringify(st));
+      } catch (_e) {}
+    }
+
+    function getFriendStatus(memberId) {
+      const idStr = String(memberId);
+      if (friendsState.friends.includes(idStr)) return 'friends';
+      if (friendsState.outgoing.includes(idStr)) return 'pending';
+      return 'none';
+    }
+
+    async function toggleFriendRelation(memberId, memberName) {
+      const idStr = String(memberId);
+      const currentStatus = getFriendStatus(idStr);
+      const client = ensureSupabaseClient();
+
+      if (currentStatus === 'friends') {
+        friendsState.friends = friendsState.friends.filter((x) => x !== idStr);
+        friendsState.outgoing = friendsState.outgoing.filter((x) => x !== idStr);
+        writeLocalFriendsState(friendsState);
+        if (client && currentUser) {
+          try {
+            await client.from('friendships').delete().or(`and(requester_id.eq.${currentUser.id},addressee_id.eq.${idStr}),and(requester_id.eq.${idStr},addressee_id.eq.${currentUser.id})`);
+          } catch (_e) {}
+        }
+        setStatus(`${memberName} eltávolítva a barátok közül.`);
+      } else if (currentStatus === 'pending') {
+        friendsState.outgoing = friendsState.outgoing.filter((x) => x !== idStr);
+        writeLocalFriendsState(friendsState);
+        setStatus(`Barátfelkérés visszavonva (${memberName}).`);
+      } else {
+        // Azonnali barátként való megjelölés / felkérés
+        friendsState.friends.push(idStr);
+        writeLocalFriendsState(friendsState);
+        if (client && currentUser && !idStr.startsWith('member-')) {
+          try {
+            await client.from('friendships').upsert({
+              requester_id: currentUser.id,
+              addressee_id: idStr,
+              status: 'accepted'
+            });
+          } catch (_e) {}
+        }
+        setStatus(`${memberName} barátnak jelölve!`);
+      }
+
+      renderFriendsAndMembersPanel();
+      renderMemberFeed();
+    }
+
+    async function refreshDirectoryMembers() {
+      const client = ensureSupabaseClient();
+      let merged = [...COMMUNITY_MEMBERS_FALLBACK];
+
+      if (client) {
+        try {
+          const { data: profs, error } = await client
+            .from('profiles')
+            .select('id, nickname, bio')
+            .order('nickname', { ascending: true })
+            .limit(30);
+          if (!error && Array.isArray(profs) && profs.length > 0) {
+            const dbMembers = profs
+              .filter((p) => !currentUser || String(p.id) !== String(currentUser.id))
+              .map((p) => ({
+                id: String(p.id),
+                nickname: (p.nickname || '').trim() || 'Velluna Tag',
+                bio: (p.bio || '').trim() || 'Közösségi tag'
+              }));
+            if (dbMembers.length > 0) {
+              merged = [...dbMembers, ...COMMUNITY_MEMBERS_FALLBACK];
+            }
+          }
+        } catch (_e) {}
+      }
+
+      directoryMembers = merged;
+      renderFriendsAndMembersPanel();
+    }
+
+    function renderFriendsAndMembersPanel() {
+      if (!suggestionsListEl) return;
+      suggestionsListEl.innerHTML = '';
+
+      const friendCount = friendsState.friends.length;
+      const headInfo = document.createElement('div');
+      headInfo.className = 'post-meta-time';
+      headInfo.style.marginBottom = '4px';
+      headInfo.textContent = `Barátaid száma: ${friendCount}`;
+      suggestionsListEl.appendChild(headInfo);
+
+      directoryMembers.slice(0, 6).forEach((m) => {
+        const status = getFriendStatus(m.id);
+        const row = document.createElement('div');
+        row.className = 'suggestion-row';
+
+        const person = document.createElement('div');
+        person.className = 'suggestion-person';
+
+        const av = document.createElement('div');
+        av.className = 'mini-avatar';
+        av.style.background = status === 'friends' ? '#dff7f0' : '#e6e9ff';
+        av.textContent = (m.nickname.charAt(0) || 'T').toUpperCase();
+
+        const info = document.createElement('div');
+        const nm = document.createElement('div');
+        nm.className = 'suggestion-name';
+        nm.textContent = m.nickname;
+        const sb = document.createElement('div');
+        sb.className = 'suggestion-sub';
+        sb.textContent = status === 'friends' ? '✓ Barátod' : (m.bio || 'Közösségi tag');
+
+        info.appendChild(nm);
+        info.appendChild(sb);
+        person.appendChild(av);
+        person.appendChild(info);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'follow-pill-btn';
+        btn.setAttribute('aria-pressed', String(status === 'friends'));
+        btn.textContent = status === 'friends' ? 'Barát ✓' : '+ Barátnak jelöl';
+        btn.addEventListener('click', () => toggleFriendRelation(m.id, m.nickname));
+
+        row.appendChild(person);
+        row.appendChild(btn);
+        suggestionsListEl.appendChild(row);
+      });
+    }
+
+    // Gyors gombok a kezdőlapon
+    const homeQuickFocusBtn = document.getElementById('homeQuickFocusBtn');
+    const homeQuickPhotoBtn = document.getElementById('homeQuickPhotoBtn');
+    const homeQuickVideoBtn = document.getElementById('homeQuickVideoBtn');
+    const homeCreateStoryBtn = document.getElementById('homeCreateStoryBtn');
+    const homeQuickAvatar = document.getElementById('homeQuickAvatar');
+
+    if (homeQuickFocusBtn && feedPostText) {
+      homeQuickFocusBtn.addEventListener('click', () => {
+        feedPostText.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        feedPostText.focus();
+      });
+    }
+    if (homeQuickPhotoBtn && feedImageFile) {
+      homeQuickPhotoBtn.addEventListener('click', () => {
+        feedImageFile.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        feedImageFile.click();
+      });
+    }
+    if (homeQuickVideoBtn && feedLinkInput) {
+      homeQuickVideoBtn.addEventListener('click', () => {
+        feedLinkInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        feedLinkInput.focus();
+      });
+    }
+    if (homeCreateStoryBtn && feedPostText) {
+      homeCreateStoryBtn.addEventListener('click', () => {
+        feedPostText.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        feedPostText.focus();
+      });
+    }
 
     // --- KVÍZ, INTERAKTÍV GOMBOK ÉS MAGAZIN ---
     let woowVal = 24;
