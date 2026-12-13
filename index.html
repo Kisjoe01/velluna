@@ -3214,6 +3214,33 @@
       });
     }
 
+    function isNotNullError(err, colName) {
+      const msg = String(err?.message || '').toLowerCase();
+      return String(err?.code || '') === '23502' && msg.includes(String(colName || '').toLowerCase());
+    }
+
+    function isUnknownColumnError(err, colName) {
+      const msg = String(err?.message || '').toLowerCase();
+      return msg.includes(String(colName || '').toLowerCase()) && !msg.includes('not-null') && !msg.includes('null value');
+    }
+
+    async function insertRoomMessageSmart(client, basePayload, fallbackFields) {
+      let payload = { ...basePayload };
+      let res = await client.from('room_messages').insert(payload);
+      for (const field of fallbackFields) {
+        if (!res.error) break;
+        if (field.mode === 'drop_if_unknown' && isUnknownColumnError(res.error, field.col)) {
+          const { [field.col]: _removed, ...rest } = payload;
+          payload = rest;
+          res = await client.from('room_messages').insert(payload);
+        } else if (field.mode === 'alias_if_notnull' && isNotNullError(res.error, field.col)) {
+          payload[field.col] = field.value;
+          res = await client.from('room_messages').insert(payload);
+        }
+      }
+      return res;
+    }
+
     async function submitChatMessage() {
       if (!currentUser) return setStatus('Üzenet küldéséhez jelentkezz be.');
       const client = ensureSupabaseClient();
@@ -3229,30 +3256,23 @@
       if (sendChatBtn) sendChatBtn.disabled = true;
       try {
         const nick = getDisplayNickname();
-        let payload = {
+        const basePayload = {
           room: targetRoom,
           room_name: targetRoom,
           nickname: nick,
           author_nick: nick,
           content,
+          message_text: content,
           user_id: currentUser.id
         };
-        let { error } = await client.from('room_messages').insert(payload);
-        if (error && String(error.message || '').includes('room_name') && !String(error.message || '').includes('not-null')) {
-          const { room_name, ...rest } = payload;
-          payload = rest;
-          ({ error } = await client.from('room_messages').insert(payload));
-        }
-        if (error && String(error.message || '').includes('author_nick')) {
-          const { author_nick, ...rest } = payload;
-          payload = rest;
-          ({ error } = await client.from('room_messages').insert(payload));
-        }
-        if (error && String(error.message || '').includes('nickname')) {
-          const { nickname, ...rest } = payload;
-          payload = rest;
-          ({ error } = await client.from('room_messages').insert(payload));
-        }
+        const { error } = await insertRoomMessageSmart(client, basePayload, [
+          { mode: 'drop_if_unknown', col: 'room_name' },
+          { mode: 'drop_if_unknown', col: 'author_nick' },
+          { mode: 'drop_if_unknown', col: 'nickname' },
+          { mode: 'drop_if_unknown', col: 'message_text' },
+          { mode: 'alias_if_notnull', col: 'message_text', value: content },
+          { mode: 'alias_if_notnull', col: 'room_name', value: targetRoom }
+        ]);
         if (error) throw error;
         if (chatMessageInput) chatMessageInput.value = '';
         await loadRoomMessages();
