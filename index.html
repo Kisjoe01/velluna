@@ -3970,6 +3970,75 @@
 
     renderDailyColumnsAndHoroscope();
 
+    // --- ÉLŐ LIVE CHAT (REALTIME + AUTOMATIKUS FRISSÍTÉS + JELZÉS) ---
+    let roomRealtimeChannel = null;
+    let roomPollInterval = null;
+    let unreadRoomCount = 0;
+
+    function updateRoomTabBadge() {
+      const feedTab = document.getElementById('tab-feed');
+      if (!feedTab) return;
+      let badge = feedTab.querySelector('.live-chat-badge');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'nav-badge live-chat-badge';
+        badge.style.marginLeft = '6px';
+        feedTab.appendChild(badge);
+      }
+      badge.textContent = unreadRoomCount > 0 ? String(unreadRoomCount) : 'LIVE';
+    }
+
+    function subscribeLiveRoomMessages() {
+      const client = ensureSupabaseClient();
+      if (!client) return;
+      try {
+        if (roomRealtimeChannel) {
+          client.removeChannel(roomRealtimeChannel);
+          roomRealtimeChannel = null;
+        }
+        roomRealtimeChannel = client
+          .channel('velluna-live-room-messages')
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'room_messages' },
+            async (payload) => {
+              const row = payload?.new || null;
+              const matchesRoom = !row || activeRoom === 'Összes' || normalizeRoom(row.room) === activeRoom;
+              if (matchesRoom) {
+                await loadRoomMessages();
+              } else {
+                unreadRoomCount += 1;
+                updateRoomTabBadge();
+                if (!currentUser || (row && row.user_id !== currentUser.id)) {
+                  playChime();
+                }
+              }
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              updateRoomTabBadge();
+            }
+          });
+      } catch (_e) {}
+
+      if (!roomPollInterval) {
+        roomPollInterval = setInterval(() => {
+          loadRoomMessages().catch(() => {});
+        }, 4000);
+      }
+    }
+
+    const origSelectRoom = selectRoom;
+    selectRoom = function(roomName) {
+      unreadRoomCount = 0;
+      updateRoomTabBadge();
+      origSelectRoom(roomName);
+    };
+
+    subscribeLiveRoomMessages();
+    updateRoomTabBadge();
+
     (async () => {
       const client = ensureSupabaseClient();
       await syncChatRoomsFromDb();
