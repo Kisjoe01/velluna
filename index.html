@@ -1704,6 +1704,9 @@
           <span class="nav-item-left"><span>✉️</span><span>Üzenetek</span></span>
           <span class="nav-badge" id="dmBadgeCount">0</span>
         </button>
+        <button type="button" class="nav-item-btn" id="sideOpenDumaNewTabBtn" title="Dumaszoba megnyitása új böngészőlapon">
+          <span class="nav-item-left"><span>🗗</span><span>Dumaszoba új lapon</span></span>
+        </button>
         <button type="button" class="nav-item-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">
           <span class="nav-item-left"><span>💬</span><span>Kvíz és szobák</span></span>
         </button>
@@ -1924,7 +1927,10 @@
               <h2 id="dumaszoba-heading" style="font-size: 1.12rem; font-weight: 800;">💬 Dumaszoba – <span id="activeRoomLabel">Esti gondolatok</span></h2>
               <div class="post-meta-time">Társalgás, célzott üzenet, sablonok, smile-ok és élő jelenlét</div>
             </div>
-            <button type="button" class="a11y-btn" id="refreshChatBtn">🔄 Frissítés</button>
+            <div class="btn-row">
+              <button type="button" class="a11y-btn" id="openDumaNewTabBtn" title="Dumaszoba megnyitása külön böngészőlapon">🗗 Új lapon</button>
+              <button type="button" class="a11y-btn" id="refreshChatBtn">🔄 Frissítés</button>
+            </div>
           </div>
 
           <div class="rooms-pills" id="roomsBar" role="group" aria-label="Beszélgetőszobák">
@@ -3564,7 +3570,12 @@
     function readLocalFeedStore() {
       try {
         const parsed = JSON.parse(localStorage.getItem(LOCAL_FEED_STORAGE_KEY) || 'null');
-        if (parsed && Array.isArray(parsed.posts)) return parsed;
+        if (parsed && Array.isArray(parsed.posts)) {
+          return {
+            ...parsed,
+            posts: parsed.posts.filter((p) => !String(p?.id || '').startsWith('demo-'))
+          };
+        }
       } catch (_e) {}
       return {
         posts: []
@@ -3878,7 +3889,7 @@
     async function loadMemberFeed() {
       const client = ensureSupabaseClient();
       const localStore = readLocalFeedStore();
-      let combinedPosts = (localStore.posts || []).filter((p) => String(p.id) !== 'demo-1');
+      let combinedPosts = [...(localStore.posts || [])];
 
       if (client) {
         try {
@@ -4127,15 +4138,8 @@
     const LOCAL_FRIENDS_KEY = 'velluna_friends_state_v1';
     const suggestionsListEl = document.getElementById('suggestionsList');
 
-    const COMMUNITY_MEMBERS_FALLBACK = [
-      { id: 'member-1', nickname: 'Kreatív Kör', bio: 'Írás, versek és közös ötletek' },
-      { id: 'member-2', nickname: 'Best FM Klub', bio: 'Zene, rádió és esti műsorok' },
-      { id: 'member-3', nickname: 'Esti Olvasók', bio: 'Könyvajánlók és gondolatok' },
-      { id: 'member-4', nickname: 'Természetjárók', bio: 'Kirándulások és fotók' }
-    ];
-
     let friendsState = readLocalFriendsState();
-    let directoryMembers = [...COMMUNITY_MEMBERS_FALLBACK];
+    let directoryMembers = [];
 
     function readLocalFriendsState() {
       try {
@@ -4201,7 +4205,7 @@
 
     async function refreshDirectoryMembers() {
       const client = ensureSupabaseClient();
-      let merged = [...COMMUNITY_MEMBERS_FALLBACK];
+      let merged = [];
 
       if (client) {
         try {
@@ -4211,16 +4215,13 @@
             .order('nickname', { ascending: true })
             .limit(30);
           if (!error && Array.isArray(profs) && profs.length > 0) {
-            const dbMembers = profs
+            merged = profs
               .filter((p) => !currentUser || String(p.id) !== String(currentUser.id))
               .map((p) => ({
                 id: String(p.id),
                 nickname: (p.nickname || '').trim() || 'Velluna Tag',
                 bio: (p.bio || '').trim() || 'Közösségi tag'
               }));
-            if (dbMembers.length > 0) {
-              merged = [...dbMembers, ...COMMUNITY_MEMBERS_FALLBACK];
-            }
           }
         } catch (_e) {}
       }
@@ -4738,6 +4739,79 @@
     subscribeDumaPresence();
     renderDumaUsersPanel();
     updateRoomTabBadge();
+
+
+    // --- DUMASZOBA MEGNYITÁSA KÜLÖN ÚJ LAPON (?duma=1&room=...) ---
+    const openDumaNewTabBtn = document.getElementById('openDumaNewTabBtn');
+    function openDumaInNewTab() {
+      const roomParam = encodeURIComponent(activeRoom || 'Esti gondolatok');
+      const url = new URL(window.location.href);
+      url.searchParams.set('duma', '1');
+      url.searchParams.set('room', activeRoom || 'Esti gondolatok');
+      const win = window.open(url.toString(), '_blank', 'noopener');
+      if (!win) {
+        setStatus(`Új lap megnyitva vagy engedélyezd a felugró ablakokat: ${roomParam}`);
+      } else {
+        setStatus(`Dumaszoba (${activeRoom}) megnyitva új lapon.`);
+      }
+    }
+
+    const sideOpenDumaNewTabBtn = document.getElementById('sideOpenDumaNewTabBtn');
+    if (openDumaNewTabBtn) {
+      openDumaNewTabBtn.addEventListener('click', openDumaInNewTab);
+    }
+    if (sideOpenDumaNewTabBtn) {
+      sideOpenDumaNewTabBtn.addEventListener('click', openDumaInNewTab);
+    }
+
+    function applyStandaloneDumaModeIfRequested() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('duma') !== '1') return;
+
+      const requestedRoom = params.get('room');
+      if (requestedRoom) {
+        selectRoom(requestedRoom);
+      }
+
+      document.querySelectorAll('.right-rail, .a11y-corner-wrap, .feed-topbar, .status-strip, .home-quick-bar, .home-stories-strip, .feed-composer-card, [aria-labelledby="member-feed-stream-title"], #memberFeedStream, [aria-labelledby="hero-welcome-title"], [aria-labelledby="mag-feed-heading"]').forEach((el) => {
+        if (el) el.style.display = 'none';
+      });
+
+      const appShell = document.querySelector('.app-shell');
+      if (appShell) {
+        appShell.style.gridTemplateColumns = '245px minmax(0, 1fr)';
+        appShell.style.maxWidth = '1180px';
+        appShell.style.padding = '24px';
+      }
+      if (sideOpenDumaNewTabBtn) {
+        sideOpenDumaNewTabBtn.innerHTML = '<span class="nav-item-left"><span>↩</span><span>Teljes oldal</span></span>';
+        sideOpenDumaNewTabBtn.title = 'Visszatérés a teljes Velluna oldalra';
+        sideOpenDumaNewTabBtn.onclick = () => {
+          const backUrl = new URL(window.location.href);
+          backUrl.searchParams.delete('duma');
+          backUrl.searchParams.delete('room');
+          window.location.href = backUrl.toString();
+        };
+      }
+
+      const dumaPanel = document.getElementById('dumaszoba-panel');
+      if (dumaPanel) {
+        dumaPanel.style.marginBottom = '0';
+      }
+
+      if (openDumaNewTabBtn) {
+        openDumaNewTabBtn.textContent = '↩ Teljes oldal';
+        openDumaNewTabBtn.title = 'Visszatérés a teljes Velluna oldalra';
+        openDumaNewTabBtn.onclick = () => {
+          const backUrl = new URL(window.location.href);
+          backUrl.searchParams.delete('duma');
+          backUrl.searchParams.delete('room');
+          window.location.href = backUrl.toString();
+        };
+      }
+    }
+
+    applyStandaloneDumaModeIfRequested();
 
     (async () => {
       const client = ensureSupabaseClient();
