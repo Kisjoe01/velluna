@@ -1428,6 +1428,214 @@
       background: #090c14;
     }
 
+
+    /* HotDog-stílusú Dumaszoba elrendezés */
+    .duma-grid-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 210px;
+      gap: 12px;
+      margin-bottom: 10px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .duma-grid-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .duma-log-box {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    body.high-contrast .duma-log-box {
+      background: #090c14;
+    }
+
+    .duma-log-box.theme-mint {
+      background: #eef9f2;
+    }
+
+    .duma-log-box.theme-rose {
+      background: #fff1f5;
+    }
+
+    .duma-log-box.theme-sky {
+      background: #eff7ff;
+    }
+
+    .duma-msg-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .duma-msg-row.is-system {
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .duma-msg-row.is-whisper {
+      background: rgba(156, 114, 245, 0.14);
+    }
+
+    .duma-msg-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .duma-msg-nick {
+      font-weight: 800;
+      color: #2563eb;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .duma-msg-nick.is-self {
+      color: #0f766e;
+    }
+
+    .duma-msg-target {
+      font-weight: 700;
+      color: #7c3aed;
+      margin: 0 3px;
+    }
+
+    .duma-msg-time {
+      color: #8c93a6;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .duma-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .duma-users-box,
+    .duma-cam-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    body.high-contrast .duma-users-box,
+    body.high-contrast .duma-cam-box {
+      background: #0d111a;
+    }
+
+    .duma-box-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .duma-user-list {
+      max-height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .duma-user-item {
+      background: transparent;
+      border: none;
+      text-align: left;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      padding: 3px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .duma-user-item:hover,
+    .duma-user-item[aria-pressed="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
+    }
+
+    .duma-toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .duma-mini-btn {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    body.high-contrast .duma-mini-btn {
+      background: #141926;
+      color: #ffffff;
+    }
+
+    .duma-popover {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      z-index: 90;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 12px 28px rgba(24, 26, 32, 0.18);
+      min-width: 220px;
+      max-width: 320px;
+    }
+
+    body.high-contrast .duma-popover {
+      background: #0b0e17;
+      color: #ffffff;
+    }
+
+    .duma-popover[hidden] {
+      display: none;
+    }
+
+    .duma-composer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -1709,15 +1917,16 @@
           </div>
         </section>
 
-        <!-- Élő dumaszoba panel -->
+        <!-- Élő Dumaszoba (HotDog-stílusú Live Chat) -->
         <section class="pastel-card cream" id="dumaszoba-panel" aria-labelledby="dumaszoba-heading">
-          <div class="daily-column-head" style="margin-bottom: 10px;">
+          <div class="daily-column-head" style="margin-bottom: 8px;">
             <div>
               <h2 id="dumaszoba-heading" style="font-size: 1.12rem; font-weight: 800;">💬 Dumaszoba – <span id="activeRoomLabel">Esti gondolatok</span></h2>
-              <div class="post-meta-time">Élő közösségi beszélgetés hangjelzéssel és felolvasással</div>
+              <div class="post-meta-time">Társalgás, célzott üzenet, sablonok, smile-ok és élő jelenlét</div>
             </div>
-            <button type="button" class="a11y-btn" id="refreshChatBtn">🔄 Szoba frissítése</button>
+            <button type="button" class="a11y-btn" id="refreshChatBtn">🔄 Frissítés</button>
           </div>
+
           <div class="rooms-pills" id="roomsBar" role="group" aria-label="Beszélgetőszobák">
             <button type="button" class="room-pill-btn" data-room="Esti gondolatok" aria-pressed="true">🌙 Esti gondolatok</button>
             <button type="button" class="room-pill-btn" data-room="Kreatív sarok" aria-pressed="false">✍️ Kreatív sarok</button>
@@ -1725,35 +1934,127 @@
             <button type="button" class="room-pill-btn" data-room="Közösségi beszélgetés" aria-pressed="false">💬 Közösségi beszélgetés</button>
             <button type="button" class="room-pill-btn" data-room="Összes" aria-pressed="false">🌐 Összes</button>
           </div>
-          <div class="chat-log-box" id="chatStream" role="log" aria-live="polite">
-            <div class="chat-empty">Üzenetek betöltése...</div>
-          </div>
-        </section>
 
-        <!-- Alsó "Share something" sáv (mintakép alján) -->
-        <form class="composer-dock" id="chatForm">
-          <div class="composer-top">
-            <div class="mini-avatar" id="composerAvatar">V</div>
-            <div class="composer-input-wrap">
-              <label for="chatMessageInput" class="skip-link">Üzenet írása a szobába</label>
-              <input type="text" id="chatMessageInput" maxlength="600" placeholder="Írj valamit a szobába..." required />
+          <div class="duma-grid-wrap">
+            <div class="duma-log-box" id="chatStream" role="log" aria-live="polite">
+              <div class="chat-empty">Üzenetek betöltése...</div>
             </div>
+
+            <aside class="duma-side-col" aria-label="Szoba résztvevői és kamera">
+              <div class="duma-users-box">
+                <div class="duma-box-title">Felhasználók (<span id="dumaUsersCount">1</span>)</div>
+                <div class="duma-user-list" id="dumaUsersList"></div>
+              </div>
+              <div class="duma-cam-box">
+                <div class="duma-box-title">Webkamerám</div>
+                <video id="dumaCamVideo" autoplay playsinline muted style="display:none; width:100%; border-radius:8px; margin-bottom:6px; background:#000;"></video>
+                <button type="button" class="duma-mini-btn" style="width:100%; justify-content:center;" id="dumaCamToggleBtn" aria-pressed="false">📷 Webkamera bekapcsolása</button>
+              </div>
+            </aside>
           </div>
-          <div class="composer-bottom">
-            <div class="composer-tools">
-              <label for="chatRoomSelect" class="skip-link">Cél szoba</label>
-              <select id="chatRoomSelect" class="field-select" style="width: auto; padding: 5px 10px; font-size: 0.82rem; border-radius: 999px;">
-                <option value="Esti gondolatok">🌙 Esti gondolatok</option>
-                <option value="Kreatív sarok">✍️ Kreatív sarok</option>
-                <option value="Zene és film">🎧 Zene és film</option>
-                <option value="Közösségi beszélgetés">💬 Közösségi beszélgetés</option>
+
+          <form id="chatForm">
+            <div class="duma-toolbar-strip">
+              <span class="mini-avatar" id="composerAvatar" style="width:28px; height:28px; font-size:0.78rem;">V</span>
+              <select id="dumaTargetSelect" class="field-select" style="width:auto; padding:4px 8px; font-size:0.78rem; border-radius:10px;" aria-label="Üzenet címzettje">
+                <option value="Mindenkinek">Mindenkinek</option>
               </select>
-              <button type="button" class="tool-chip-btn" id="insertSmileBtn">😊 Hangulatjel</button>
-              <button type="button" class="tool-chip-btn" id="speakLastChatBtn">🔊 Felolvasás</button>
+              <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; font-weight:700; cursor:pointer; padding:3px 7px; border-radius:9px; background:rgba(255,255,255,0.75);">
+                <input type="checkbox" id="dumaWhisperToggle" />
+                <span>🔒 Suttog</span>
+              </label>
+              <select id="chatRoomSelect" class="field-select" style="width:auto; padding:4px 8px; font-size:0.78rem; border-radius:10px;" aria-label="Cél szoba">
+                <option value="Esti gondolatok">Esti gondolatok</option>
+                <option value="Kreatív sarok">Kreatív sarok</option>
+                <option value="Zene és film">Zene és film</option>
+                <option value="Közösségi beszélgetés">Közösségi beszélgetés</option>
+              </select>
+
+              <button type="button" class="duma-mini-btn" id="dumaTemplateBtn" aria-expanded="false" aria-controls="dumaTemplatePop">📝 Sablon</button>
+              <button type="button" class="duma-mini-btn" id="insertSmileBtn" aria-expanded="false" aria-controls="dumaSmilePop">😊 Smile</button>
+              <button type="button" class="duma-mini-btn" id="dumaColorBtn" aria-expanded="false" aria-controls="dumaColorPop">🎨 Szín / Háttér</button>
+              <button type="button" class="duma-mini-btn" id="dumaSoundModeBtn" aria-expanded="false" aria-controls="dumaSoundPop">🔊 Hang</button>
+              <button type="button" class="duma-mini-btn" id="speakLastChatBtn">🗣 Felolvas</button>
+
+              <!-- Sablon popover -->
+              <div class="duma-popover" id="dumaTemplatePop" hidden>
+                <div class="duma-box-title">Gyors sablonüzenetek</div>
+                <div style="display:grid; gap:5px;">
+                  <button type="button" class="duma-mini-btn" data-tpl="Sziasztok! Mizujs a szobában?">Sziasztok! Mizujs a szobában?</button>
+                  <button type="button" class="duma-mini-btn" data-tpl="Jó estét mindenkinek! 🌙">Jó estét mindenkinek! 🌙</button>
+                  <button type="button" class="duma-mini-btn" data-tpl="Milyen zenét hallgattok most? 🎧">Milyen zenét hallgattok most? 🎧</button>
+                  <button type="button" class="duma-mini-btn" data-tpl="Mit olvastok vagy néztek mostanában?">Mit olvastok vagy néztek mostanában?</button>
+                  <button type="button" class="duma-mini-btn" data-tpl="Örülök, hogy összefutottunk itt! ✨">Örülök, hogy összefutottunk itt! ✨</button>
+                  <button type="button" class="duma-mini-btn" data-tpl="Köszi a beszélgetést, sziasztok! 👋">Köszi a beszélgetést, sziasztok! 👋</button>
+                </div>
+              </div>
+
+              <!-- Smile popover -->
+              <div class="duma-popover" id="dumaSmilePop" hidden>
+                <div class="duma-box-title">Smile kiválasztása</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; font-size:1.1rem;">
+                  <button type="button" class="duma-mini-btn" data-emoji="😊">😊</button>
+                  <button type="button" class="duma-mini-btn" data-emoji="😂">😂</button>
+                  <button type="button" class="duma-mini-btn" data-emoji="❤️">❤️</button>
+                  <button type="button" class="duma-mini-btn" data-emoji="🔥">🔥</button>
+                  <button type="button" class="duma-mini-btn" data-emoji="🎶">🎶</button>
+                  <button type="button" class="duma-mini-btn" data-emoji="🌙">🌙</button>
+                  <button type="button" class="duma-mini-btn" data-emoji="✨">✨</button>
+                  <button type="button" class="duma-mini-btn" data-emoji="👍">👍</button>
+                </div>
+              </div>
+
+              <!-- Szín és háttér popover -->
+              <div class="duma-popover" id="dumaColorPop" hidden>
+                <div class="duma-box-title">Chat háttér és betűszín</div>
+                <div style="display:grid; gap:8px; font-size:0.8rem;">
+                  <label>Háttér:
+                    <select id="dumaBgSelect" class="field-select" style="margin-top:4px; padding:4px 8px;">
+                      <option value="">Alap fehér</option>
+                      <option value="theme-mint">Pasztell menta</option>
+                      <option value="theme-rose">Meleg rózsaszín</option>
+                      <option value="theme-sky">Égszínkék</option>
+                    </select>
+                  </label>
+                  <label>Betűszín:
+                    <select id="dumaTextColorSelect" class="field-select" style="margin-top:4px; padding:4px 8px;">
+                      <option value="">Alap sötét</option>
+                      <option value="#1d4ed8">Kék</option>
+                      <option value="#be185d">Magenta</option>
+                      <option value="#047857">Zöld</option>
+                      <option value="#6d28d9">Lila</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Hangfunkciók popover -->
+              <div class="duma-popover" id="dumaSoundPop" hidden>
+                <div class="duma-box-title">Chat hangjelzés és csengő</div>
+                <div style="display:grid; gap:5px; font-size:0.8rem; margin-bottom:8px;">
+                  <button type="button" class="duma-mini-btn" data-sound-mode="all">🔔 Minden üzenetnél szóljon</button>
+                  <button type="button" class="duma-mini-btn" data-sound-mode="mention">🎯 Csak névre szólónál / belépésnél</button>
+                  <button type="button" class="duma-mini-btn" data-sound-mode="off">🔕 Néma mód</button>
+                </div>
+                <label style="font-size:0.78rem; font-weight:700;">Hangtípus:
+                  <select id="dumaToneSelect" class="field-select" style="margin-top:4px; padding:4px 8px;">
+                    <option value="chime">Lágy csippantás</option>
+                    <option value="double">Dupla csengő</option>
+                    <option value="soft">Meleg harang</option>
+                  </select>
+                </label>
+              </div>
             </div>
-            <button type="submit" class="send-pill-btn" id="sendChatBtn">Küldés</button>
-          </div>
-        </form>
+
+            <div class="duma-composer-row">
+              <div class="composer-input-wrap" style="flex:1; min-width:200px;">
+                <label for="chatMessageInput" class="skip-link">Üzenet írása a dumaszobába</label>
+                <input type="text" id="chatMessageInput" maxlength="600" placeholder="Írj üzenetet a dumaszobába..." required />
+              </div>
+              <button type="submit" class="send-pill-btn" id="sendChatBtn">Küldhet</button>
+            </div>
+          </form>
+        </section>
       </div>
 
       <!-- 2. NÉZET: PRIVÁT ÜZENETEK -->
@@ -2138,23 +2439,49 @@
     }
 
     function playChime() {
-      if (!soundEnabled || document.body.classList.contains('reduced-motion')) return;
+      if (!soundEnabled || dumaSoundMode === 'off' || document.body.classList.contains('reduced-motion')) return;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const now = ctx.currentTime;
+      const tone = dumaToneType || 'chime';
+
+      if (tone === 'double') {
+        [0, 0.14].forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const baseFreq = idx === 0 ? 660 : 880;
+          osc.frequency.setValueAtTime(baseFreq, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.11, now + offset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.12);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 400);
+        return;
+      }
+
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+      osc.type = tone === 'soft' ? 'sine' : 'triangle';
+      if (tone === 'soft') {
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
+      } else {
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+      }
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.12, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + (tone === 'soft' ? 0.2 : 0.14));
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.15);
+      osc.stop(now + (tone === 'soft' ? 0.21 : 0.15));
       osc.onended = () => ctx.close().catch(() => {});
     }
 
@@ -2485,34 +2812,302 @@
       });
     }
 
+    const dumaTargetSelect = document.getElementById('dumaTargetSelect');
+    const dumaUsersList = document.getElementById('dumaUsersList');
+    const dumaUsersCount = document.getElementById('dumaUsersCount');
+    const dumaCamToggleBtn = document.getElementById('dumaCamToggleBtn');
+    const dumaCamVideo = document.getElementById('dumaCamVideo');
+    const dumaTemplateBtn = document.getElementById('dumaTemplateBtn');
+    const dumaTemplatePop = document.getElementById('dumaTemplatePop');
+    const dumaSmilePop = document.getElementById('dumaSmilePop');
+    const dumaColorBtn = document.getElementById('dumaColorBtn');
+    const dumaColorPop = document.getElementById('dumaColorPop');
+    const dumaSoundModeBtn = document.getElementById('dumaSoundModeBtn');
+    const dumaSoundPop = document.getElementById('dumaSoundPop');
+    const dumaBgSelect = document.getElementById('dumaBgSelect');
+    const dumaTextColorSelect = document.getElementById('dumaTextColorSelect');
+
+    let dumaSoundMode = localStorage.getItem('velluna_duma_sound_mode') || 'all';
+    let dumaSelectedTarget = 'Mindenkinek';
+    let dumaCamStream = null;
+    let dumaPresenceChannel = null;
+    let onlineRoomUsers = [];
+
+    function closeAllDumaPopovers() {
+      [dumaTemplatePop, dumaSmilePop, dumaColorPop, dumaSoundPop].forEach((pop) => {
+        if (pop) pop.hidden = true;
+      });
+      [dumaTemplateBtn, insertSmileBtn, dumaColorBtn, dumaSoundModeBtn].forEach((btn) => {
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function toggleDumaPopover(btn, pop) {
+      if (!pop || !btn) return;
+      const willOpen = pop.hidden;
+      closeAllDumaPopovers();
+      pop.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    if (dumaTemplateBtn && dumaTemplatePop) {
+      dumaTemplateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDumaPopover(dumaTemplateBtn, dumaTemplatePop);
+      });
+      dumaTemplatePop.querySelectorAll('[data-tpl]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (chatMessageInput) {
+            chatMessageInput.value = b.getAttribute('data-tpl') || '';
+            chatMessageInput.focus();
+          }
+          closeAllDumaPopovers();
+        });
+      });
+    }
+
+    if (insertSmileBtn && dumaSmilePop) {
+      insertSmileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDumaPopover(insertSmileBtn, dumaSmilePop);
+      });
+      dumaSmilePop.querySelectorAll('[data-emoji]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const em = b.getAttribute('data-emoji') || '😊';
+          if (chatMessageInput) {
+            chatMessageInput.value = `${chatMessageInput.value} ${em}`.trimStart();
+            chatMessageInput.focus();
+          }
+          closeAllDumaPopovers();
+        });
+      });
+    }
+
+    if (dumaColorBtn && dumaColorPop) {
+      dumaColorBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDumaPopover(dumaColorBtn, dumaColorPop);
+      });
+    }
+
+    if (dumaBgSelect && chatStream) {
+      const savedBg = localStorage.getItem('velluna_duma_bg') || '';
+      dumaBgSelect.value = savedBg;
+      if (savedBg) chatStream.classList.add(savedBg);
+      dumaBgSelect.addEventListener('change', () => {
+        chatStream.classList.remove('theme-mint', 'theme-rose', 'theme-sky');
+        if (dumaBgSelect.value) chatStream.classList.add(dumaBgSelect.value);
+        localStorage.setItem('velluna_duma_bg', dumaBgSelect.value);
+      });
+    }
+
+    if (dumaTextColorSelect && chatStream) {
+      const savedColor = localStorage.getItem('velluna_duma_color') || '';
+      dumaTextColorSelect.value = savedColor;
+      chatStream.style.color = savedColor || '';
+      dumaTextColorSelect.addEventListener('change', () => {
+        chatStream.style.color = dumaTextColorSelect.value || '';
+        localStorage.setItem('velluna_duma_color', dumaTextColorSelect.value);
+      });
+    }
+
+    if (dumaSoundModeBtn && dumaSoundPop) {
+      dumaSoundModeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDumaPopover(dumaSoundModeBtn, dumaSoundPop);
+      });
+      dumaSoundPop.querySelectorAll('[data-sound-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          dumaSoundMode = b.getAttribute('data-sound-mode') || 'all';
+          localStorage.setItem('velluna_duma_sound_mode', dumaSoundMode);
+          soundEnabled = dumaSoundMode !== 'off';
+          localStorage.setItem('velluna_sound_enabled', String(soundEnabled));
+          syncSoundButton();
+          closeAllDumaPopovers();
+          setStatus(`Chat hangmód beállítva: ${b.textContent.trim()}`);
+        });
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.duma-popover') && !e.target.closest('.duma-mini-btn')) {
+        closeAllDumaPopovers();
+      }
+    });
+
+    if (dumaCamToggleBtn && dumaCamVideo) {
+      dumaCamToggleBtn.addEventListener('click', async () => {
+        const active = dumaCamToggleBtn.getAttribute('aria-pressed') === 'true';
+        if (active) {
+          if (dumaCamStream) {
+            dumaCamStream.getTracks().forEach((tr) => tr.stop());
+            dumaCamStream = null;
+          }
+          dumaCamVideo.srcObject = null;
+          dumaCamVideo.style.display = 'none';
+          dumaCamToggleBtn.setAttribute('aria-pressed', 'false');
+          dumaCamToggleBtn.textContent = '📷 Webkamera bekapcsolása';
+          setStatus('Webkamera kikapcsolva.');
+          return;
+        }
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return setStatus('A böngésző nem támogatja a webkamera elérését.');
+          }
+          dumaCamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          dumaCamVideo.srcObject = dumaCamStream;
+          dumaCamVideo.style.display = 'block';
+          dumaCamToggleBtn.setAttribute('aria-pressed', 'true');
+          dumaCamToggleBtn.textContent = '⏹ Webkamera leállítása';
+          setStatus('Webkamera bekapcsolva.');
+        } catch (err) {
+          reportError('Webkamera hiba', err);
+        }
+      });
+    }
+
+    function renderDumaUsersPanel() {
+      const meName = getDisplayNickname();
+      const map = new Map();
+      map.set(meName, { nickname: meName, self: true });
+      onlineRoomUsers.forEach((u) => {
+        const nm = (u.nickname || '').trim();
+        if (nm) map.set(nm, { nickname: nm, self: nm === meName });
+      });
+      (directoryMembers || []).forEach((m) => {
+        const nm = (m.nickname || '').trim();
+        if (nm && !map.has(nm)) map.set(nm, { nickname: nm, self: false });
+      });
+
+      const list = Array.from(map.values());
+      if (dumaUsersCount) dumaUsersCount.textContent = String(list.length);
+
+      if (dumaUsersList) {
+        dumaUsersList.innerHTML = '';
+        list.forEach((u) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'duma-user-item';
+          btn.setAttribute('aria-pressed', String(dumaSelectedTarget === u.nickname));
+          btn.innerHTML = `<span>${u.self ? '🟢' : '👤'} ${u.nickname}</span>`;
+          btn.addEventListener('click', () => {
+            dumaSelectedTarget = dumaSelectedTarget === u.nickname ? 'Mindenkinek' : u.nickname;
+            if (dumaTargetSelect) dumaTargetSelect.value = dumaSelectedTarget;
+            renderDumaUsersPanel();
+            if (chatMessageInput) chatMessageInput.focus();
+          });
+          dumaUsersList.appendChild(btn);
+        });
+      }
+
+      if (dumaTargetSelect) {
+        const prev = dumaTargetSelect.value || 'Mindenkinek';
+        dumaTargetSelect.innerHTML = '<option value="Mindenkinek">Mindenkinek</option>';
+        list.forEach((u) => {
+          if (u.self) return;
+          const opt = document.createElement('option');
+          opt.value = u.nickname;
+          opt.textContent = u.nickname;
+          dumaTargetSelect.appendChild(opt);
+        });
+        const exists = Array.from(dumaTargetSelect.options).some((o) => o.value === prev);
+        dumaTargetSelect.value = exists ? prev : 'Mindenkinek';
+        dumaSelectedTarget = dumaTargetSelect.value;
+      }
+    }
+
+    if (dumaTargetSelect) {
+      dumaTargetSelect.addEventListener('change', () => {
+        dumaSelectedTarget = dumaTargetSelect.value || 'Mindenkinek';
+        renderDumaUsersPanel();
+      });
+    }
+
+    const dumaWhisperToggle = document.getElementById('dumaWhisperToggle');
+    const dumaToneSelect = document.getElementById('dumaToneSelect');
+    let dumaToneType = localStorage.getItem('velluna_duma_tone') || 'chime';
+
+    if (dumaToneSelect) {
+      dumaToneSelect.value = dumaToneType;
+      dumaToneSelect.addEventListener('change', () => {
+        dumaToneType = dumaToneSelect.value || 'chime';
+        localStorage.setItem('velluna_duma_tone', dumaToneType);
+        playChime();
+      });
+    }
+
+    function parseTargetAndText(rawContent) {
+      const text = String(rawContent || '');
+      const w = text.match(/^\[WHISPER:@([^\]]+)\]\s*(.*)$/);
+      if (w) return { target: w[1].trim(), body: w[2], whisper: true };
+      const m = text.match(/^\[@([^\]]+)\]\s*(.*)$/);
+      if (m) return { target: m[1].trim(), body: m[2], whisper: false };
+      return { target: '', body: text, whisper: false };
+    }
+
     function renderChatMessages(messages) {
       if (!chatStream) return;
       chatStream.innerHTML = '';
       if (!messages || messages.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'chat-empty';
-        empty.textContent = activeRoom === 'Összes' ? 'Még nincs üzenet.' : `Még nincs üzenet itt: ${activeRoom}.`;
+        empty.textContent = activeRoom === 'Összes' ? 'Még nincs üzenet a dumaszobában.' : `Még nincs üzenet itt: ${activeRoom}.`;
         chatStream.appendChild(empty);
         latestChatText = '';
         return;
       }
       const last = messages[messages.length - 1];
-      latestChatText = `${last.nickname || 'Tag'} mondja: ${last.content || ''}`;
+      const parsedLast = parseTargetAndText(last.content || '');
+      latestChatText = `${last.nickname || 'Tag'} mondja: ${parsedLast.body}`;
+
       messages.forEach((msg) => {
         const row = document.createElement('div');
-        row.className = 'chat-line';
-        const t = document.createElement('span');
-        t.className = 'chat-time';
-        t.textContent = `[${formatTimeHu(msg.created_at)}]`;
-        const n = document.createElement('span');
-        const self = Boolean(currentUser && msg.user_id === currentUser.id);
-        n.className = self ? 'chat-nick is-self' : 'chat-nick';
-        n.textContent = `${msg.nickname || 'Velluna Tag'}:`;
-        const body = document.createElement('span');
-        body.textContent = ` ${msg.content || ''}`;
-        row.appendChild(t);
-        row.appendChild(n);
-        row.appendChild(body);
+        const raw = String(msg.content || '');
+        const isSys = raw.startsWith('__SYS__:');
+        const parsedRow = parseTargetAndText(raw);
+        row.className = isSys
+          ? 'duma-msg-row is-system'
+          : (parsedRow.whisper ? 'duma-msg-row is-whisper' : 'duma-msg-row');
+
+        const main = document.createElement('div');
+        main.className = 'duma-msg-main';
+
+        if (isSys) {
+          main.textContent = raw.replace(/^__SYS__:\s*/, '');
+        } else {
+          const self = Boolean(currentUser && msg.user_id === currentUser.id);
+          const nickSpan = document.createElement('span');
+          nickSpan.className = self ? 'duma-msg-nick is-self' : 'duma-msg-nick';
+          nickSpan.textContent = `${msg.nickname || 'Velluna Tag'}`;
+          nickSpan.title = 'Kattints a megszólításhoz';
+          nickSpan.addEventListener('click', () => {
+            dumaSelectedTarget = msg.nickname || 'Mindenkinek';
+            if (dumaTargetSelect) dumaTargetSelect.value = dumaSelectedTarget;
+            renderDumaUsersPanel();
+            if (chatMessageInput) chatMessageInput.focus();
+          });
+
+          const parsed = parsedRow;
+          main.appendChild(nickSpan);
+
+          if (parsed.target && parsed.target !== 'Mindenkinek') {
+            const arrow = document.createElement('span');
+            arrow.className = 'duma-msg-target';
+            arrow.textContent = parsed.whisper ? `🔒 súgja → ${parsed.target}` : `→ ${parsed.target}`;
+            main.appendChild(arrow);
+          }
+
+          const bodySpan = document.createElement('span');
+          bodySpan.textContent = `: ${parsed.body}`;
+          main.appendChild(bodySpan);
+        }
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'duma-msg-time';
+        timeSpan.textContent = formatTimeHu(msg.created_at);
+
+        row.appendChild(main);
+        row.appendChild(timeSpan);
         chatStream.appendChild(row);
       });
       chatStream.scrollTop = chatStream.scrollHeight;
@@ -2623,8 +3218,13 @@
       if (!currentUser) return setStatus('Üzenet küldéséhez jelentkezz be.');
       const client = ensureSupabaseClient();
       if (!client) return;
-      const content = (chatMessageInput ? chatMessageInput.value : '').trim();
-      if (!content) return;
+      const rawInput = (chatMessageInput ? chatMessageInput.value : '').trim();
+      if (!rawInput) return;
+      const chosenTarget = (dumaTargetSelect ? dumaTargetSelect.value : dumaSelectedTarget) || 'Mindenkinek';
+      const isWhisper = Boolean(dumaWhisperToggle && dumaWhisperToggle.checked && chosenTarget !== 'Mindenkinek');
+      const content = chosenTarget && chosenTarget !== 'Mindenkinek' && !rawInput.startsWith('[@') && !rawInput.startsWith('[WHISPER:@')
+        ? (isWhisper ? `[WHISPER:@${chosenTarget}] ${rawInput}` : `[@${chosenTarget}] ${rawInput}`)
+        : rawInput;
       const targetRoom = normalizeRoom(chatRoomSelect ? chatRoomSelect.value : activeRoom) || 'Esti gondolatok';
       if (sendChatBtn) sendChatBtn.disabled = true;
       try {
@@ -3988,6 +4588,65 @@
       badge.textContent = unreadRoomCount > 0 ? String(unreadRoomCount) : 'LIVE';
     }
 
+    function shouldPlayDumaSound(msg) {
+      if (dumaSoundMode === 'off' || !soundEnabled) return false;
+      if (dumaSoundMode === 'all') return true;
+      const me = getDisplayNickname().toLowerCase();
+      const txt = String(msg?.content || '').toLowerCase();
+      return txt.includes(`[@${me}]`) || txt.includes(me) || txt.startsWith('__sys__:');
+    }
+
+    function subscribeDumaPresence() {
+      const client = ensureSupabaseClient();
+      if (!client) return;
+      try {
+        if (dumaPresenceChannel) {
+          client.removeChannel(dumaPresenceChannel);
+          dumaPresenceChannel = null;
+        }
+        const nick = getDisplayNickname();
+        dumaPresenceChannel = client.channel('velluna-dumaszoba-presence', {
+          config: { presence: { key: nick } }
+        });
+        dumaPresenceChannel
+          .on('presence', { event: 'sync' }, () => {
+            const state = dumaPresenceChannel.presenceState();
+            const users = [];
+            Object.keys(state || {}).forEach((k) => {
+              const arr = state[k] || [];
+              if (arr[0]) users.push({ nickname: arr[0].nickname || k });
+            });
+            onlineRoomUsers = users;
+            renderDumaUsersPanel();
+          })
+          .on('presence', { event: 'join' }, ({ newPresences }) => {
+            (newPresences || []).forEach((p) => {
+              if (p.nickname && p.nickname !== getDisplayNickname() && chatStream) {
+                const row = document.createElement('div');
+                row.className = 'duma-msg-row is-system';
+                row.innerHTML = `<div class="duma-msg-main">${p.nickname} belépett a szobába</div><span class="duma-msg-time">${formatTimeHu(new Date().toISOString())}</span>`;
+                chatStream.appendChild(row);
+              }
+            });
+          })
+          .on('presence', { event: 'leave' }, ({ leftPresences }) => {
+            (leftPresences || []).forEach((p) => {
+              if (p.nickname && p.nickname !== getDisplayNickname() && chatStream) {
+                const row = document.createElement('div');
+                row.className = 'duma-msg-row is-system';
+                row.innerHTML = `<div class="duma-msg-main">${p.nickname} kilépett a szobából</div><span class="duma-msg-time">${formatTimeHu(new Date().toISOString())}</span>`;
+                chatStream.appendChild(row);
+              }
+            });
+          })
+          .subscribe(async (status) => {
+            if (status === 'SUBSCRIBED') {
+              await dumaPresenceChannel.track({ nickname: getDisplayNickname(), room: activeRoom });
+            }
+          });
+      } catch (_e) {}
+    }
+
     function subscribeLiveRoomMessages() {
       const client = ensureSupabaseClient();
       if (!client) return;
@@ -4037,6 +4696,8 @@
     };
 
     subscribeLiveRoomMessages();
+    subscribeDumaPresence();
+    renderDumaUsersPanel();
     updateRoomTabBadge();
 
     (async () => {
