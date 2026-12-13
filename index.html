@@ -1334,6 +1334,100 @@
       color: #ffffff;
     }
 
+
+    /* Napi frissülő rovatok és horoszkóp (külső backend nélkül, dátum-alapú rotációval) */
+    .daily-column-card {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    body.high-contrast .daily-column-card {
+      background: #0b0e17;
+    }
+
+    .daily-column-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .daily-column-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pill-dark);
+      color: #ffffff;
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    body.high-contrast .daily-column-badge {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .daily-column-img {
+      width: 100%;
+      max-height: 230px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin: 8px 0 10px;
+      display: block;
+    }
+
+    .zodiac-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .zodiac-chip-btn {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.high-contrast .zodiac-chip-btn {
+      background: #141a26;
+      color: #ffffff;
+    }
+
+    .zodiac-chip-btn[aria-pressed="true"] {
+      background: var(--pill-dark);
+      color: #ffffff;
+      border-color: var(--pill-dark);
+    }
+
+    body.high-contrast .zodiac-chip-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .zodiac-spotlight-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 8px;
+    }
+
+    body.high-contrast .zodiac-spotlight-box {
+      background: #090c14;
+    }
+
     .btn-row {
       display: flex;
       flex-wrap: wrap;
@@ -1540,9 +1634,18 @@
 
 
 
-        <!-- Közösségi rovatok / magazin bejegyzések (ha tulajdonos, itt tud új bejegyzést is írni) -->
+        <!-- Közösségi rovatok / magazin bejegyzések (napi frissülő írással, képpel és horoszkóppal) -->
         <section class="pastel-card mint" aria-labelledby="mag-feed-heading">
-          <h2 id="mag-feed-heading" style="font-size: 1.08rem; font-weight: 800; margin-bottom: 10px;">📖 Közösségi rovatok</h2>
+          <div class="daily-column-head" style="margin-bottom: 12px;">
+            <div>
+              <h2 id="mag-feed-heading" style="font-size: 1.12rem; font-weight: 800;">📖 Közösségi rovatok</h2>
+              <div class="post-meta-time" id="dailyColumnsDateLabel">Naponta frissülő rovatok és napi horoszkóp</div>
+            </div>
+            <button type="button" class="a11y-btn" id="speakDailyColumnsBtn" aria-label="Napi rovatok felolvasása">🔊 Felolvasás</button>
+          </div>
+
+          <div id="dailyColumnsContainer" style="display: grid; gap: 12px; margin-bottom: 14px;"></div>
+
           <div id="ownerMagBox" style="display: none; margin-bottom: 14px; background: rgba(255,255,255,0.75); padding: 14px; border-radius: 16px;">
             <form id="magForm">
               <div class="form-grid-2">
@@ -3641,6 +3744,176 @@
         setStatus('Frissítve.');
       });
     }
+
+
+    // --- NAPONTA FRISSÜLŐ KÖZÖSSÉGI ROVATOK + KÉPEK + NAPI HOROSZKÓP ---
+    const dailyColumnsContainer = document.getElementById('dailyColumnsContainer');
+    const dailyColumnsDateLabel = document.getElementById('dailyColumnsDateLabel');
+    const speakDailyColumnsBtn = document.getElementById('speakDailyColumnsBtn');
+
+    function svgDataUri(bgStart, bgEnd, accent, emoji, title, subtitle) {
+      const safeTitle = String(title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeSub = String(subtitle || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${bgStart}"/>
+            <stop offset="100%" stop-color="${bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="360" rx="24" fill="url(#g)"/>
+        <circle cx="670" cy="80" r="110" fill="${accent}" fill-opacity="0.28"/>
+        <circle cx="120" cy="300" r="95" fill="#ffffff" fill-opacity="0.16"/>
+        <text x="48" y="102" font-size="54">${emoji}</text>
+        <text x="48" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">${safeTitle}</text>
+        <text x="48" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#ffffff" fill-opacity="0.92">${safeSub}</text>
+        <text x="48" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff" fill-opacity="0.85">VELLUNA • NAPI ROVAT</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    const DAILY_STORIES_POOL = [
+      {
+        badge: '✨ Napi gondolat',
+        title: 'Csendes pillanatok a rohanó napban',
+        body: 'Nem kell mindig mindent azonnal megoldani. Egy rövid séta, egy forró ital vagy néhány őszinte szó elég ahhoz, hogy visszatalálj a saját ritmusodhoz.',
+        image: svgDataUri('#5b7cfa', '#9775fa', '#ffd43b', '✨', 'Csendes pillanatok', 'Egy nyugodt gondolat a mai napra')
+      },
+      {
+        badge: '✍️ Kreatív sarok',
+        title: 'Apró részletek, amelyekből történet lesz',
+        body: 'A legjobb történetek gyakran egy mellékes mondatból, egy fénysugárból vagy egy régi emlékből indulnak. Írd le a mai első képet, ami eszedbe jut.',
+        image: svgDataUri('#f06595', '#845ef7', '#ffe066', '✍️', 'Kreatív sarok', 'Írás, ötletek és belső képek')
+      },
+      {
+        badge: '🎧 Zene & hangulat',
+        title: ' dallamok, amelyek kisimítják a napot',
+        body: 'Kapcsold be a kedvenc zenédet vagy a rádiót, és engedd, hogy a ritmus lelassítsa a gondolataidat. Ma melyik dallam kísér el?',
+        image: svgDataUri('#20c997', '#339af0', '#ff8787', '🎧', 'Zene & hangulat', 'Dallamok és esti feltöltődés')
+      },
+      {
+        badge: '🌿 Közösségi műhely',
+        title: 'Együtt könnyebb építeni valami szépet',
+        body: 'A Velluna ereje abban rejlik, hogy figyelünk egymásra. Egy bátorító hozzászólás vagy ajánlás másnak is sokat jelenthet ma.',
+        image: svgDataUri('#12b886', '#66d9e8', '#fff3bf', '🌿', 'Közösségi műhely', 'Figyelem, ajánlók és közös élmények')
+      }
+    ];
+
+    const ZODIAC_SIGNS = [
+      { name: 'Kos', symbol: '♈', advice: 'Ma érdemes egy apró, határozott lépést tenni a terveid felé, de ne kapkodd el a részleteket.' },
+      { name: 'Bika', symbol: '♉', advice: 'A kényelem és a stabilitás most különösen fontos: keress nyugodt, kézzelfogható örömöket.' },
+      { name: 'Ikrek', symbol: '♊', advice: 'Jó nap a beszélgetésekre és az új ötletekre – egyetlen jó gondolatból szép írás születhet.' },
+      { name: 'Rák', symbol: '♋', advice: 'Hallgass a megérzéseidre, és adj magadnak meghitt, védett időt a feltöltődésre.' },
+      { name: 'Oroszlán', symbol: '♌', advice: 'A melegséged és a lelkesedésed ma másoknak is erőt adhat; oszd meg, ami szívből jön.' },
+      { name: 'Szűz', symbol: '♍', advice: 'A rend és az átláthatóság most megnyugtat – haladj lépésről lépésre, türelemmel magadhoz.' },
+      { name: 'Mérleg', symbol: '♎', advice: 'Az egyensúly keresése áll a középpontban: találj harmóniát a pihenés és a teendők között.' },
+      { name: 'Skorpió', symbol: '♏', advice: 'Mélyebb felismerések érhetnek ma; nem kell mindent kimondani, elég, ha tisztán látod.' },
+      { name: 'Nyilas', symbol: '♐', advice: 'Kíváncsiság és friss szemlélet kísér – egy új téma vagy inspiráció most könnyen magával ragad.' },
+      { name: 'Bak', symbol: '♑', advice: 'Kitartásod ma csendes biztonságot ad; jutalmazd meg magad egy kis szünettel a munka mellett.' },
+      { name: 'Vízöntő', symbol: '♒', advice: 'Szokatlan, friss ötletek járhatnak a fejedben – jegyezd fel őket, akkor is, ha még csak formálódnak.' },
+      { name: 'Halak', symbol: '♓', advice: 'Élénk a képzelőerőd és az empátiád: zene, írás vagy csendes szemlélődés hoz ma békét.' }
+    ];
+
+    function getDayIndex() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      const diff = now - start;
+      return Math.floor(diff / 86400000);
+    }
+
+    let selectedZodiacName = localStorage.getItem('velluna_selected_zodiac') || ZODIAC_SIGNS[getDayIndex() % ZODIAC_SIGNS.length].name;
+
+    function renderDailyColumnsAndHoroscope() {
+      if (!dailyColumnsContainer) return;
+      const now = new Date();
+      const dayIdx = getDayIndex();
+      const dateStr = now.toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+      if (dailyColumnsDateLabel) {
+        dailyColumnsDateLabel.textContent = `Frissítve: ${dateStr} • Naponta automatikusan megújul`;
+      }
+
+      const mainStory = DAILY_STORIES_POOL[dayIdx % DAILY_STORIES_POOL.length];
+      const secondaryStory = DAILY_STORIES_POOL[(dayIdx + 1) % DAILY_STORIES_POOL.length];
+      const dailyFeaturedZodiac = ZODIAC_SIGNS[dayIdx % ZODIAC_SIGNS.length];
+      const activeZodiac = ZODIAC_SIGNS.find((z) => z.name === selectedZodiacName) || dailyFeaturedZodiac;
+
+      dailyColumnsContainer.innerHTML = '';
+
+      // 1. Napi rovat írás + kép
+      const storyCard = document.createElement('article');
+      storyCard.className = 'daily-column-card';
+      storyCard.innerHTML = `
+        <div class="daily-column-head">
+          <span class="daily-column-badge">${mainStory.badge}</span>
+          <span class="post-meta-time">${dateStr}</span>
+        </div>
+        <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 6px;">${mainStory.title}</h3>
+        <img src="${mainStory.image}" alt="${mainStory.title}" class="daily-column-img" />
+        <p class="post-body-text" style="margin-bottom: 8px;">${mainStory.body}</p>
+        <div class="post-meta-time"><strong>Mai ajánló:</strong> ${secondaryStory.title} — ${secondaryStory.body}</div>
+      `;
+      dailyColumnsContainer.appendChild(storyCard);
+
+      // 2. Napi horoszkóp rovat (csillagjegyekkel)
+      const horoscopeCard = document.createElement('article');
+      horoscopeCard.className = 'daily-column-card';
+
+      const horoHead = document.createElement('div');
+      horoHead.className = 'daily-column-head';
+      horoHead.innerHTML = `
+        <span class="daily-column-badge">🔮 Napi horoszkóp</span>
+        <span class="post-meta-time">Mai kiemelt jegy: <strong>${dailyFeaturedZodiac.symbol} ${dailyFeaturedZodiac.name}</strong></span>
+      `;
+      horoscopeCard.appendChild(horoHead);
+
+      const switcher = document.createElement('div');
+      switcher.className = 'zodiac-switcher';
+      switcher.setAttribute('role', 'group');
+      switcher.setAttribute('aria-label', 'Csillagjegyek');
+
+      const spotlight = document.createElement('div');
+      spotlight.className = 'zodiac-spotlight-box';
+
+      function updateSpotlight(signObj) {
+        selectedZodiacName = signObj.name;
+        localStorage.setItem('velluna_selected_zodiac', signObj.name);
+        switcher.querySelectorAll('.zodiac-chip-btn').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-zodiac') === signObj.name));
+        });
+        spotlight.innerHTML = `
+          <div style="font-weight: 800; font-size: 0.96rem; margin-bottom: 4px;">${signObj.symbol} ${signObj.name} – Napi üzenet</div>
+          <p style="font-size: 0.9rem; margin: 0;">${signObj.advice}</p>
+        `;
+      }
+
+      ZODIAC_SIGNS.forEach((z) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'zodiac-chip-btn';
+        btn.setAttribute('data-zodiac', z.name);
+        btn.setAttribute('aria-pressed', String(z.name === activeZodiac.name));
+        btn.textContent = `${z.symbol} ${z.name}`;
+        btn.addEventListener('click', () => updateSpotlight(z));
+        switcher.appendChild(btn);
+      });
+
+      horoscopeCard.appendChild(switcher);
+      updateSpotlight(activeZodiac);
+      horoscopeCard.appendChild(spotlight);
+
+      dailyColumnsContainer.appendChild(horoscopeCard);
+    }
+
+    if (speakDailyColumnsBtn) {
+      speakDailyColumnsBtn.addEventListener('click', () => {
+        const dayIdx = getDayIndex();
+        const mainStory = DAILY_STORIES_POOL[dayIdx % DAILY_STORIES_POOL.length];
+        const signObj = ZODIAC_SIGNS.find((z) => z.name === selectedZodiacName) || ZODIAC_SIGNS[dayIdx % ZODIAC_SIGNS.length];
+        speak(`Napi rovat: ${mainStory.title}. ${mainStory.body} Napi horoszkóp, ${signObj.name}: ${signObj.advice}`);
+      });
+    }
+
+    renderDailyColumnsAndHoroscope();
 
     (async () => {
       const client = ensureSupabaseClient();
