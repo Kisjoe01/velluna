@@ -2507,17 +2507,91 @@
       return d.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
+    let currentSpeechAudio = null;
+    let speechRunToken = 0;
+
+    function showSpeechToast(message) {
+      let toast = document.getElementById('vellunaSpeechToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'vellunaSpeechToast';
+        toast.setAttribute('role', 'status');
+        toast.style.cssText = 'position:fixed;left:16px;right:16px;bottom:86px;z-index:9999;padding:13px 16px;border-radius:16px;background:rgba(35,35,55,.94);color:#fff;font-weight:700;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28);';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message;
+      toast.style.display = 'block';
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => { toast.style.display = 'none'; }, 6500);
+    }
+
+    function stopSpeaking() {
+      speechRunToken += 1;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (currentSpeechAudio) {
+        currentSpeechAudio.pause();
+        currentSpeechAudio.removeAttribute('src');
+        currentSpeechAudio = null;
+      }
+    }
+
+    function speakWithAudioFallback(text, token) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const chunks = [];
+      let current = '';
+      words.forEach((word) => {
+        if ((current + ' ' + word).trim().length > 170 && current) {
+          chunks.push(current.trim());
+          current = word;
+        } else {
+          current += ` ${word}`;
+        }
+      });
+      if (current.trim()) chunks.push(current.trim());
+      let index = 0;
+      const playNext = () => {
+        if (token !== speechRunToken || index >= chunks.length) {
+          currentSpeechAudio = null;
+          return;
+        }
+        const audio = new Audio(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=hu&q=${encodeURIComponent(chunks[index])}`);
+        currentSpeechAudio = audio;
+        index += 1;
+        audio.onended = playNext;
+        audio.onerror = () => {
+          currentSpeechAudio = null;
+          showSpeechToast('A felolvasó hang nem indult el ebben a böngészőben. Nyisd meg az oldalt Chrome-ban, és próbáld ott.');
+          setStatus('A felolvasó hang nem indult el ebben a böngészőben.');
+        };
+        audio.play().catch(() => {
+          currentSpeechAudio = null;
+          showSpeechToast('A böngésző letiltotta a felolvasást. Koppints még egyszer a hangszóróra.');
+          setStatus('A böngésző letiltotta a felolvasást.');
+        });
+      };
+      playNext();
+      return true;
+    }
+
     function speak(text) {
       const cleanText = String(text || '').replace(/\s+/g, ' ').trim();
       if (!cleanText) return false;
+      stopSpeaking();
+      const token = speechRunToken;
       if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-        setStatus('Ezen az eszközön vagy böngészőben nem érhető el a felolvasás.');
-        return false;
+        return speakWithAudioFallback(cleanText, token);
       }
-      window.speechSynthesis.cancel();
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       const hungarianVoice = voices.find((voice) => String(voice.lang || '').toLowerCase().startsWith('hu'));
       const chunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+      let started = false;
+      let fallbackStarted = false;
+      const startFallback = () => {
+        if (fallbackStarted || token !== speechRunToken) return;
+        fallbackStarted = true;
+        window.speechSynthesis.cancel();
+        speakWithAudioFallback(cleanText, token);
+      };
       chunks.forEach((chunk) => {
         const part = chunk.trim();
         if (!part) return;
@@ -2525,10 +2599,16 @@
         utter.lang = 'hu-HU';
         utter.rate = 0.95;
         if (hungarianVoice) utter.voice = hungarianVoice;
-        utter.onerror = () => setStatus('A felolvasás nem indult el. Ellenőrizd a telefon szövegfelolvasó beállításait.');
+        utter.onstart = () => { started = true; };
+        utter.onerror = (event) => {
+          if (event?.error !== 'canceled' && event?.error !== 'interrupted') startFallback();
+        };
         window.speechSynthesis.speak(utter);
       });
       if (window.speechSynthesis.resume) window.speechSynthesis.resume();
+      setTimeout(() => {
+        if (!started && token === speechRunToken) startFallback();
+      }, 1600);
       return true;
     }
 
@@ -2561,39 +2641,57 @@
     }
 
     async function speakFeedPost(post, button) {
-      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
+      if ((('speechSynthesis' in window) && window.speechSynthesis.speaking) || currentSpeechAudio) {
+        stopSpeaking();
+        showSpeechToast('Felolvasás leállítva.');
         setStatus('Felolvasás leállítva.');
         return;
       }
-      const originalLabel = button ? button.textContent : '🔊';
       const content = String(post.content || '').trim();
       const meaningfulContent = content && !['Megosztott kép', 'Megosztott link'].includes(content) ? content : '';
-      let imageText = '';
-      if (post.image_url) {
+      const cacheKey = post.id ? `velluna_ocr_${post.id}` : '';
+      const cachedImageText = cacheKey ? (safeStorage.getItem(cacheKey) || '') : '';
+
+      if (post.image_url && !cachedImageText) {
         if (button) {
           button.disabled = true;
           button.textContent = '⏳';
           button.setAttribute('aria-label', 'Kép szövegének felismerése');
         }
+        showSpeechToast('A kép szövegének felismerése folyamatban...');
         setStatus('Kép szövegének felismerése, kérlek várj...');
         try {
-          imageText = await recognizePostImageText(post);
-        } catch (_err) {
-          imageText = '';
-        } finally {
+          const imageText = await recognizePostImageText(post);
           if (button) {
             button.disabled = false;
-            button.textContent = originalLabel;
-            button.setAttribute('aria-label', 'Bejegyzés és kép szövegének felolvasása');
+            button.textContent = imageText ? '▶️' : '🔊';
+            button.setAttribute('aria-label', 'Felismerett szöveg felolvasása');
           }
+          if (imageText) {
+            showSpeechToast('Szöveg felismerve. Koppints még egyszer a ▶️ gombra a felolvasáshoz.');
+            setStatus('Szöveg felismerve. Koppints még egyszer a felolvasáshoz.');
+          } else {
+            showSpeechToast('A képen nem sikerült felismerhető szöveget találni.');
+            setStatus('A képen nem sikerült felismerhető szöveget találni.');
+          }
+        } catch (_err) {
+          if (button) {
+            button.disabled = false;
+            button.textContent = '🔊';
+          }
+          showSpeechToast('A kép szövegének felismerése nem sikerült ebben a böngészőben.');
+          setStatus('A kép szövegének felismerése nem sikerült.');
         }
-      }
-      const parts = [meaningfulContent, imageText].filter(Boolean);
-      if (parts.length === 0) {
-        setStatus(post.image_url ? 'A képen nem sikerült felismerhető szöveget találni.' : 'Ehhez a bejegyzéshez nincs felolvasható szöveg.');
         return;
       }
+
+      const parts = [meaningfulContent, cachedImageText].filter(Boolean);
+      if (parts.length === 0) {
+        showSpeechToast('Ehhez a bejegyzéshez nincs felolvasható szöveg.');
+        setStatus('Ehhez a bejegyzéshez nincs felolvasható szöveg.');
+        return;
+      }
+      showSpeechToast('Felolvasás indul...');
       setStatus('Bejegyzés felolvasása...');
       speak(`${post.author_name || 'Tag'} bejegyzése. ${parts.join('. ')}`);
     }
@@ -2894,7 +2992,7 @@
 
     if (stopSpeechBtn) {
       stopSpeechBtn.addEventListener('click', () => {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        stopSpeaking();
         setStatus('Felolvasás leállítva.');
       });
     }
