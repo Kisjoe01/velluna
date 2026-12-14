@@ -2113,6 +2113,17 @@
         </button>
       </nav>
 
+      <div class="left-promo-card" aria-labelledby="inviteTitle">
+        <div class="promo-orb" aria-hidden="true">💌</div>
+        <div class="promo-title" id="inviteTitle">Hívj meg barátokat!</div>
+        <div class="promo-sub">Oszd meg a Vellunát ismerőseiddel, hogy többen legyünk a közösségben.</div>
+        <div class="btn-row" style="justify-content: center;">
+          <button type="button" class="follow-pill-btn" id="shareVellunaBtn">💌 Meghívás küldése</button>
+          <button type="button" class="a11y-btn" id="copyVellunaLinkBtn">🔗 Link másolása</button>
+        </div>
+        <p class="promo-sub" id="inviteStatus" role="status" aria-live="polite"></p>
+      </div>
+
       <div class="left-promo-card">
         <div class="promo-orb" aria-hidden="true">📻</div>
         <div class="promo-title" id="radioMiniTitle">Best FM Rádió</div>
@@ -6504,6 +6515,47 @@ ${linkUrl}`;
         }
       });
     }
+
+    const shareVellunaBtn = document.getElementById('shareVellunaBtn');
+    const copyVellunaLinkBtn = document.getElementById('copyVellunaLinkBtn');
+    const inviteStatus = document.getElementById('inviteStatus');
+    const VELLUNA_INVITE_URL = 'https://velluna.pages.dev/';
+    const VELLUNA_INVITE_TEXT = 'Szia! Meghívlak a Vellunára, egy barátságos magyar közösségi oldalra. Van Közösségi fal, Dumaszoba MSN-szerű hangokkal és rezgetéssel, privát üzenet, vicces videók és felolvasás is. Regisztrálj, és gyere dumálni velünk!';
+
+    async function copyVellunaInvite() {
+      const text = `${VELLUNA_INVITE_TEXT}\n${VELLUNA_INVITE_URL}`;
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+        else {
+          const area = document.createElement('textarea');
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        if (inviteStatus) inviteStatus.textContent = 'Meghívószöveg és link másolva. Illeszd be Messengerbe, WhatsAppba vagy Facebookra.';
+        setStatus('Velluna meghívó másolva.');
+        return true;
+      } catch (err) {
+        console.error('Meghívó másolási hiba', err);
+        if (inviteStatus) inviteStatus.textContent = `Másold ki ezt a címet: ${VELLUNA_INVITE_URL}`;
+        return false;
+      }
+    }
+
+    if (shareVellunaBtn) {
+      shareVellunaBtn.addEventListener('click', async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Velluna – Akadálymentes Közösségi Tér', text: VELLUNA_INVITE_TEXT, url: VELLUNA_INVITE_URL });
+            if (inviteStatus) inviteStatus.textContent = 'Meghívó elküldve. Köszönjük, hogy segítesz közösséget építeni!';
+          } catch (err) {
+            if (err?.name !== 'AbortError') await copyVellunaInvite();
+          }
+        } else {
+          await copyVellunaInvite();
+        }
+      });
+    }
+    if (copyVellunaLinkBtn) copyVellunaLinkBtn.addEventListener('click', copyVellunaInvite);
 
     const funnyVideoForm = document.getElementById('funnyVideoForm');
     const funnyVideoTitle = document.getElementById('funnyVideoTitle');
