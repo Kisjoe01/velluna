@@ -149,6 +149,7 @@
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
+      left: auto;
       width: min(360px, 100vw - 24px);
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(16px);
@@ -2004,10 +2005,16 @@
       outline: 3px solid var(--focus-color);
       outline-offset: 2px;
     }
-    .languages-wrap { position: fixed; top: 14px; right: 14px; z-index: 1200; }
+    .languages-wrap { position: fixed; top: 14px; left: 14px; z-index: 1200; }
+    @media (max-width: 640px) {
+      .a11y-corner-wrap { padding-left: 158px; }
+      .a11y-trigger-btn { padding: 8px 12px; font-size: 0.82rem; white-space: nowrap; }
+      .languages-wrap { top: 10px; left: 10px; }
+      .languages-btn { min-height: 42px; padding: 8px 13px; font-size: 0.9rem; white-space: nowrap; }
+    }
     .languages-btn { min-height: 44px; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(15,23,42,0.16); font: inherit; font-weight: 900; cursor: pointer; }
     .languages-btn:hover, .languages-btn:focus-visible { border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 2px; }
-    .languages-menu { position: absolute; top: calc(100% + 8px); right: 0; width: 190px; padding: 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 18px 45px rgba(15,23,42,0.22); }
+    .languages-menu { position: absolute; top: calc(100% + 8px); left: 0; width: 190px; padding: 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 18px 45px rgba(15,23,42,0.22); }
     .languages-menu[hidden] { display: none !important; }
     .language-option-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 9px 12px; border: 0; border-radius: 11px; background: transparent; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
     .language-option-btn:hover, .language-option-btn:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
