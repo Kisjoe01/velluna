@@ -1796,6 +1796,9 @@
           <span class="nav-item-left"><span>🗨️</span><span>Dumaszoba</span></span>
           <span class="nav-badge live-chat-badge">LIVE</span>
         </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-magazine" aria-selected="false" aria-controls="panel-magazine">
+          <span class="nav-item-left"><span>📖</span><span>Rovatok</span></span>
+        </button>
         <button type="button" class="nav-item-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">
           <span class="nav-item-left"><span>💬</span><span>Kvíz és szobák</span></span>
         </button>
@@ -1824,7 +1827,7 @@
     <!-- KÖZÉPSŐ FŐ TARTALOM -->
     <main class="center-column" id="main-content" tabindex="-1">
       <div class="feed-topbar">
-        <h1 id="mainSectionTitle">Hírfolyam</h1>
+        <h1 id="mainSectionTitle">Közösségi fal</h1>
         <div class="sub-filters" role="group" aria-label="Szűrés">
           <button type="button" class="filter-link-btn" data-filter="recents" aria-pressed="false">Legújabb</button>
           <button type="button" class="filter-link-btn" data-filter="friends" aria-pressed="true">Közösség</button>
@@ -1839,36 +1842,6 @@
 
       <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + tagi hírfolyam + élő szobaüzenetek + alsó írósor) -->
       <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
-        <!-- Felső gyors bejegyzés-indító sáv ("Mi jár a fejedben?") -->
-        <div class="home-quick-bar" role="region" aria-label="Gyors bejegyzés írás">
-          <div class="mini-avatar" id="homeQuickAvatar">V</div>
-          <button type="button" class="home-quick-trigger" id="homeQuickFocusBtn">
-            Mit osztasz meg ma a barátokkal és a közösséggel?
-          </button>
-          <button type="button" class="a11y-btn" id="homeQuickPhotoBtn">🖼️ Kép</button>
-          <button type="button" class="a11y-btn" id="homeQuickVideoBtn">▶ YouTube</button>
-        </div>
-
-        <!-- Vízszintes Történetek sáv a kezdőlapon -->
-        <div class="home-stories-strip" role="region" aria-label="Történetek">
-          <button type="button" class="home-story-tile create-tile" id="homeCreateStoryBtn">
-            <span style="font-size: 1.4rem; line-height: 1;">+</span>
-            <span>Új bejegyzés</span>
-          </button>
-          <button type="button" class="home-story-tile st-a" data-room-jump="Esti gondolatok">
-            <span class="friend-badge-pill">🌙 Szoba</span>
-            <span>Esti gondolatok</span>
-          </button>
-          <button type="button" class="home-story-tile st-b" data-room-jump="Kreatív sarok">
-            <span class="friend-badge-pill">✍️ Szoba</span>
-            <span>Kreatív sarok</span>
-          </button>
-          <button type="button" class="home-story-tile st-c" data-room-jump="Zene és film">
-            <span class="friend-badge-pill">🎧 Szoba</span>
-            <span>Zene és film</span>
-          </button>
-        </div>
-
         <!-- Tagok által megosztható hírfolyam bejegyzés író -->
         <section class="pastel-card feed-composer-card" aria-labelledby="member-feed-composer-title">
           <div class="post-head">
@@ -1927,45 +1900,10 @@
           </div>
         </section>
 
+      </div>
 
-
-
-
-        <!-- Kiemelt közösségi köszöntő kártya -->
-        <article class="pastel-card" aria-labelledby="hero-welcome-title">
-          <div class="post-head">
-            <div class="post-author-row">
-              <div class="mini-avatar">V</div>
-              <div>
-                <div class="post-author-name" id="hero-welcome-title">Velluna Közösség</div>
-                <div class="post-meta-time">Akadálymentes tér • Napi gondolatok, szobák és horoszkóp</div>
-              </div>
-            </div>
-            <button type="button" class="more-dots-btn" id="speakHeroPostBtn" aria-label="Köszöntő felolvasása">🔊</button>
-          </div>
-          <p class="post-body-text">Üdv a Vellunán! Nyugodt, reklámmentes és akadálymentes közösségi térben oszthatod meg a gondolataidat, beszélgethetsz a szobákban, böngészheted a napi horoszkópot és hallgathatod a Best FM-et.</p>
-          <div class="photo-triad" aria-label="Hangulatképek">
-            <div class="photo-tile t1"><span>Nyugodt légkör</span></div>
-            <div class="photo-tile t2"><span>Közös élmények</span></div>
-            <div class="photo-tile t3"><span>Napi inspiráció</span></div>
-          </div>
-          <div class="post-footer-bar">
-            <div class="post-stats">
-              <button type="button" class="stat-btn" id="heroLikeBtn" aria-pressed="false">
-                <span aria-hidden="true">❤️</span>
-                <span id="heroLikesCount">128</span>
-                <span>Kedvelés</span>
-              </button>
-              <button type="button" class="stat-btn" id="focusChatBtn">
-                <span aria-hidden="true">💬</span>
-                <span>Írás a szobába</span>
-              </button>
-            </div>
-            <button type="button" class="woow-pill" id="woowBtn">✨ Woow <span id="woowCount">24</span></button>
-          </div>
-        </article>
-
-        <!-- Közösségi rovatok / magazin bejegyzések (napi frissülő írással, képpel és horoszkóppal) -->
+      <!-- KÜLÖN NÉZET: KÖZÖSSÉGI ROVATOK -->
+      <div id="panel-magazine" role="tabpanel" aria-labelledby="tab-magazine" hidden>
         <section class="pastel-card mint" aria-labelledby="mag-feed-heading">
           <div class="daily-column-head" style="margin-bottom: 12px;">
             <div>
@@ -2005,7 +1943,6 @@
             <div class="chat-line"><strong>MAGAZIN:</strong> Oszd meg gondolataidat és ajánlóidat nyugodt, barátságos hangnemben.</div>
           </div>
         </section>
-
       </div>
 
       <!-- KÜLÖN NÉZET: DUMASZOBA -->
@@ -2319,22 +2256,8 @@
       </div>
     </main>
 
-    <!-- JOBB SÁV (Stories, Suggestions, Recommendations) -->
-    <aside class="right-rail" aria-label="Kiemelt tartalmak és ajánlások">
-      <section>
-        <div class="rail-section-head">
-          <h2>Történetek</h2>
-        </div>
-        <div class="stories-row">
-          <button type="button" class="story-card s1" data-room-jump="Esti gondolatok">
-            <span>Esti gondolatok</span>
-          </button>
-          <button type="button" class="story-card s2" data-room-jump="Zene és film">
-            <span>Zene &amp; Film</span>
-          </button>
-        </div>
-      </section>
-
+    <!-- JOBB SÁV: KÖZÖSSÉGI TAGOK -->
+    <aside class="right-rail" aria-label="Közösségi tagok">
       <section>
         <div class="rail-section-head">
           <h2>Közösségi tagok</h2>
@@ -2343,32 +2266,7 @@
           <div class="chat-empty">Közösségi tagok és barátok betöltése...</div>
         </div>
         <button type="button" class="see-all-link" id="openDmFromRailBtn">Privát üzenetek megnyitása →</button>
-      </section>
-
-      <section>
-        <div class="rail-section-head">
-          <h2>Ajánlások</h2>
-        </div>
-        <div class="rec-grid">
-          <button type="button" class="rec-tile rec-ui" data-room-jump="Kreatív sarok">
-            <span>✍️</span>
-            <span>Kreatív</span>
-          </button>
-          <button type="button" class="rec-tile rec-music" data-room-jump="Zene és film">
-            <span>🎵</span>
-            <span>Zene</span>
-          </button>
-          <button type="button" class="rec-tile rec-cooking" data-room-jump="Közösségi beszélgetés">
-            <span>💬</span>
-            <span>Társalgó</span>
-          </button>
-          <button type="button" class="rec-tile rec-hiking" data-room-jump="Esti gondolatok">
-            <span>🌙</span>
-            <span>Esti</span>
-          </button>
-        </div>
-      </section>
-    </aside>
+      </section>    </aside>
   </div>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -2771,9 +2669,10 @@
     let unreadRoomCount = 0;
 
     const titlesByTab = {
-      'tab-feed': 'Hírfolyam',
+      'tab-feed': 'Közösségi fal',
       'tab-dm': 'Privát üzenetek',
       'tab-duma': 'Dumaszoba',
+      'tab-magazine': 'Közösségi rovatok',
       'tab-quiz': 'Kvíz és közösség',
       'tab-profile': 'Profilom',
       'tab-auth': 'Belépés és fiók',
@@ -5197,7 +5096,7 @@
       }
       activateTab('tab-duma');
 
-      document.querySelectorAll('.left-rail, .right-rail, .a11y-corner-wrap, .feed-topbar, .status-strip, .home-quick-bar, .home-stories-strip, .feed-composer-card, [aria-labelledby="member-feed-stream-title"], #memberFeedStream, [aria-labelledby="hero-welcome-title"], [aria-labelledby="mag-feed-heading"]').forEach((el) => {
+      document.querySelectorAll('.left-rail, .right-rail, .a11y-corner-wrap, .feed-topbar, .status-strip, .feed-composer-card, [aria-labelledby="member-feed-stream-title"], #memberFeedStream, [aria-labelledby="mag-feed-heading"]').forEach((el) => {
         if (el) el.style.display = 'none';
       });
 
