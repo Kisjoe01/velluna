@@ -185,6 +185,49 @@
     /* Hírfolyam bejegyzések, reakciók és kommentek */
     .feed-composer-card {
       margin-bottom: 18px;
+      padding: 16px 18px;
+    }
+
+    .fb-composer-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .fb-composer-top .mini-avatar {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      font-size: 1rem;
+    }
+
+    #feedPostText {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      border-radius: 24px;
+      padding: 13px 18px;
+      resize: vertical;
+    }
+
+    .fb-composer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .fb-composer-actions .send-pill-btn {
+      margin-left: auto;
+    }
+
+    .fb-photo-label {
+      cursor: pointer;
+      font-size: 0.92rem;
+      padding: 8px 10px;
     }
 
     .feed-media-preview {
@@ -1842,46 +1885,28 @@
 
       <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + tagi hírfolyam + élő szobaüzenetek + alsó írósor) -->
       <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
-        <!-- Tagok által megosztható hírfolyam bejegyzés író -->
-        <section class="pastel-card feed-composer-card" aria-labelledby="member-feed-composer-title">
-          <div class="post-head">
-            <div>
-              <h2 id="member-feed-composer-title" style="font-size: 1.08rem; font-weight: 800;">✨ Megosztás a hírfolyamban</h2>
-              <div class="post-meta-time">Szöveg, kép, YouTube-link vagy hivatkozás megosztása a tagoknak</div>
-            </div>
-            <span class="a11y-btn" id="feedSortLabel">Közösség</span>
-          </div>
-
+        <!-- Egyszerű, Facebook-szerű bejegyzésíró -->
+        <section class="pastel-card feed-composer-card" aria-label="Bejegyzés létrehozása">
+          <span id="feedSortLabel" hidden>Közösség</span>
           <form id="memberFeedForm">
-            <div style="margin-bottom: 10px;">
+            <div class="fb-composer-top">
+              <div class="mini-avatar" id="feedComposerAvatar" aria-hidden="true">V</div>
               <label for="feedPostText" class="skip-link">Bejegyzés szövege</label>
-              <textarea id="feedPostText" class="field-textarea" rows="2" maxlength="1200" placeholder="Mit osztasz meg ma a tagokkal? Írj gondolatot, élményt vagy ajánlót..."></textarea>
-            </div>
-
-            <div class="form-grid-2">
-              <div>
-                <label class="field-label" for="feedImageFile">Kép feltöltése</label>
-                <input type="file" id="feedImageFile" class="field-input" accept="image/*" />
-              </div>
-              <div>
-                <label class="field-label" for="feedLinkInput">YouTube vagy webes link</label>
-                <input type="url" id="feedLinkInput" class="field-input" placeholder="https://www.youtube.com/watch?v=... vagy https://..." />
-              </div>
+              <textarea id="feedPostText" class="field-textarea" rows="2" maxlength="1200" placeholder="Mi jár a fejedben?"></textarea>
             </div>
 
             <div class="feed-media-preview" id="feedMediaPreview">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                 <strong style="font-size: 0.84rem;">Előnézet</strong>
-                <button type="button" class="a11y-btn" id="clearFeedMediaBtn">Média törlése</button>
+                <button type="button" class="a11y-btn" id="clearFeedMediaBtn">Kép törlése</button>
               </div>
               <div id="feedMediaPreviewBody"></div>
             </div>
 
-            <div class="post-footer-bar">
-              <div class="composer-tools">
-                <button type="button" class="tool-chip-btn" id="feedAddEmojiBtn">😊 Hangulatjel</button>
-                <span class="post-meta-time" id="feedAuthHint">Bejelentkezve bárki posztolhat, reagálhat és kommentelhet.</span>
-              </div>
+            <div class="fb-composer-actions">
+              <label class="tool-chip-btn fb-photo-label" for="feedImageFile">🖼️ Kép</label>
+              <input type="file" id="feedImageFile" accept="image/*" hidden />
+              <button type="button" class="tool-chip-btn" id="feedAddEmojiBtn">😊 Hangulatjel</button>
               <button type="submit" class="send-pill-btn" id="publishFeedPostBtn">Megosztás</button>
             </div>
           </form>
@@ -2316,6 +2341,7 @@
     const sideAvatarImg = document.getElementById('sideAvatarImg');
     const sideAvatarFallback = document.getElementById('sideAvatarFallback');
     const composerAvatar = document.getElementById('composerAvatar');
+    const feedComposerAvatar = document.getElementById('feedComposerAvatar');
     const roleBadgeShort = document.getElementById('roleBadgeShort');
 
     const profileForm = document.getElementById('profileForm');
@@ -2717,6 +2743,7 @@
       }
       const initial = nick.charAt(0).toUpperCase() || 'V';
       if (composerAvatar) composerAvatar.textContent = initial;
+      if (feedComposerAvatar) feedComposerAvatar.textContent = initial;
       if (homeQuickAvatar) homeQuickAvatar.textContent = initial;
 
       const safeAvatarUrl = sanitizeImageUrl(currentAvatarUrl);
@@ -3802,7 +3829,6 @@
     const memberFeedForm = document.getElementById('memberFeedForm');
     const feedPostText = document.getElementById('feedPostText');
     const feedImageFile = document.getElementById('feedImageFile');
-    const feedLinkInput = document.getElementById('feedLinkInput');
     const feedMediaPreview = document.getElementById('feedMediaPreview');
     const feedMediaPreviewBody = document.getElementById('feedMediaPreviewBody');
     const clearFeedMediaBtn = document.getElementById('clearFeedMediaBtn');
@@ -3848,6 +3874,12 @@
       return '';
     }
 
+    function extractFirstHttpUrl(text) {
+      const match = String(text || '').match(/https?:\/\/[^\s<>"']+/i);
+      if (!match) return '';
+      return sanitizeHttpUrl(match[0].replace(/[),.!?;:]+$/, ''));
+    }
+
     function getCurrentActorId() {
       if (currentUser?.id) return currentUser.id;
       let anonId = safeStorage.getItem('velluna_anon_actor_id');
@@ -3887,7 +3919,7 @@
 
     function renderFeedPreview() {
       if (!feedMediaPreview || !feedMediaPreviewBody) return;
-      const safeLink = sanitizeHttpUrl(feedLinkInput?.value || '');
+      const safeLink = extractFirstHttpUrl(feedPostText?.value || '');
       const ytId = extractYoutubeId(safeLink);
       if (!pendingFeedImageData && !safeLink) {
         feedMediaPreview.classList.remove('active');
@@ -3928,15 +3960,14 @@
       });
     }
 
-    if (feedLinkInput) {
-      feedLinkInput.addEventListener('input', renderFeedPreview);
+    if (feedPostText) {
+      feedPostText.addEventListener('input', renderFeedPreview);
     }
 
     if (clearFeedMediaBtn) {
       clearFeedMediaBtn.addEventListener('click', () => {
         pendingFeedImageData = '';
         if (feedImageFile) feedImageFile.value = '';
-        if (feedLinkInput) feedLinkInput.value = '';
         renderFeedPreview();
       });
     }
@@ -4259,9 +4290,9 @@
     async function publishMemberFeedPost() {
       if (isPublishingFeedPost) return;
       const content = (feedPostText?.value || '').trim();
-      const safeLink = sanitizeHttpUrl(feedLinkInput?.value || '');
+      const safeLink = extractFirstHttpUrl(feedPostText?.value || '');
       if (!content && !pendingFeedImageData && !safeLink) {
-        setStatus('Írj szöveget, tölts fel képet, vagy adj meg egy linket a megosztáshoz.');
+        setStatus('Írj valamit, vagy tölts fel egy képet a megosztáshoz.');
         if (feedPostText) feedPostText.focus();
         return;
       }
@@ -4325,7 +4356,6 @@
         }
 
         if (feedPostText) feedPostText.value = '';
-        if (feedLinkInput) feedLinkInput.value = '';
         if (feedImageFile) feedImageFile.value = '';
         pendingFeedImageData = '';
         renderFeedPreview();
@@ -4612,12 +4642,6 @@
       homeQuickPhotoBtn.addEventListener('click', () => {
         feedImageFile.scrollIntoView({ behavior: 'smooth', block: 'center' });
         feedImageFile.click();
-      });
-    }
-    if (homeQuickVideoBtn && feedLinkInput) {
-      homeQuickVideoBtn.addEventListener('click', () => {
-        feedLinkInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        feedLinkInput.focus();
       });
     }
     if (homeCreateStoryBtn && feedPostText) {
