@@ -2095,11 +2095,17 @@
                 </div>
                 <label style="font-size:0.78rem; font-weight:700;">Hangtípus:
                   <select id="dumaToneSelect" class="field-select" style="margin-top:4px; padding:4px 8px;">
+                    <option value="pop" selected>Messenger-szerű pop</option>
                     <option value="chime">Lágy csippantás</option>
                     <option value="double">Dupla csengő</option>
                     <option value="soft">Meleg harang</option>
                   </select>
                 </label>
+                <label style="display:block; font-size:0.78rem; font-weight:700; margin-top:10px;">
+                  Hangerő: <span id="dumaVolumeValue">80%</span>
+                  <input type="range" id="dumaVolumeRange" min="0" max="100" step="5" value="80" style="width:100%; margin-top:6px;" aria-label="Dumaszoba hangjelzés hangereje" />
+                </label>
+                <button type="button" class="duma-mini-btn" id="testDumaSoundBtn" style="width:100%; justify-content:center; margin-top:8px;">▶ Hang tesztelése</button>
               </div>
             </div>
 
@@ -2446,6 +2452,7 @@
     let activeRoom = 'Esti gondolatok';
     let fontScale = 1;
     let soundEnabled = safeStorage.getItem('velluna_sound_enabled') !== 'false';
+    let dumaSoundVolume = Math.min(1, Math.max(0, Number(safeStorage.getItem('velluna_duma_volume') ?? 0.8) || 0.8));
     let lastSeenMessageId = null;
     let initialMessagesLoaded = false;
     let latestChatText = '';
@@ -2556,13 +2563,45 @@
       toggleSoundBtn.textContent = soundEnabled ? '🔔 Hangjelzés: Be' : '🔕 Hangjelzés: Ki';
     }
 
-    function playChime() {
-      if (!soundEnabled || dumaSoundMode === 'off' || document.body.classList.contains('reduced-motion')) return;
+    function playChime(force = false) {
+      if (!force && (!soundEnabled || dumaSoundMode === 'off' || document.body.classList.contains('reduced-motion'))) return;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const now = ctx.currentTime;
-      const tone = dumaToneType || 'chime';
+      const tone = dumaToneType || 'pop';
+      const volume = Math.min(1, Math.max(0, dumaSoundVolume));
+
+      if (tone === 'pop') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(430, now + 0.09);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.55 * volume, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+
+        const harmonic = ctx.createOscillator();
+        const harmonicGain = ctx.createGain();
+        harmonic.type = 'sine';
+        harmonic.frequency.setValueAtTime(1560, now);
+        harmonic.frequency.exponentialRampToValueAtTime(980, now + 0.045);
+        harmonicGain.gain.setValueAtTime(0.001, now);
+        harmonicGain.gain.linearRampToValueAtTime(0.14 * volume, now + 0.006);
+        harmonicGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+        harmonic.connect(harmonicGain);
+        harmonicGain.connect(ctx.destination);
+        harmonic.start(now);
+        harmonic.stop(now + 0.06);
+        setTimeout(() => ctx.close().catch(() => {}), 300);
+        return;
+      }
 
       if (tone === 'double') {
         [0, 0.14].forEach((offset, idx) => {
@@ -2572,7 +2611,7 @@
           const baseFreq = idx === 0 ? 660 : 880;
           osc.frequency.setValueAtTime(baseFreq, now + offset);
           gain.gain.setValueAtTime(0.001, now + offset);
-          gain.gain.linearRampToValueAtTime(0.11, now + offset + 0.015);
+          gain.gain.linearRampToValueAtTime(0.34 * volume, now + offset + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + 0.11);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -2594,7 +2633,7 @@
         osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
       }
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.12, now + 0.015);
+      gain.gain.linearRampToValueAtTime(0.36 * volume, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + (tone === 'soft' ? 0.2 : 0.14));
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -3300,15 +3339,36 @@
 
     const dumaWhisperToggle = document.getElementById('dumaWhisperToggle');
     const dumaToneSelect = document.getElementById('dumaToneSelect');
-    let dumaToneType = safeStorage.getItem('velluna_duma_tone') || 'chime';
+    let dumaToneType = safeStorage.getItem('velluna_duma_tone_v2') || 'pop';
 
     if (dumaToneSelect) {
       dumaToneSelect.value = dumaToneType;
       dumaToneSelect.addEventListener('change', () => {
-        dumaToneType = dumaToneSelect.value || 'chime';
-        safeStorage.setItem('velluna_duma_tone', dumaToneType);
-        playChime();
+        dumaToneType = dumaToneSelect.value || 'pop';
+        safeStorage.setItem('velluna_duma_tone_v2', dumaToneType);
+        playChime(true);
       });
+    }
+
+    const dumaVolumeRange = document.getElementById('dumaVolumeRange');
+    const dumaVolumeValue = document.getElementById('dumaVolumeValue');
+    const testDumaSoundBtn = document.getElementById('testDumaSoundBtn');
+    function syncDumaVolumeUI() {
+      const percent = Math.round(dumaSoundVolume * 100);
+      if (dumaVolumeRange) dumaVolumeRange.value = String(percent);
+      if (dumaVolumeValue) dumaVolumeValue.textContent = `${percent}%`;
+    }
+    syncDumaVolumeUI();
+    if (dumaVolumeRange) {
+      dumaVolumeRange.addEventListener('input', () => {
+        dumaSoundVolume = Math.min(1, Math.max(0, Number(dumaVolumeRange.value) / 100));
+        safeStorage.setItem('velluna_duma_volume', String(dumaSoundVolume));
+        syncDumaVolumeUI();
+      });
+      dumaVolumeRange.addEventListener('change', () => playChime(true));
+    }
+    if (testDumaSoundBtn) {
+      testDumaSoundBtn.addEventListener('click', () => playChime(true));
     }
 
     function parseTargetAndText(rawContent) {
