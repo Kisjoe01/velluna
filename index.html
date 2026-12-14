@@ -3491,6 +3491,7 @@
     let authUpdateQueue = Promise.resolve();
     let authUpdateGeneration = 0;
     let lastQueuedAuthUserId = undefined;
+    let explicitAuthActionCount = 0;
 
     async function performAuthUI(user, generation) {
       if (generation !== authUpdateGeneration) return;
@@ -3511,8 +3512,8 @@
         if (passwordRecoveryMode) showPasswordRecovery();
         syncDmAuthState();
         if (typeof loadFriendsStateForCurrentUser === 'function') loadFriendsStateForCurrentUser();
-        subscribeLiveRoomMessages();
-        subscribeDumaPresence();
+        try { subscribeLiveRoomMessages(); } catch (err) { console.error('Dumaszoba élő kapcsolat hiba', err); }
+        try { subscribeDumaPresence(); } catch (err) { console.error('Dumaszoba jelenlét hiba', err); }
         await Promise.allSettled([
           syncChatRoomsFromDb(),
           loadMemberFeed(),
@@ -3541,8 +3542,8 @@
         syncDmAuthState();
         if (typeof loadFriendsStateForCurrentUser === 'function') loadFriendsStateForCurrentUser();
         if (typeof stopDumaCamera === 'function') stopDumaCamera(false);
-        subscribeLiveRoomMessages();
-        subscribeDumaPresence();
+        try { subscribeLiveRoomMessages(); } catch (_e) {}
+        try { subscribeDumaPresence(); } catch (_e) {}
         directoryMembers = [];
         if (typeof renderFriendsAndMembersPanel === 'function') renderFriendsAndMembersPanel();
         renderDumaUsersPanel();
@@ -3584,14 +3585,49 @@
       const password = authPassword ? authPassword.value : '';
       if (!email || !password) return setStatus('Add meg az e-mail címed és a jelszavad.');
       if (!checkClientRateLimit('auth-login', 2500, 'Várj néhány másodpercet az újabb belépési próbálkozás előtt.')) return;
+      explicitAuthActionCount += 1;
       loginBtn.disabled = true;
+      setStatus('Bejelentkezés folyamatban...');
       try {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        await updateAuthUI(data.user);
+        if (error) {
+          console.error('Bejelentkezési hiba', error);
+          const code = String(error.code || '').toLowerCase();
+          const message = String(error.message || '').toLowerCase();
+          if (code.includes('email_not_confirmed') || message.includes('email not confirmed')) {
+            setStatus('Az e-mail címed még nincs megerősítve. Kattints a regisztrációkor kapott megerősítő hivatkozásra, majd próbáld újra.');
+          } else if (code.includes('invalid_credentials') || message.includes('invalid login credentials')) {
+            setStatus('Sikertelen belépés. Az e-mail cím vagy a jelszó nem egyezik a fiókkal.');
+          } else if (code.includes('rate_limit') || message.includes('rate limit') || Number(error.status) === 429) {
+            setStatus('Túl sok bejelentkezési próbálkozás történt. Várj néhány percet, majd próbáld újra.');
+          } else {
+            setStatus('A bejelentkezés kapcsolati hiba miatt nem sikerült. Ellenőrizd az internetet, majd próbáld újra.');
+          }
+          return;
+        }
+        const signedInUser = data.session?.user || data.user;
+        if (!signedInUser) {
+          setStatus('A bejelentkezés nem hozott létre munkamenetet. Próbáld újra.');
+          return;
+        }
+        const sessionCheck = await client.auth.getSession();
+        if (sessionCheck.error || sessionCheck.data?.session?.user?.id !== signedInUser.id) {
+          console.error('A bejelentkezési munkamenet nem maradt meg', sessionCheck.error || sessionCheck.data);
+          setStatus('A böngésző nem tudta megőrizni a bejelentkezést. Nyisd meg az oldalt Chrome-ban, ne beépített böngészőben, majd próbáld újra.');
+          return;
+        }
+        try {
+          await updateAuthUI(signedInUser, { force: true });
+        } catch (uiError) {
+          console.error('Bejelentkezés utáni felületfrissítési hiba', uiError);
+          currentUser = signedInUser;
+          syncAuthEntryButtons();
+        }
         activateTab('tab-feed', { focusPanel: true });
-      } catch (_err) {
-        setStatus('Sikertelen belépés. Ellenőrizd az e-mail címet és a jelszót.');
+        setStatus(`Bejelentkezve mint ${getDisplayNickname()}.`);
+      } catch (err) {
+        console.error('Bejelentkezési hiba', err);
+        setStatus('A bejelentkezés kapcsolati hiba miatt nem sikerült. Ellenőrizd az internetet, majd próbáld újra.');
       } finally {
         if (authPassword) authPassword.value = '';
         loginBtn.disabled = false;
@@ -3608,6 +3644,7 @@
       if (!nickCheck.ok) return setStatus(nickCheck.message);
       if (!checkClientRateLimit('auth-register', 5000, 'Várj néhány másodpercet az újabb regisztrációs próbálkozás előtt.')) return;
       const nick = nickCheck.nickname;
+      explicitAuthActionCount += 1;
       registerBtn.disabled = true;
       try {
         if (await isNicknameTaken(client, nick)) return setStatus('Ez a becenév már foglalt, válassz másikat.');
@@ -3675,6 +3712,7 @@
         const confirmation = newPasswordConfirm ? newPasswordConfirm.value : '';
         if (password.length < 10) return setStatus('Az új jelszó legalább 10 karakteres legyen.');
         if (password !== confirmation) return setStatus('A két jelszó nem egyezik.');
+        explicitAuthActionCount += 1;
         saveNewPasswordBtn.disabled = true;
         try {
           const { data, error } = await client.auth.updateUser({ password });
@@ -3710,6 +3748,7 @@
       logoutBtn.addEventListener('click', async () => {
         const client = ensureSupabaseClient();
         if (!client) return;
+        explicitAuthActionCount += 1;
         logoutBtn.disabled = true;
         try {
           const { error } = await client.auth.signOut({ scope: 'local' });
@@ -6225,6 +6264,7 @@
     applyStandaloneDumaModeIfRequested();
 
     (async () => {
+      const initialAuthActionCount = explicitAuthActionCount;
       const client = ensureSupabaseClient();
       if (!client) {
         await updateAuthUI(null);
@@ -6236,6 +6276,7 @@
         if (event === 'PASSWORD_RECOVERY') passwordRecoveryMode = true;
         // A Supabase auth callbacken belül nem indítunk azonnal további kéréseket.
         window.setTimeout(() => {
+          if (event === 'INITIAL_SESSION' && explicitAuthActionCount !== initialAuthActionCount) return;
           if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
             if (nextUser && currentUser?.id === nextUser.id) currentUser = nextUser;
             return;
@@ -6250,10 +6291,12 @@
       try {
         const { data, error } = await client.auth.getSession();
         if (error) throw error;
-        await updateAuthUI(data?.session?.user || null);
+        if (explicitAuthActionCount === initialAuthActionCount) {
+          await updateAuthUI(data?.session?.user || null);
+        }
       } catch (err) {
         console.error('Session betöltési hiba', err);
-        if (!currentUser) {
+        if (!currentUser && explicitAuthActionCount === initialAuthActionCount) {
           await updateAuthUI(null);
           setStatus('A bejelentkezési állapot ellenőrzése nem sikerült. Ellenőrizd a kapcsolatot, majd töltsd újra az oldalt.');
         }
