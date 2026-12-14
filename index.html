@@ -2290,6 +2290,7 @@
           <div class="btn-row">
             <button type="button" class="send-pill-btn" id="dataCheckBtn">Ellenőrzés</button>
             <button type="button" class="a11y-btn" id="exportLocalDataBtn">Régi adatok mentése fájlba</button>
+            <button type="button" class="send-pill-btn" id="migrateLocalDataBtn">Régi poszt átköltöztetése</button>
           </div>
           <p id="dataCheckResult" class="status-strip" role="status" aria-live="polite" style="margin-top: 10px;">Még nem futott ellenőrzés.</p>
         </section>
@@ -2452,6 +2453,7 @@
     const profileForm = document.getElementById('profileForm');
     const dataCheckBtn = document.getElementById('dataCheckBtn');
     const exportLocalDataBtn = document.getElementById('exportLocalDataBtn');
+    const migrateLocalDataBtn = document.getElementById('migrateLocalDataBtn');
     const dataCheckResult = document.getElementById('dataCheckResult');
     const profileNick = document.getElementById('profileNick');
     const profileQuote = document.getElementById('profileQuote');
@@ -3876,6 +3878,34 @@
       });
     }
 
+    if (migrateLocalDataBtn) {
+      migrateLocalDataBtn.addEventListener('click', async () => {
+        migrateLocalDataBtn.disabled = true;
+        if (dataCheckResult) dataCheckResult.textContent = 'Régi poszt átköltöztetése folyamatban...';
+        try {
+          if (!currentUser) throw new Error('Előbb jelentkezz be Kisjoe fiókkal.');
+          const result = typeof migrateLegacyLocalPosts === 'function'
+            ? await migrateLegacyLocalPosts()
+            : { migrated: 0, error: new Error('Az átköltöztető funkció nem érhető el.') };
+          if (typeof loadMemberFeed === 'function') await loadMemberFeed();
+          if (result.error) {
+            const code = result.error.code ? ` (${result.error.code})` : '';
+            const message = result.error.message || 'ismeretlen hiba';
+            if (dataCheckResult) dataCheckResult.textContent = `Az átköltöztetés nem sikerült${code}: ${message}`;
+          } else if (dataCheckResult) {
+            dataCheckResult.textContent = result.migrated
+              ? `Sikerült: ${result.migrated} régi poszt átköltözött a közös adatbázisba. Most koppints az Ellenőrzés gombra.`
+              : 'Nem volt átköltöztetendő saját régi poszt, vagy már átköltözött. Koppints az Ellenőrzés gombra.';
+          }
+        } catch (err) {
+          console.error('Régi poszt átköltöztetési hiba', err);
+          if (dataCheckResult) dataCheckResult.textContent = `Az átköltöztetés nem sikerült: ${err.message || 'ismeretlen hiba'}`;
+        } finally {
+          migrateLocalDataBtn.disabled = false;
+        }
+      });
+    }
+
     if (exportLocalDataBtn) {
       exportLocalDataBtn.addEventListener('click', () => {
         const localPosts = typeof readAllLocalFeedStore === 'function' ? readAllLocalFeedStore().posts : [];
@@ -5001,12 +5031,12 @@
     }
 
     async function migrateLegacyLocalPosts() {
-      if (!currentUser) return;
+      if (!currentUser) return { migrated: 0, error: new Error('Nincs bejelentkezve.') };
       const client = ensureSupabaseClient();
-      if (!client) return;
+      if (!client) return { migrated: 0, error: new Error('A Supabase kliens nem érhető el.') };
       const allPosts = readAllLocalFeedStore().posts;
       const legacyPosts = allPosts.filter(isLegacyOwnLocalPost);
-      if (!legacyPosts.length) return;
+      if (!legacyPosts.length) return { migrated: 0, error: null };
       try {
         const existingResult = await client
           .from('feed_posts')
@@ -5018,9 +5048,12 @@
 ${post.image_url || ''}
 ${post.link_url || ''}`));
         let changed = false;
+        let migrated = 0;
+        let lastError = null;
         for (const post of legacyPosts.slice(0, 20)) {
           const content = String(post.content || '').slice(0, 1200);
-          const imageUrl = String(post.image_url || '');
+          const rawImageUrl = String(post.image_url || '').trim();
+          const imageUrl = rawImageUrl && rawImageUrl.length <= 1900000 ? sanitizeImageUrl(rawImageUrl) : '';
           const linkUrl = sanitizeHttpUrl(post.link_url || '') || extractFirstHttpUrl(content);
           const key = `${content}
 ${imageUrl}
@@ -5036,8 +5069,8 @@ ${linkUrl}`;
               author_id: currentUser.id,
               author_name: getDisplayNickname(),
               content,
-              image_url: imageUrl,
-              link_url: linkUrl
+              image_url: imageUrl || null,
+              link_url: linkUrl || null
             })
             .select('id')
             .single();
@@ -5045,15 +5078,19 @@ ${linkUrl}`;
             post.migrated_db_id = insertResult.data.id;
             existingKeys.add(key);
             changed = true;
+            migrated += 1;
           } else if (insertResult.error) {
+            lastError = insertResult.error;
             console.error('Régi helyi bejegyzés átköltöztetési hiba', insertResult.error);
           }
         }
         if (changed) {
           safeStorage.setItem(LOCAL_FEED_STORAGE_KEY, JSON.stringify({ posts: allPosts }));
         }
+        return { migrated, error: lastError };
       } catch (err) {
         console.error('Régi helyi bejegyzések ellenőrzési hibája', err);
+        return { migrated: 0, error: err };
       }
     }
 
