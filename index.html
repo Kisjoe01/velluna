@@ -2882,7 +2882,16 @@
     function ensureSupabaseClient() {
       if (supabaseClient) return supabaseClient;
       if (window.supabase && typeof window.supabase.createClient === 'function') {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        let authStorage = undefined;
+        try { authStorage = window.localStorage; } catch (_e) {}
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: authStorage
+          }
+        });
         return supabaseClient;
       }
       return null;
@@ -3480,6 +3489,12 @@
 
     function syncAuthEntryButtons() {
       if (authTabLabel) authTabLabel.textContent = currentUser ? 'Fiókom' : 'Bejelentkezés / Regisztráció';
+      if (currentUser && !passwordRecoveryMode) {
+        if (authPanelTitle) authPanelTitle.textContent = '👤 Fiókom';
+        if (authPanelDescription) authPanelDescription.textContent = 'Be vagy jelentkezve a Vellunára.';
+      } else if (!passwordRecoveryMode) {
+        setAuthMode(authMode);
+      }
     }
 
     function showPasswordRecovery() {
@@ -3498,6 +3513,7 @@
     let authUpdateGeneration = 0;
     let lastQueuedAuthUserId = undefined;
     let explicitAuthActionCount = 0;
+    let lastProfileRetryKey = '';
 
     function withTimeout(promise, milliseconds, label) {
       let timer = null;
@@ -3556,10 +3572,19 @@
         } else if (!passwordRecoveryMode) {
           setStatus(`Bejelentkezve mint ${getDisplayNickname()}${roleLabel}.`);
         }
+        if (profileLoadError) {
+          const retryKey = `${currentUser.id}:${Math.floor(Date.now() / 30000)}`;
+          if (lastProfileRetryKey !== retryKey) {
+            lastProfileRetryKey = retryKey;
+            window.setTimeout(() => {
+              if (currentUser?.id === user.id) updateAuthUI(currentUser, { force: true });
+            }, 3000);
+          }
+        }
         // Az adatbetöltés ne tartsa fogva a bejelentkezést.
         void Promise.allSettled([
           syncChatRoomsFromDb(),
-          loadMemberFeed(),
+          migrateLegacyLocalPosts().then(() => loadMemberFeed()),
           loadRoomMessages(),
           loadMagazinePosts(),
           loadDmWorkspace(),
@@ -4888,9 +4913,79 @@
       return { posts: [] };
     }
 
+    function isLegacyOwnLocalPost(post) {
+      if (!currentUser || !post || post.migrated_db_id) return false;
+      if (post.author_id === currentUser.id) return true;
+      const author = String(post.author_name || '').trim().toLowerCase();
+      const ownNames = new Set([
+        getDisplayNickname().trim().toLowerCase(),
+        String(currentProfile?.nickname || '').trim().toLowerCase(),
+        'kisjoe',
+        'kisjoe01'
+      ]);
+      return ownNames.has(author) && (!post.author_id || String(post.author_id).startsWith('anon-'));
+    }
+
     function readLocalFeedStore() {
       if (!currentUser) return { posts: [] };
-      return { posts: readAllLocalFeedStore().posts.filter((post) => post.author_id === currentUser.id) };
+      return { posts: readAllLocalFeedStore().posts.filter(isLegacyOwnLocalPost) };
+    }
+
+    async function migrateLegacyLocalPosts() {
+      if (!currentUser) return;
+      const client = ensureSupabaseClient();
+      if (!client) return;
+      const allPosts = readAllLocalFeedStore().posts;
+      const legacyPosts = allPosts.filter(isLegacyOwnLocalPost);
+      if (!legacyPosts.length) return;
+      try {
+        const existingResult = await client
+          .from('feed_posts')
+          .select('content, image_url, link_url')
+          .eq('author_id', currentUser.id)
+          .limit(200);
+        if (existingResult.error) throw existingResult.error;
+        const existingKeys = new Set((existingResult.data || []).map((post) => `${post.content || ''}
+${post.image_url || ''}
+${post.link_url || ''}`));
+        let changed = false;
+        for (const post of legacyPosts.slice(0, 20)) {
+          const content = String(post.content || '').slice(0, 1200);
+          const imageUrl = String(post.image_url || '');
+          const linkUrl = sanitizeHttpUrl(post.link_url || '') || extractFirstHttpUrl(content);
+          const key = `${content}
+${imageUrl}
+${linkUrl}`;
+          if (existingKeys.has(key)) {
+            post.migrated_db_id = 'already-in-db';
+            changed = true;
+            continue;
+          }
+          const insertResult = await client
+            .from('feed_posts')
+            .insert({
+              author_id: currentUser.id,
+              author_name: getDisplayNickname(),
+              content,
+              image_url: imageUrl,
+              link_url: linkUrl
+            })
+            .select('id')
+            .single();
+          if (!insertResult.error && insertResult.data?.id) {
+            post.migrated_db_id = insertResult.data.id;
+            existingKeys.add(key);
+            changed = true;
+          } else if (insertResult.error) {
+            console.error('Régi helyi bejegyzés átköltöztetési hiba', insertResult.error);
+          }
+        }
+        if (changed) {
+          safeStorage.setItem(LOCAL_FEED_STORAGE_KEY, JSON.stringify({ posts: allPosts }));
+        }
+      } catch (err) {
+        console.error('Régi helyi bejegyzések ellenőrzési hibája', err);
+      }
     }
 
     function writeLocalFeedStore(store) {
@@ -6314,8 +6409,20 @@
         const nextUser = session?.user || null;
         if (event === 'PASSWORD_RECOVERY') passwordRecoveryMode = true;
         // A Supabase auth callbacken belül nem indítunk azonnal további kéréseket.
-        window.setTimeout(() => {
+        window.setTimeout(async () => {
           if (event === 'INITIAL_SESSION' && explicitAuthActionCount !== initialAuthActionCount) return;
+          if (event === 'SIGNED_OUT') {
+            // Régi lap vagy átmeneti hiba ne dobjon ki, ha a session valójában megvan.
+            await new Promise((resolve) => window.setTimeout(resolve, 800));
+            try {
+              const check = await client.auth.getSession();
+              const restoredUser = check.data?.session?.user || null;
+              if (restoredUser) {
+                await updateAuthUI(restoredUser, { force: true });
+                return;
+              }
+            } catch (_e) {}
+          }
           if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
             if (nextUser && currentUser?.id === nextUser.id) currentUser = nextUser;
             return;
@@ -6341,6 +6448,18 @@
         }
       }
       if (passwordRecoveryMode && currentUser) showPasswordRecovery();
+      const recheckSession = async () => {
+        if (document.visibilityState === 'hidden') return;
+        try {
+          const { data } = await client.auth.getSession();
+          const sessionUser = data?.session?.user || null;
+          if (sessionUser && currentUser?.id !== sessionUser.id) {
+            await updateAuthUI(sessionUser, { force: true });
+          }
+        } catch (_e) {}
+      };
+      document.addEventListener('visibilitychange', recheckSession);
+      window.addEventListener('focus', recheckSession);
     })();
   </script>
 </body>
