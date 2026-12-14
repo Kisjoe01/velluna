@@ -1130,6 +1130,31 @@
       color: #4a2fd4;
     }
 
+    .developer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border: 1px solid #d97706;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fff7cc, #ffe08a);
+      color: #713f12;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1.25;
+      vertical-align: middle;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(217, 119, 6, 0.22);
+    }
+
+    body.high-contrast .developer-badge {
+      background: #000;
+      color: #ffe600;
+      border-color: #ffe600;
+      box-shadow: none;
+    }
+
     body.high-contrast .chat-nick.is-self {
       color: #7ef9e0;
     }
@@ -2586,6 +2611,33 @@
       return (prof?.nickname || '').trim() || 'Velluna Tag';
     }
 
+    function isDeveloperProfile(userId) {
+      const id = String(userId || '');
+      if (!id) return false;
+      if (currentUser && id === String(currentUser.id)) return Boolean(isOwner);
+      const prof = profilesById.get(id);
+      if (String(prof?.role || '').toLowerCase() === 'owner') return true;
+      try {
+        const member = (directoryMembers || []).find((m) => String(m.id) === id);
+        return String(member?.role || '').toLowerCase() === 'owner';
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function createDeveloperBadge() {
+      const badge = document.createElement('span');
+      badge.className = 'developer-badge';
+      badge.textContent = '👑 Fejlesztő';
+      badge.title = 'A Velluna fejlesztője és tulajdonosa';
+      badge.setAttribute('aria-label', 'A Velluna fejlesztője és tulajdonosa');
+      return badge;
+    }
+
+    function appendDeveloperBadge(parent, userId) {
+      if (parent && isDeveloperProfile(userId)) parent.appendChild(createDeveloperBadge());
+    }
+
     function formatTimeHu(isoString) {
       const d = isoString ? new Date(isoString) : new Date();
       if (Number.isNaN(d.getTime())) return '00:00:00';
@@ -3264,13 +3316,16 @@
 
     function syncSidebarIdentity() {
       const nick = getDisplayNickname();
-      if (sideDisplayName) sideDisplayName.textContent = nick;
+      if (sideDisplayName) {
+        sideDisplayName.textContent = nick;
+        if (currentUser && isOwner) sideDisplayName.appendChild(createDeveloperBadge());
+      }
       if (sideUserHandle) {
         const slug = nick.toLowerCase().replace(/[^a-z0-9áéíóöőúüű]+/gi, '').slice(0, 16) || 'velluna';
-        sideUserHandle.textContent = `@${slug}`;
+        sideUserHandle.textContent = `@${slug}${isOwner ? ' • A Velluna fejlesztője' : ''}`;
       }
       if (roleBadgeShort) {
-        roleBadgeShort.textContent = isOwner ? '👑' : 'Tag';
+        roleBadgeShort.textContent = isOwner ? '👑 Fejlesztő' : 'Tag';
       }
       const initial = nick.charAt(0).toUpperCase() || 'V';
       if (composerAvatar) composerAvatar.textContent = initial;
@@ -3580,7 +3635,7 @@
         syncOwnerUI();
         syncSidebarIdentity();
         syncProfileFormState();
-        const roleLabel = isOwner ? ' • 👑 Tulajdonos' : '';
+        const roleLabel = isOwner ? ' • 👑 Fejlesztő / tulajdonos' : '';
         if (currentUserInfo) {
           currentUserInfo.textContent = `Bejelentkezve mint: ${getDisplayNickname()} (${currentUser.email || 'tag'})${roleLabel}`;
         }
@@ -4243,6 +4298,7 @@
             btn.setAttribute('aria-pressed', String(!u.self && dumaSelectedTarget === u.nickname));
             const nameSpan = document.createElement('span');
             nameSpan.textContent = `${u.self ? '🟢' : '👤'} ${u.nickname}${u.self ? ' (te)' : ''}`;
+            appendDeveloperBadge(nameSpan, u.id);
             btn.appendChild(nameSpan);
             btn.addEventListener('click', () => {
               dumaSelectedTarget = dumaSelectedTarget === u.nickname ? 'Mindenkinek' : u.nickname;
@@ -4369,7 +4425,10 @@
           nickSpan.type = 'button';
           nickSpan.className = self ? 'duma-msg-nick is-self' : 'duma-msg-nick';
           nickSpan.textContent = `${msg.nickname || 'Velluna Tag'}`;
-          nickSpan.title = 'Kattints a megszólításhoz';
+          appendDeveloperBadge(nickSpan, msg.user_id);
+          nickSpan.title = isDeveloperProfile(msg.user_id)
+            ? 'A Velluna fejlesztője és tulajdonosa. Kattints a megszólításhoz'
+            : 'Kattints a megszólításhoz';
           nickSpan.addEventListener('click', () => {
             dumaSelectedTarget = msg.nickname || 'Mindenkinek';
             if (dumaTargetSelect) dumaTargetSelect.value = dumaSelectedTarget;
@@ -4664,7 +4723,7 @@
       const client = ensureSupabaseClient();
       if (!client || !currentUser) return;
       try {
-        const { data, error } = await client.from('profiles').select('id, nickname').order('nickname', { ascending: true });
+        const { data, error } = await client.from('profiles').select('id, nickname, role').order('nickname', { ascending: true });
         if (error) throw error;
         profilesById = new Map();
         (data || []).forEach((p) => profilesById.set(p.id, p));
@@ -4675,7 +4734,7 @@
             if (p.id === currentUser.id) return;
             const opt = document.createElement('option');
             opt.value = p.id;
-            opt.textContent = (p.nickname || '').trim() || 'Velluna Tag';
+            opt.textContent = `${(p.nickname || '').trim() || 'Velluna Tag'}${String(p.role || '').toLowerCase() === 'owner' ? ' 👑 Fejlesztő' : ''}`;
             dmPartnerSelect.appendChild(opt);
           });
           if (prev) dmPartnerSelect.value = prev;
@@ -4701,6 +4760,7 @@
         btn.setAttribute('data-focus-key', `dm-thread-${conv.id}`);
         const partnerName = document.createElement('strong');
         partnerName.textContent = getPartnerNickname(otherId);
+        appendDeveloperBadge(partnerName, otherId);
         const threadTime = document.createElement('small');
         threadTime.textContent = formatTimeHu(conv.last_message_at || conv.created_at);
         btn.append(partnerName, document.createElement('br'), threadTime);
@@ -4731,7 +4791,9 @@
         timeSpan.textContent = `[${formatTimeHu(msg.created_at)}]`;
         const nickSpan = document.createElement('span');
         nickSpan.className = `chat-nick ${self ? 'is-self' : ''}`;
-        nickSpan.textContent = `${sender}:`;
+        nickSpan.textContent = sender;
+        appendDeveloperBadge(nickSpan, msg.sender_id);
+        nickSpan.appendChild(document.createTextNode(':'));
         row.append(timeSpan, nickSpan, document.createTextNode(` ${msg.content || ''}`));
         dmStream.appendChild(row);
       });
@@ -5291,6 +5353,7 @@ ${linkUrl}`;
         const nameEl = document.createElement('div');
         nameEl.className = 'post-author-name';
         nameEl.textContent = post.author_name || 'Velluna Tag';
+        appendDeveloperBadge(nameEl, post.author_id);
 
         const timeEl = document.createElement('div');
         timeEl.className = 'post-meta-time';
@@ -5437,7 +5500,9 @@ ${linkUrl}`;
             cTime.textContent = `[${formatTimeHu(cmt.created_at)}]`;
             const cNick = document.createElement('span');
             cNick.className = 'chat-nick';
-            cNick.textContent = `${cmt.author_name || 'Velluna Tag'}:`;
+            cNick.textContent = cmt.author_name || 'Velluna Tag';
+            appendDeveloperBadge(cNick, cmt.author_id);
+            cNick.appendChild(document.createTextNode(':'));
             cRow.append(cTime, cNick, document.createTextNode(` ${cmt.content || ''}`));
             commentsBox.appendChild(cRow);
           });
@@ -5514,7 +5579,8 @@ ${linkUrl}`;
         let dbComments = [];
         let dbReactions = [];
         if (postIds.length > 0) {
-          const [commentsResult, reactionsResult] = await Promise.all([
+          const authorIds = [...new Set(posts.map((post) => post.author_id).filter(Boolean))];
+          const [commentsResult, reactionsResult, authorProfilesResult] = await Promise.all([
             client
               .from('feed_comments')
               .select('id, post_id, author_id, author_name, content, created_at')
@@ -5525,12 +5591,30 @@ ${linkUrl}`;
               .from('feed_reactions')
               .select('id, post_id, user_id, reaction_type')
               .in('post_id', postIds)
-              .limit(1000)
+              .limit(1000),
+            authorIds.length
+              ? client.from('profiles').select('id, nickname, role').in('id', authorIds)
+              : Promise.resolve({ data: [], error: null })
           ]);
           if (commentsResult.error) console.error('Kommentek betöltési hiba', commentsResult.error);
           else dbComments = commentsResult.data || [];
           if (reactionsResult.error) console.error('Reakciók betöltési hiba', reactionsResult.error);
           else dbReactions = reactionsResult.data || [];
+          if (authorProfilesResult.error) console.error('Szerzői jogosultságok betöltési hiba', authorProfilesResult.error);
+          else (authorProfilesResult.data || []).forEach((profile) => {
+            const existing = profilesById.get(profile.id) || {};
+            profilesById.set(profile.id, { ...existing, ...profile });
+          });
+          const commentAuthorIds = [...new Set(dbComments.map((comment) => comment.author_id).filter((id) => id && !profilesById.has(id)))];
+          if (commentAuthorIds.length) {
+            const commentProfilesResult = await client.from('profiles').select('id, nickname, role').in('id', commentAuthorIds);
+            if (!commentProfilesResult.error) {
+              (commentProfilesResult.data || []).forEach((profile) => {
+                const existing = profilesById.get(profile.id) || {};
+                profilesById.set(profile.id, { ...existing, ...profile });
+              });
+            }
+          }
         }
         if (generation !== memberFeedLoadGeneration || requestedUserId !== (currentUser?.id || null)) return;
         const commentsMap = new Map();
@@ -5861,7 +5945,7 @@ ${linkUrl}`;
         try {
           const { data: profs, error } = await client
             .from('profiles')
-            .select('id, nickname, bio')
+            .select('id, nickname, bio, role')
             .order('nickname', { ascending: true })
             .limit(30);
           if (!error && Array.isArray(profs) && profs.length > 0) {
@@ -5870,7 +5954,8 @@ ${linkUrl}`;
               .map((p) => ({
                 id: String(p.id),
                 nickname: (p.nickname || '').trim() || 'Velluna Tag',
-                bio: (p.bio || '').trim() || 'Közösségi tag'
+                bio: (p.bio || '').trim() || 'Közösségi tag',
+                role: String(p.role || 'member').toLowerCase()
               }));
           }
         } catch (_e) {}
@@ -5909,9 +5994,12 @@ ${linkUrl}`;
         const nm = document.createElement('div');
         nm.className = 'suggestion-name';
         nm.textContent = m.nickname;
+        appendDeveloperBadge(nm, m.id);
         const sb = document.createElement('div');
         sb.className = 'suggestion-sub';
-        sb.textContent = status === 'friends' ? '✓ Barátod' : (m.bio || 'Közösségi tag');
+        sb.textContent = String(m.role || '').toLowerCase() === 'owner'
+          ? 'A Velluna fejlesztője és tulajdonosa'
+          : (status === 'friends' ? '✓ Barátod' : (m.bio || 'Közösségi tag'));
 
         info.appendChild(nm);
         info.appendChild(sb);
