@@ -562,11 +562,68 @@
     }
 
     .profile-header-box {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding-top: 4px;
+      padding: 24px 16px 20px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(198, 230, 255, 0.92), rgba(248, 212, 232, 0.92), rgba(255, 230, 168, 0.92));
+      background-size: cover;
+      background-position: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65), 0 10px 24px rgba(24, 26, 32, 0.10);
+    }
+
+    .profile-header-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.28) 46%, rgba(255,255,255,0.86) 100%);
+      pointer-events: none;
+    }
+
+    .profile-header-box > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    body.high-contrast .profile-header-box::before {
+      background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.88));
+    }
+
+    .profile-cover-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    .profile-cover-option {
+      min-height: 72px;
+      border: 3px solid transparent;
+      border-radius: 16px;
+      padding: 10px;
+      color: #fff;
+      font-weight: 900;
+      text-shadow: 0 1px 5px rgba(0,0,0,0.75);
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+    }
+
+    .profile-cover-option[aria-pressed="true"] {
+      border-color: #d97706;
+      outline: 3px solid rgba(217, 119, 6, 0.35);
+    }
+
+    .profile-cover-option:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .avatar-cluster {
@@ -618,16 +675,40 @@
     }
 
     .profile-display-name {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      max-width: 100%;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.82);
+      box-shadow: 0 3px 12px rgba(24,26,32,0.12);
+      backdrop-filter: blur(6px);
       font-size: 1.08rem;
       font-weight: 800;
-      color: var(--text-main);
+      color: #171923;
       line-height: 1.25;
     }
 
     .profile-handle {
+      display: inline-block;
+      max-width: 100%;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.76);
+      backdrop-filter: blur(6px);
       font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-top: 2px;
+      font-weight: 700;
+      color: #3f4658;
+      margin-top: 6px;
+    }
+
+    body.high-contrast .profile-display-name,
+    body.high-contrast .profile-handle {
+      background: #000;
+      color: #fff;
+      outline: 1px solid #fff;
     }
 
     .side-nav {
@@ -1904,7 +1985,7 @@
   <div class="app-shell">
     <!-- BAL SÁV -->
     <aside class="left-rail" aria-label="Felhasználói menü">
-      <div class="profile-header-box">
+      <div class="profile-header-box" id="profileHeaderBox">
         <div class="avatar-cluster">
           <div class="avatar-blob" aria-hidden="true"></div>
           <div class="avatar-main" id="sideAvatarBox">
@@ -2305,6 +2386,21 @@
                 <textarea id="profileBio" class="field-textarea" maxlength="500"></textarea>
               </div>
             </div>
+            <div>
+              <span class="field-label">Profil háttere</span>
+              <p class="auth-help-text">Válassz kész hátteret, vagy tölts fel saját képet. A név mögé világos réteg kerül, hogy jól olvasható maradjon. A választás a Profil mentése gombbal rögzül.</p>
+              <div class="profile-cover-options" role="group" aria-label="Kész profilhátterek">
+                <button type="button" class="profile-cover-option" data-cover-name="Természet" data-cover-url="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" style="background-image: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&amp;fit=crop&amp;w=600&amp;q=70');" aria-pressed="false">🌲 Természet</button>
+                <button type="button" class="profile-cover-option" data-cover-name="Állatok" data-cover-url="https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" style="background-image: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&amp;fit=crop&amp;w=600&amp;q=70');" aria-pressed="false">🦁 Állatok</button>
+                <button type="button" class="profile-cover-option" data-cover-name="Technika" data-cover-url="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" style="background-image: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&amp;fit=crop&amp;w=600&amp;q=70');" aria-pressed="false">💻 Technika</button>
+                <button type="button" class="profile-cover-option" data-cover-name="Tenger" data-cover-url="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" style="background-image: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=600&amp;q=70');" aria-pressed="false">🌊 Tenger</button>
+                <button type="button" class="profile-cover-option" data-cover-name="Űr" data-cover-url="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" style="background-image: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&amp;fit=crop&amp;w=600&amp;q=70');" aria-pressed="false">🌌 Űr</button>
+                <button type="button" class="profile-cover-option" data-cover-name="Egyszerű" data-cover-url="" style="background: linear-gradient(135deg, #c6e6ff, #f8d4e8, #ffe6a8); color: #171923; text-shadow: none;" aria-pressed="false">✨ Egyszerű</button>
+              </div>
+              <label class="field-label" for="profileCoverFile">Saját háttérkép feltöltése</label>
+              <input type="file" id="profileCoverFile" class="field-input" accept="image/*" />
+              <p class="auth-help-text" id="profileCoverStatus" role="status" aria-live="polite"></p>
+            </div>
             <button type="submit" class="send-pill-btn">Profil mentése</button>
             <p id="profileSavedMsg" class="status-strip" role="status" aria-live="polite" style="display: none; margin-top: 10px;"></p>
           </form>
@@ -2485,6 +2581,9 @@
     const profileNick = document.getElementById('profileNick');
     const profileQuote = document.getElementById('profileQuote');
     const profileAvatarFile = document.getElementById('profileAvatarFile');
+    const profileCoverFile = document.getElementById('profileCoverFile');
+    const profileCoverStatus = document.getElementById('profileCoverStatus');
+    const profileHeaderBox = document.getElementById('profileHeaderBox');
     const profileBio = document.getElementById('profileBio');
     const profileSavedMsg = document.getElementById('profileSavedMsg');
 
@@ -2581,6 +2680,8 @@
     let currentNickname = '';
     let currentProfile = null;
     let currentAvatarUrl = '';
+    let currentCoverUrl = '';
+    let selectedCoverUrl = '';
     let activeRoom = 'Esti gondolatok';
     let fontScale = 1;
     let soundEnabled = safeStorage.getItem('velluna_sound_enabled') !== 'false';
@@ -3316,6 +3417,24 @@
       });
     });
 
+    function syncProfileCoverSelection() {
+      document.querySelectorAll('.profile-cover-option').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String((btn.getAttribute('data-cover-url') || '') === selectedCoverUrl));
+        btn.disabled = !currentUser;
+      });
+      if (profileCoverFile) profileCoverFile.disabled = !currentUser;
+    }
+
+    function applyProfileCover(url) {
+      const safeUrl = sanitizeImageUrl(url || '');
+      if (!profileHeaderBox) return;
+      if (safeUrl) {
+        profileHeaderBox.style.backgroundImage = `linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.20) 48%, rgba(255,255,255,0.72)), url("${safeUrl.replace(/"/g, '%22')}")`;
+      } else {
+        profileHeaderBox.style.backgroundImage = '';
+      }
+    }
+
     function syncSidebarIdentity() {
       const nick = getDisplayNickname();
       if (sideDisplayName) {
@@ -3329,6 +3448,8 @@
       if (roleBadgeShort) {
         roleBadgeShort.textContent = isOwner ? '👑 Fejlesztő' : 'Tag';
       }
+      applyProfileCover(selectedCoverUrl || currentCoverUrl);
+      syncProfileCoverSelection();
       const initial = nick.charAt(0).toUpperCase() || 'V';
       if (composerAvatar) composerAvatar.textContent = initial;
       if (feedComposerAvatar) feedComposerAvatar.textContent = initial;
@@ -3380,14 +3501,14 @@
         .from('profiles')
         .update(fields)
         .eq('id', user.id)
-        .select('id, nickname, avatar_url, quote, bio, role')
+        .select('id, nickname, avatar_url, cover_url, quote, bio, role')
         .maybeSingle();
       if (updateResult.error) throw updateResult.error;
       if (updateResult.data) return updateResult.data;
       const insertResult = await client
         .from('profiles')
         .insert({ id: user.id, ...fields })
-        .select('id, nickname, avatar_url, quote, bio, role')
+        .select('id, nickname, avatar_url, cover_url, quote, bio, role')
         .single();
       if (!insertResult.error) return insertResult.data;
       if (String(insertResult.error.code || '') === '23505') {
@@ -3395,7 +3516,7 @@
           .from('profiles')
           .update(fields)
           .eq('id', user.id)
-          .select('id, nickname, avatar_url, quote, bio, role')
+          .select('id, nickname, avatar_url, cover_url, quote, bio, role')
           .maybeSingle();
         if (!retry.error && retry.data) return retry.data;
       }
@@ -3405,10 +3526,18 @@
     async function ensureUserProfile(client, user) {
       const existingResult = await client
         .from('profiles')
-        .select('id, nickname, avatar_url, quote, bio, role')
+        .select('id, nickname, avatar_url, cover_url, quote, bio, role')
         .eq('id', user.id)
         .maybeSingle();
-      if (existingResult.error) throw existingResult.error;
+      if (existingResult.error) {
+        const fallbackResult = await client
+          .from('profiles')
+          .select('id, nickname, avatar_url, quote, bio, role')
+          .eq('id', user.id)
+          .maybeSingle();
+        if (!fallbackResult.error && fallbackResult.data) return { ...fallbackResult.data, cover_url: '' };
+        throw existingResult.error;
+      }
       if (existingResult.data) return existingResult.data;
       const baseNickname = getFallbackNickname(user);
       let lastError = null;
@@ -3418,14 +3547,14 @@
         const insertResult = await client
           .from('profiles')
           .insert({ id: user.id, nickname, avatar_url: '', quote: '', bio: '' })
-          .select('id, nickname, avatar_url, quote, bio, role')
+          .select('id, nickname, avatar_url, cover_url, quote, bio, role')
           .single();
         if (!insertResult.error) return insertResult.data;
         lastError = insertResult.error;
         if (String(insertResult.error.code || '') !== '23505') break;
         const racedProfile = await client
           .from('profiles')
-          .select('id, nickname, avatar_url, quote, bio, role')
+          .select('id, nickname, avatar_url, cover_url, quote, bio, role')
           .eq('id', user.id)
           .maybeSingle();
         if (racedProfile.data) return racedProfile.data;
@@ -3441,11 +3570,12 @@
 
     function syncProfileFormState() {
       const disabled = !currentUser;
-      [profileNick, profileQuote, profileBio, profileAvatarFile].forEach((field) => {
+      [profileNick, profileQuote, profileBio, profileAvatarFile, profileCoverFile].forEach((field) => {
         if (field) field.disabled = disabled;
       });
       const submitBtn = profileForm?.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = disabled;
+      syncProfileCoverSelection();
       if (disabled) showProfileMessage('A profil szerkesztéséhez előbb jelentkezz be.');
       else if (profileSavedMsg?.textContent === 'A profil szerkesztéséhez előbb jelentkezz be.') showProfileMessage('');
     }
@@ -3456,6 +3586,8 @@
         currentProfile = null;
         currentNickname = '';
         currentAvatarUrl = '';
+        currentCoverUrl = '';
+        selectedCoverUrl = '';
         if (profileNick) profileNick.value = '';
         if (profileQuote) profileQuote.value = '';
         if (profileBio) profileBio.value = '';
@@ -3478,6 +3610,8 @@
         currentProfile = data || null;
         currentNickname = String(data?.nickname || getFallbackNickname(user)).trim();
         currentAvatarUrl = String(data?.avatar_url || '').trim();
+        currentCoverUrl = String(data?.cover_url || '').trim();
+        selectedCoverUrl = currentCoverUrl;
         if (profileNick) profileNick.value = currentNickname;
         if (profileQuote) profileQuote.value = data?.quote || '';
         if (profileBio) profileBio.value = data?.bio || '';
@@ -3490,6 +3624,8 @@
         currentProfile = null;
         currentNickname = getFallbackNickname(user);
         currentAvatarUrl = '';
+        currentCoverUrl = '';
+        selectedCoverUrl = '';
         if (profileNick) profileNick.value = currentNickname;
         if (profileQuote) profileQuote.value = '';
         if (profileBio) profileBio.value = '';
@@ -4036,6 +4172,43 @@
       });
     }
 
+    document.querySelectorAll('.profile-cover-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!currentUser) {
+          showProfileMessage('A profil hátterének módosításához előbb jelentkezz be.');
+          return;
+        }
+        selectedCoverUrl = btn.getAttribute('data-cover-url') || '';
+        if (profileCoverFile) profileCoverFile.value = '';
+        applyProfileCover(selectedCoverUrl);
+        syncProfileCoverSelection();
+        if (profileCoverStatus) profileCoverStatus.textContent = `${btn.getAttribute('data-cover-name') || 'Kiválasztott'} háttér előnézete látszik fent. A rögzítéshez koppints a Profil mentése gombra.`;
+      });
+    });
+
+    if (profileCoverFile) {
+      profileCoverFile.addEventListener('change', async () => {
+        const file = profileCoverFile.files && profileCoverFile.files[0];
+        if (!file) return;
+        if (!currentUser) {
+          showProfileMessage('A profil hátterének módosításához előbb jelentkezz be.');
+          profileCoverFile.value = '';
+          return;
+        }
+        try {
+          if (profileCoverStatus) profileCoverStatus.textContent = 'Háttérkép előkészítése...';
+          selectedCoverUrl = await readImageFileAsDataUrl(file, { maxDimension: 1600, maxDataUrlLength: 1200000 });
+          applyProfileCover(selectedCoverUrl);
+          syncProfileCoverSelection();
+          if (profileCoverStatus) profileCoverStatus.textContent = 'Saját háttérkép előnézete látszik fent. A rögzítéshez koppints a Profil mentése gombra.';
+        } catch (err) {
+          console.error('Háttérkép feldolgozási hiba', err);
+          profileCoverFile.value = '';
+          if (profileCoverStatus) profileCoverStatus.textContent = 'Ezt a képet nem sikerült feldolgozni. Próbálj másik képet.';
+        }
+      });
+    }
+
     if (profileForm) {
       profileForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -4073,24 +4246,48 @@
           if (profileAvatarFile && profileAvatarFile.files && profileAvatarFile.files[0]) {
             avatarUrl = await readImageFileAsDataUrl(profileAvatarFile.files[0], { maxDimension: 512, maxDataUrlLength: 700000 });
           }
-          const savedProfile = await saveProfileRecord(client, currentUser, {
-            nickname: nick,
-            quote,
-            bio,
-            avatar_url: avatarUrl
-          });
+          let coverSaveFailed = false;
+          let savedProfile;
+          try {
+            savedProfile = await saveProfileRecord(client, currentUser, {
+              nickname: nick,
+              quote,
+              bio,
+              avatar_url: avatarUrl,
+              cover_url: selectedCoverUrl || ''
+            });
+          } catch (coverError) {
+            const coverMessage = String(coverError?.message || '').toLowerCase();
+            if (!coverMessage.includes('cover_url')) throw coverError;
+            coverSaveFailed = true;
+            savedProfile = await saveProfileRecord(client, currentUser, {
+              nickname: nick,
+              quote,
+              bio,
+              avatar_url: avatarUrl
+            });
+          }
           currentNickname = String(savedProfile?.nickname || nick).trim();
           currentAvatarUrl = String(savedProfile?.avatar_url || avatarUrl || '').trim();
+          currentCoverUrl = coverSaveFailed ? currentCoverUrl : String(savedProfile?.cover_url ?? selectedCoverUrl ?? '').trim();
+          selectedCoverUrl = coverSaveFailed ? selectedCoverUrl : currentCoverUrl;
           isOwner = String(savedProfile?.role || '').toLowerCase() === 'owner';
           profileLoadError = null;
           if (profileNick) profileNick.value = currentNickname;
           if (profileAvatarFile) profileAvatarFile.value = '';
+          if (profileCoverFile) profileCoverFile.value = '';
           syncOwnerUI();
           syncSidebarIdentity();
           subscribeDumaPresence();
           renderDumaUsersPanel();
-          showProfileMessage('Profil mentve.');
-          setStatus('Profil elmentve.');
+          if (coverSaveFailed) {
+            showProfileMessage('A profil mentve, de a háttérképhez még futtatni kell a velluna-profil-hatter.sql fájlt Supabase-ben.');
+            setStatus('Profil mentve, a háttérkép mentéséhez Supabase-frissítés kell.');
+          } else {
+            showProfileMessage('Profil és háttérkép mentve.');
+            setStatus('Profil elmentve.');
+            if (profileCoverStatus) profileCoverStatus.textContent = 'A kiválasztott háttérkép elmentve.';
+          }
         } catch (err) {
           console.error('Profil mentési hiba', err);
           const message = String(err?.code || '') === '23505'
