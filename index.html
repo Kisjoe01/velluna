@@ -1792,7 +1792,7 @@
           <span class="nav-item-left"><span>✉️</span><span>Üzenetek</span></span>
           <span class="nav-badge" id="dmBadgeCount">0</span>
         </button>
-        <button type="button" class="nav-item-btn" role="tab" id="tab-duma" aria-selected="false" aria-controls="panel-duma">
+        <button type="button" class="nav-item-btn" role="tab" id="tab-duma" aria-selected="false" aria-controls="panel-duma" title="Dumaszoba megnyitása új böngészőlapon" aria-label="Dumaszoba megnyitása új böngészőlapon">
           <span class="nav-item-left"><span>🗨️</span><span>Dumaszoba</span></span>
           <span class="nav-badge live-chat-badge">LIVE</span>
         </button>
@@ -2797,6 +2797,10 @@
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
+        if (tab.id === 'tab-duma') {
+          openDumaInNewTab();
+          return;
+        }
         activateTab(tab.id);
         setStatus(`Megnyitva: ${titlesByTab[tab.id] || tab.textContent.trim()}.`);
       });
