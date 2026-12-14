@@ -2004,6 +2004,16 @@
       outline: 3px solid var(--focus-color);
       outline-offset: 2px;
     }
+    .languages-wrap { position: fixed; top: 14px; right: 14px; z-index: 1200; }
+    .languages-btn { min-height: 44px; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(15,23,42,0.16); font: inherit; font-weight: 900; cursor: pointer; }
+    .languages-btn:hover, .languages-btn:focus-visible { border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 2px; }
+    .languages-menu { position: absolute; top: calc(100% + 8px); right: 0; width: 190px; padding: 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 18px 45px rgba(15,23,42,0.22); }
+    .languages-menu[hidden] { display: none !important; }
+    .language-option-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 9px 12px; border: 0; border-radius: 11px; background: transparent; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+    .language-option-btn:hover, .language-option-btn:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
+    .language-option-btn[aria-checked="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+    body.high-contrast .languages-btn, body.high-contrast .languages-menu { background: #050608; color: #fff; border-color: #fff; }
+    body.high-contrast .language-option-btn { color: #fff; }
     .translate-control { display: block; margin-top: 6px; }
     .translate-control.is-inline { display: inline-block; margin: 0 0 0 8px; vertical-align: middle; }
     .translate-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
@@ -2038,6 +2048,15 @@
 <body>
   <a class="skip-link" href="#main-content">Ugrás a fő tartalomra</a>
 
+  <div class="languages-wrap" id="languagesWrap">
+    <button type="button" class="languages-btn" id="languagesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="languagesMenu">🌐 Languages</button>
+    <div class="languages-menu" id="languagesMenu" role="menu" aria-label="Languages" hidden>
+      <button type="button" class="language-option-btn" role="menuitemradio" aria-checked="false" data-language="hu"><span>🇭🇺 Magyar</span><span aria-hidden="true">✓</span></button>
+      <button type="button" class="language-option-btn" role="menuitemradio" aria-checked="false" data-language="en"><span>🇬🇧 English</span><span aria-hidden="true">✓</span></button>
+      <button type="button" class="language-option-btn" role="menuitemradio" aria-checked="false" data-language="de"><span>🇩🇪 Deutsch</span><span aria-hidden="true">✓</span></button>
+    </div>
+  </div>
+
   <div class="a11y-corner-wrap">
     <button
       type="button"
@@ -2054,14 +2073,6 @@
       <div class="a11y-popover-head">
         <span>Akadálymentes beállítások</span>
         <button type="button" class="a11y-btn" id="a11yMenuClose" aria-label="Akadálymentes menü bezárása">✕</button>
-      </div>
-      <div class="a11y-group">
-        <label for="languageSelect" style="font-weight: 700;">🌐 Nyelv / Language / Sprache:</label>
-        <select id="languageSelect" class="a11y-btn" aria-label="Nyelv / Language / Sprache">
-          <option value="hu">Magyar</option>
-          <option value="en">English</option>
-          <option value="de">Deutsch</option>
-        </select>
       </div>
       <div class="a11y-group">
         <span style="font-weight: 700; margin-right: 4px;">Betűméret:</span>
@@ -2677,7 +2688,7 @@
     // Google Fordító-szerű szövegfordítás. Csak gombnyomásra küldi el a kiválasztott szöveget fordításra.
     const translationCache = new Map();
     function getTranslationTargetLanguage() {
-      const selected = document.getElementById('languageSelect')?.value || safeStorage.getItem('velluna_language') || '';
+      const selected = safeStorage.getItem('velluna_language') || '';
       if (['hu','en','de'].includes(selected)) return selected;
       const browserLanguage = (navigator.language || 'hu').toLowerCase();
       return browserLanguage.startsWith('hu') ? 'hu' : (browserLanguage.startsWith('de') ? 'de' : 'en');
@@ -7624,7 +7635,10 @@ ${linkUrl}`;
       en: new Map(VELLUNA_TRANSLATIONS.map(([hu,en]) => [hu,en])),
       de: new Map(VELLUNA_TRANSLATIONS.map(([hu,,de]) => [hu,de]))
     };
-    const languageSelect = document.getElementById('languageSelect');
+    const languagesWrap = document.getElementById('languagesWrap');
+    const languagesBtn = document.getElementById('languagesBtn');
+    const languagesMenu = document.getElementById('languagesMenu');
+    const languageOptionBtns = Array.from(document.querySelectorAll('.language-option-btn'));
     let currentLanguage = safeStorage.getItem('velluna_language') || '';
     if (!['hu','en','de'].includes(currentLanguage)) {
       const browserLanguage = (navigator.language || 'hu').toLowerCase();
@@ -7661,7 +7675,7 @@ ${linkUrl}`;
     function shouldSkipTranslationNode(node) {
       const parent = node.parentElement;
       if (!parent) return true;
-      if (parent.closest('script,style,textarea,input,select,#languageSelect')) return true;
+      if (parent.closest('script,style,textarea,input,select,#languagesWrap')) return true;
       return false;
     }
 
@@ -7669,7 +7683,12 @@ ${linkUrl}`;
       if (languageObserver) languageObserver.disconnect();
       document.documentElement.lang = currentLanguage === 'hu' ? 'hu' : currentLanguage;
       document.title = translateDynamicText('Velluna – Akadálymentes Közösségi Tér', currentLanguage);
-      if (languageSelect) languageSelect.value = currentLanguage;
+      languageOptionBtns.forEach((button) => {
+        const active = button.dataset.language === currentLanguage;
+        button.setAttribute('aria-checked', String(active));
+        const check = button.querySelector('span[aria-hidden="true"]');
+        if (check) check.style.visibility = active ? 'visible' : 'hidden';
+      });
 
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const nodes = [];
@@ -7694,7 +7713,7 @@ ${linkUrl}`;
       }
 
       document.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => {
-        if (el.id === 'languageSelect') return;
+        if (el.closest('#languagesWrap')) return;
         let saved = originalAttributes.get(el);
         if (!saved) { saved = {}; originalAttributes.set(el, saved); }
         for (const attr of ['placeholder','title','aria-label']) {
@@ -7712,13 +7731,32 @@ ${linkUrl}`;
       }
     }
 
-    if (languageSelect) {
-      languageSelect.addEventListener('change', () => {
-        currentLanguage = languageSelect.value;
-        safeStorage.setItem('velluna_language', currentLanguage);
-        applyLanguage();
-      });
+    function setLanguagesMenuOpen(open) {
+      if (!languagesBtn || !languagesMenu) return;
+      languagesMenu.hidden = !open;
+      languagesBtn.setAttribute('aria-expanded', String(open));
     }
+    if (languagesBtn) {
+      languagesBtn.addEventListener('click', () => setLanguagesMenuOpen(languagesMenu?.hidden));
+    }
+    languageOptionBtns.forEach((button) => {
+      button.addEventListener('click', () => {
+        currentLanguage = button.dataset.language || 'hu';
+        safeStorage.setItem('velluna_language', currentLanguage);
+        setLanguagesMenuOpen(false);
+        applyLanguage();
+        languagesBtn?.focus();
+      });
+    });
+    document.addEventListener('click', (event) => {
+      if (languagesWrap && !languagesWrap.contains(event.target)) setLanguagesMenuOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && languagesMenu && !languagesMenu.hidden) {
+        setLanguagesMenuOpen(false);
+        languagesBtn?.focus();
+      }
+    });
     languageObserver = new MutationObserver(() => {
       window.clearTimeout(languageApplyTimer);
       languageApplyTimer = window.setTimeout(applyLanguage, 80);
