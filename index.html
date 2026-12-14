@@ -2508,11 +2508,94 @@
     }
 
     function speak(text) {
-      if (!('speechSynthesis' in window) || !text) return;
+      const cleanText = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!cleanText) return false;
+      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+        setStatus('Ezen az eszközön vagy böngészőben nem érhető el a felolvasás.');
+        return false;
+      }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'hu-HU';
-      window.speechSynthesis.speak(utter);
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const hungarianVoice = voices.find((voice) => String(voice.lang || '').toLowerCase().startsWith('hu'));
+      const chunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+      chunks.forEach((chunk) => {
+        const part = chunk.trim();
+        if (!part) return;
+        const utter = new SpeechSynthesisUtterance(part);
+        utter.lang = 'hu-HU';
+        utter.rate = 0.95;
+        if (hungarianVoice) utter.voice = hungarianVoice;
+        utter.onerror = () => setStatus('A felolvasás nem indult el. Ellenőrizd a telefon szövegfelolvasó beállításait.');
+        window.speechSynthesis.speak(utter);
+      });
+      if (window.speechSynthesis.resume) window.speechSynthesis.resume();
+      return true;
+    }
+
+    let tesseractLoadPromise = null;
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractLoadPromise) return tesseractLoadPromise;
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
+        script.async = true;
+        script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR betöltési hiba'));
+        script.onerror = () => reject(new Error('OCR betöltési hiba'));
+        document.head.appendChild(script);
+      });
+      return tesseractLoadPromise;
+    }
+
+    async function recognizePostImageText(post) {
+      const imageUrl = sanitizeImageUrl(post.image_url || '');
+      if (!imageUrl) return '';
+      const cacheKey = post.id ? `velluna_ocr_${post.id}` : '';
+      const cached = cacheKey ? safeStorage.getItem(cacheKey) : '';
+      if (cached) return cached;
+      const Tesseract = await loadTesseract();
+      const result = await Tesseract.recognize(imageUrl, 'hun');
+      const text = String(result?.data?.text || '').replace(/\s+/g, ' ').trim();
+      if (cacheKey && text) safeStorage.setItem(cacheKey, text);
+      return text;
+    }
+
+    async function speakFeedPost(post, button) {
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        setStatus('Felolvasás leállítva.');
+        return;
+      }
+      const originalLabel = button ? button.textContent : '🔊';
+      const content = String(post.content || '').trim();
+      const meaningfulContent = content && !['Megosztott kép', 'Megosztott link'].includes(content) ? content : '';
+      let imageText = '';
+      if (post.image_url) {
+        if (button) {
+          button.disabled = true;
+          button.textContent = '⏳';
+          button.setAttribute('aria-label', 'Kép szövegének felismerése');
+        }
+        setStatus('Kép szövegének felismerése, kérlek várj...');
+        try {
+          imageText = await recognizePostImageText(post);
+        } catch (_err) {
+          imageText = '';
+        } finally {
+          if (button) {
+            button.disabled = false;
+            button.textContent = originalLabel;
+            button.setAttribute('aria-label', 'Bejegyzés és kép szövegének felolvasása');
+          }
+        }
+      }
+      const parts = [meaningfulContent, imageText].filter(Boolean);
+      if (parts.length === 0) {
+        setStatus(post.image_url ? 'A képen nem sikerült felismerhető szöveget találni.' : 'Ehhez a bejegyzéshez nincs felolvasható szöveg.');
+        return;
+      }
+      setStatus('Bejegyzés felolvasása...');
+      speak(`${post.author_name || 'Tag'} bejegyzése. ${parts.join('. ')}`);
     }
 
     function setStatus(msg, shouldSpeak = false) {
@@ -4286,11 +4369,10 @@
         const speakBtn = document.createElement('button');
         speakBtn.type = 'button';
         speakBtn.className = 'more-dots-btn';
-        speakBtn.setAttribute('aria-label', 'Bejegyzés felolvasása');
+        speakBtn.setAttribute('aria-label', 'Bejegyzés és kép szövegének felolvasása');
+        speakBtn.title = 'Bejegyzés és kép szövegének felolvasása';
         speakBtn.textContent = '🔊';
-        speakBtn.addEventListener('click', () => {
-          speak(`${post.author_name || 'Tag'} bejegyzése: ${post.content || ''}`);
-        });
+        speakBtn.addEventListener('click', () => speakFeedPost(post, speakBtn));
 
         const headRight = document.createElement('div');
         headRight.style.display = 'inline-flex';
