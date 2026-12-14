@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net https://translate.googleapis.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>Velluna – Akadálymentes Közösségi Tér</title>
   <link rel="icon" href="data:," />
   <style>
@@ -2004,6 +2004,13 @@
       outline: 3px solid var(--focus-color);
       outline-offset: 2px;
     }
+    .translate-control { display: block; margin-top: 6px; }
+    .translate-control.is-inline { display: inline-block; margin: 0 0 0 8px; vertical-align: middle; }
+    .translate-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .translate-btn:hover, .translate-btn:focus-visible { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 1px; }
+    .translate-btn:disabled { opacity: 0.65; cursor: wait; }
+    .translated-text { margin-top: 6px; padding: 8px 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .translated-label { display: block; font-size: 0.78rem; font-weight: 800; opacity: 0.75; margin-bottom: 3px; }
     .live-chat-badge { letter-spacing: 0.04em; }
     button, .tool-chip-btn, .fb-photo-label { min-height: 40px; }
     .a11y-btn, .filter-link-btn, .reaction-btn, .duma-mini-btn, .duma-user-item { min-height: 40px; }
@@ -2047,6 +2054,14 @@
       <div class="a11y-popover-head">
         <span>Akadálymentes beállítások</span>
         <button type="button" class="a11y-btn" id="a11yMenuClose" aria-label="Akadálymentes menü bezárása">✕</button>
+      </div>
+      <div class="a11y-group">
+        <label for="languageSelect" style="font-weight: 700;">🌐 Nyelv / Language / Sprache:</label>
+        <select id="languageSelect" class="a11y-btn" aria-label="Nyelv / Language / Sprache">
+          <option value="hu">Magyar</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+        </select>
       </div>
       <div class="a11y-group">
         <span style="font-weight: 700; margin-right: 4px;">Betűméret:</span>
@@ -2657,6 +2672,103 @@
         }
       };
     })();
+
+
+    // Google Fordító-szerű szövegfordítás. Csak gombnyomásra küldi el a kiválasztott szöveget fordításra.
+    const translationCache = new Map();
+    function getTranslationTargetLanguage() {
+      const selected = document.getElementById('languageSelect')?.value || safeStorage.getItem('velluna_language') || '';
+      if (['hu','en','de'].includes(selected)) return selected;
+      const browserLanguage = (navigator.language || 'hu').toLowerCase();
+      return browserLanguage.startsWith('hu') ? 'hu' : (browserLanguage.startsWith('de') ? 'de' : 'en');
+    }
+    function translationLabels(language = getTranslationTargetLanguage()) {
+      if (language === 'en') return { translate: '🌐 Translate', translating: '⏳ Translating...', original: 'Show original', translated: 'Translation', same: 'This text is already in the selected language.', error: 'Translation failed. Please try again.' };
+      if (language === 'de') return { translate: '🌐 Übersetzen', translating: '⏳ Übersetzung läuft...', original: 'Original anzeigen', translated: 'Übersetzung', same: 'Dieser Text ist bereits in der ausgewählten Sprache.', error: 'Die Übersetzung ist fehlgeschlagen. Bitte versuche es erneut.' };
+      return { translate: '🌐 Fordítás', translating: '⏳ Fordítás...', original: 'Eredeti mutatása', translated: 'Fordítás', same: 'Ez a szöveg már a kiválasztott nyelven van.', error: 'A fordítás nem sikerült. Próbáld újra.' };
+    }
+    async function translateTextWithGoogle(text, targetLanguage) {
+      const clean = String(text || '').trim();
+      if (!clean) return { text: '', detectedLanguage: '' };
+      const cacheKey = `${targetLanguage}:${clean}`;
+      if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+      const chunks = [];
+      let remaining = clean;
+      while (remaining.length > 1800) {
+        let cut = remaining.lastIndexOf('. ', 1800);
+        if (cut < 500) cut = remaining.lastIndexOf(' ', 1800);
+        if (cut < 500) cut = 1800;
+        chunks.push(remaining.slice(0, cut + 1).trim());
+        remaining = remaining.slice(cut + 1).trim();
+      }
+      if (remaining) chunks.push(remaining);
+      const translatedParts = [];
+      let detectedLanguage = '';
+      for (const chunk of chunks) {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLanguage)}&dt=t&q=${encodeURIComponent(chunk)}`;
+        const response = await fetch(url, { method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (!response.ok) throw new Error(`Fordítási hiba: ${response.status}`);
+        const data = await response.json();
+        detectedLanguage = String(data?.[2] || detectedLanguage || '');
+        const translated = Array.isArray(data?.[0]) ? data[0].map((part) => part?.[0] || '').join('') : '';
+        if (!translated) throw new Error('Üres fordítás');
+        translatedParts.push(translated);
+      }
+      const result = { text: translatedParts.join(' '), detectedLanguage };
+      translationCache.set(cacheKey, result);
+      return result;
+    }
+    function createTranslateControl(text, options = {}) {
+      const clean = String(text || '').trim();
+      if (!clean || clean.length < 2) return document.createDocumentFragment();
+      const wrap = document.createElement(options.inline ? 'span' : 'div');
+      wrap.className = `translate-control${options.inline ? ' is-inline' : ''}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'translate-btn';
+      button.textContent = translationLabels().translate;
+      const output = document.createElement('div');
+      output.className = 'translated-text';
+      output.hidden = true;
+      let showingTranslation = false;
+      button.addEventListener('click', async () => {
+        const targetLanguage = getTranslationTargetLanguage();
+        const labels = translationLabels(targetLanguage);
+        if (showingTranslation) {
+          output.hidden = true;
+          showingTranslation = false;
+          button.textContent = labels.translate;
+          return;
+        }
+        button.disabled = true;
+        button.textContent = labels.translating;
+        try {
+          const result = await translateTextWithGoogle(clean, targetLanguage);
+          output.innerHTML = '';
+          const label = document.createElement('span');
+          label.className = 'translated-label';
+          label.textContent = `🌐 ${labels.translated}`;
+          const body = document.createElement('span');
+          body.textContent = result.detectedLanguage === targetLanguage ? labels.same : result.text;
+          output.append(label, body);
+          output.hidden = false;
+          showingTranslation = true;
+          button.textContent = labels.original;
+        } catch (err) {
+          console.error('Fordítási hiba', err);
+          output.innerHTML = '';
+          const body = document.createElement('span');
+          body.textContent = labels.error;
+          output.appendChild(body);
+          output.hidden = false;
+          button.textContent = labels.translate;
+        } finally {
+          button.disabled = false;
+        }
+      });
+      wrap.append(button, output);
+      return wrap;
+    }
 
     const liveStatus = document.getElementById('liveStatus');
     const signedOutBox = document.getElementById('signedOutBox');
@@ -4824,6 +4936,7 @@
           const bodySpan = document.createElement('span');
           bodySpan.textContent = `: ${parsed.body}`;
           main.appendChild(bodySpan);
+          main.appendChild(createTranslateControl(parsed.body, { inline: true }));
         }
 
         const timeSpan = document.createElement('span');
@@ -5169,7 +5282,7 @@
         nickSpan.textContent = sender;
         appendDeveloperBadge(nickSpan, msg.sender_id);
         nickSpan.appendChild(document.createTextNode(':'));
-        row.append(timeSpan, nickSpan, document.createTextNode(` ${msg.content || ''}`));
+        row.append(timeSpan, nickSpan, document.createTextNode(` ${msg.content || ''}`), createTranslateControl(msg.content || '', { inline: true }));
         dmStream.appendChild(row);
       });
       dmStream.scrollTop = dmStream.scrollHeight;
@@ -5787,6 +5900,9 @@ ${linkUrl}`;
         bodyEl.className = 'post-body-text';
         bodyEl.textContent = post.content || '';
         card.appendChild(bodyEl);
+        if (!['Megosztott kép', 'Megosztott link'].includes(String(post.content || '').trim())) {
+          card.appendChild(createTranslateControl(post.content || ''));
+        }
 
         const safeImageUrl = sanitizeImageUrl(post.image_url || '');
         if (safeImageUrl) {
@@ -5878,7 +5994,7 @@ ${linkUrl}`;
             cNick.textContent = cmt.author_name || 'Velluna Tag';
             appendDeveloperBadge(cNick, cmt.author_id);
             cNick.appendChild(document.createTextNode(':'));
-            cRow.append(cTime, cNick, document.createTextNode(` ${cmt.content || ''}`));
+            cRow.append(cTime, cNick, document.createTextNode(` ${cmt.content || ''}`), createTranslateControl(cmt.content || '', { inline: true }));
             commentsBox.appendChild(cRow);
           });
         }
@@ -6470,7 +6586,7 @@ ${linkUrl}`;
           item.className = 'chat-line';
           const magTitle = document.createElement('strong');
           magTitle.textContent = `[${post.tag || 'AJÁNLÓ'}] ${post.title || ''}:`;
-          item.append(magTitle, document.createTextNode(` ${post.summary || ''}`));
+          item.append(magTitle, document.createTextNode(` ${post.summary || ''}`), createTranslateControl(`${post.title || ''}. ${post.summary || ''}`));
           magListContainer.appendChild(item);
         });
       } catch (err) {
@@ -6705,6 +6821,7 @@ ${linkUrl}`;
           const dateText = video.created_at ? new Date(video.created_at).toLocaleString('hu-HU') : '';
           if (dateText) meta.appendChild(document.createTextNode(` • ${dateText}`));
           overlay.appendChild(meta);
+          overlay.appendChild(createTranslateControl(video.title || ''));
           const safeUrl = sanitizeHttpUrl(video.video_url || '');
           const ytId = safeUrl ? extractYoutubeId(safeUrl) : '';
           if (ytId) {
@@ -6908,6 +7025,7 @@ ${linkUrl}`;
         <p class="post-body-text" style="margin-bottom: 8px;">${mainStory.body}</p>
         <div class="post-meta-time"><strong>Mai ajánló:</strong> ${secondaryStory.title} — ${secondaryStory.body}</div>
       `;
+      storyCard.appendChild(createTranslateControl(`${mainStory.title}. ${mainStory.body} ${secondaryStory.title}. ${secondaryStory.body}`));
       dailyColumnsContainer.appendChild(storyCard);
 
       // 2. Napi horoszkóp rovat (csillagjegyekkel)
@@ -6940,6 +7058,11 @@ ${linkUrl}`;
           <div style="font-weight: 800; font-size: 0.96rem; margin-bottom: 4px;">${signObj.symbol} ${signObj.name} – Napi üzenet</div>
           <p style="font-size: 0.9rem; margin: 0;">${signObj.advice}</p>
         `;
+        const translateBox = document.getElementById('horoscopeTranslateControl');
+        if (translateBox) {
+          translateBox.innerHTML = '';
+          translateBox.appendChild(createTranslateControl(`${signObj.name}. ${signObj.advice}`));
+        }
       }
 
       ZODIAC_SIGNS.forEach((z) => {
@@ -6956,6 +7079,9 @@ ${linkUrl}`;
       horoscopeCard.appendChild(switcher);
       updateSpotlight(activeZodiac);
       horoscopeCard.appendChild(spotlight);
+      const horoscopeTranslate = document.createElement('div');
+      horoscopeTranslate.id = 'horoscopeTranslateControl';
+      horoscopeCard.appendChild(horoscopeTranslate);
 
       dailyColumnsContainer.appendChild(horoscopeCard);
     }
@@ -7234,6 +7360,371 @@ ${linkUrl}`;
         openDumaNewTabBtn.title = 'Visszatérés a teljes Velluna oldalra';
       }
     }
+
+
+    // Nyelvválasztó: a felület fő feliratait fordítja, a tagok saját szövegeit nem.
+    const VELLUNA_TRANSLATIONS = [
+      ['Velluna – Akadálymentes Közösségi Tér','Velluna – Accessible Community Space','Velluna – Barrierefreier Gemeinschaftsraum'],
+      ['Ugrás a fő tartalomra','Skip to main content','Zum Hauptinhalt springen'],
+      ['Akadálymentes','Accessibility','Barrierefreiheit'],
+      ['Akadálymentes beállítások','Accessibility settings','Einstellungen zur Barrierefreiheit'],
+      ['Akadálymentességi beállítások','Accessibility settings','Einstellungen zur Barrierefreiheit'],
+      ['Akadálymentes menü bezárása','Close accessibility menu','Menü zur Barrierefreiheit schließen'],
+      ['Betűméret:','Font size:','Schriftgröße:'],
+      ['Betűméret csökkentése','Decrease font size','Schrift verkleinern'],
+      ['Alap betűméret visszaállítása','Reset font size','Schriftgröße zurücksetzen'],
+      ['Betűméret növelése','Increase font size','Schrift vergrößern'],
+      ['Magas kontraszt','High contrast','Hoher Kontrast'],
+      ['Mozgáscsökkentés','Reduce motion','Bewegung reduzieren'],
+      ['🔇 Némítás','🔇 Stop speech','🔇 Vorlesen stoppen'],
+      ['Felolvasás leállítása','Stop reading aloud','Vorlesen stoppen'],
+      ['🔔 Hangjelzés: Be','🔔 Sounds: On','🔔 Töne: Ein'],
+      ['🔔 Hangjelzés: Ki','🔔 Sounds: Off','🔔 Töne: Aus'],
+      ['Velluna Tag','Velluna Member','Velluna-Mitglied'],
+      ['Bejelentkezés / Regisztráció','Log in / Register','Anmelden / Registrieren'],
+      ['Közösségi fal','Community Wall','Gemeinschaftswand'],
+      ['Üzenetek','Messages','Nachrichten'],
+      ['Dumaszoba','Chat Room','Chatraum'],
+      ['Rovatok','Sections','Rubriken'],
+      ['Vicces videók','Funny Videos','Lustige Videos'],
+      ['😂 Vicces videók','😂 Funny Videos','😂 Lustige Videos'],
+      ['Kvíz és szobák','Quiz and Rooms','Quiz und Räume'],
+      ['Profilom','My Profile','Mein Profil'],
+      ['Tag','Member','Mitglied'],
+      ['Szabályzat','Rules','Regeln'],
+      ['Hívj meg barátokat!','Invite your friends!','Lade deine Freunde ein!'],
+      ['Oszd meg a Vellunát ismerőseiddel, hogy többen legyünk a közösségben.','Share Velluna with your friends so our community can grow.','Teile Velluna mit deinen Freunden, damit unsere Gemeinschaft wächst.'],
+      ['💌 Meghívás küldése','💌 Send invitation','💌 Einladung senden'],
+      ['🔗 Link másolása','🔗 Copy link','🔗 Link kopieren'],
+      ['Best FM Rádió','Best FM Radio','Best FM Radio'],
+      ['Kikapcsolva','Off','Aus'],
+      ['▶ Indítás','▶ Play','▶ Starten'],
+      ['⏹ Stop','⏹ Stop','⏹ Stopp'],
+      ['Legújabb','Latest','Neueste'],
+      ['Közösség','Community','Gemeinschaft'],
+      ['Népszerű','Popular','Beliebt'],
+      ['Bejelentkezési állapot ellenőrzése...','Checking login status...','Anmeldestatus wird geprüft...'],
+      ['🔄 Frissítés','🔄 Refresh','🔄 Aktualisieren'],
+      ['Bejegyzés szövege','Post text','Beitragstext'],
+      ['Előnézet','Preview','Vorschau'],
+      ['Kép törlése','Remove image','Bild entfernen'],
+      ['🖼️ Kép','🖼️ Photo','🖼️ Bild'],
+      ['😊 Hangulatjel','😊 Emoji','😊 Emoji'],
+      ['Megosztás','Share','Teilen'],
+      ['Mi jár a fejedben?','What is on your mind?','Was geht dir durch den Kopf?'],
+      ['Kép kiválasztása a bejegyzéshez','Choose an image for the post','Bild für den Beitrag auswählen'],
+      ['🗞️ Tagok hírfolyama','🗞️ Member feed','🗞️ Mitglieder-Feed'],
+      ['🔄 Hírfolyam frissítése','🔄 Refresh feed','🔄 Feed aktualisieren'],
+      ['Hírfolyam betöltése...','Loading feed...','Feed wird geladen...'],
+      ['📖 Közösségi rovatok','📖 Community sections','📖 Gemeinschaftsrubriken'],
+      ['Naponta frissülő rovatok és napi horoszkóp','Daily sections and horoscope','Tägliche Rubriken und Horoskop'],
+      ['🔊 Felolvasás','🔊 Read aloud','🔊 Vorlesen'],
+      ['Napi rovatok felolvasása','Read daily sections aloud','Tägliche Rubriken vorlesen'],
+      ['Rovat','Section','Rubrik'],
+      ['MAGAZIN & TÖRTÉNET','MAGAZINE & STORY','MAGAZIN & GESCHICHTE'],
+      ['ZENE & FILM','MUSIC & FILM','MUSIK & FILM'],
+      ['KÖZÖSSÉG','COMMUNITY','GEMEINSCHAFT'],
+      ['AJÁNLÓ','RECOMMENDATIONS','EMPFEHLUNGEN'],
+      ['Cím','Title','Titel'],
+      ['Szöveg','Text','Text'],
+      ['Bejegyzés címe','Post title','Titel des Beitrags'],
+      ['Rövid írás vagy ajánló...','Short post or recommendation...','Kurzer Beitrag oder Empfehlung...'],
+      ['Közzététel','Publish','Veröffentlichen'],
+      ['MAGAZIN:','MAGAZINE:','MAGAZIN:'],
+      ['Oszd meg gondolataidat és ajánlóidat nyugodt, barátságos hangnemben.','Share your thoughts and recommendations in a calm, friendly tone.','Teile deine Gedanken und Empfehlungen in einem ruhigen, freundlichen Ton.'],
+      ['Facebook Reels-szerű nézet: görgess lefelé a videók között. Ossz meg vicces YouTube Shorts, YouTube, TikTok, Facebook vagy Instagram videót. A videók nem indulnak el automatikusan hanggal.','A Facebook Reels-style view: scroll down through the videos. Share funny YouTube Shorts, YouTube, TikTok, Facebook or Instagram videos. Videos do not start automatically with sound.','Eine Ansicht wie Facebook Reels: Scrolle durch die Videos. Teile lustige YouTube Shorts, YouTube-, TikTok-, Facebook- oder Instagram-Videos. Videos starten nicht automatisch mit Ton.'],
+      ['Videó címe','Video title','Videotitel'],
+      ['Videó linkje','Video link','Videolink'],
+      ['Például: Macska kontra uborka','For example: Cat versus cucumber','Zum Beispiel: Katze gegen Gurke'],
+      ['😂 Videó megosztása','😂 Share video','😂 Video teilen'],
+      ['Még nincs megosztott vicces videó.','No funny videos have been shared yet.','Es wurden noch keine lustigen Videos geteilt.'],
+      ['Vicces videók betöltése...','Loading funny videos...','Lustige Videos werden geladen...'],
+      ['💬 Dumaszoba –','💬 Chat Room –','💬 Chatraum –'],
+      ['Esti gondolatok','Evening Thoughts','Abendgedanken'],
+      ['Társalgás, célzott üzenet, sablonok, smile-ok és élő jelenlét','Chat, directed messages, templates, emojis and live presence','Chat, gezielte Nachrichten, Vorlagen, Emojis und Live-Anwesenheit'],
+      ['🗗 Új lapon','🗗 New tab','🗗 Neuer Tab'],
+      ['↩ Teljes oldal','↩ Full site','↩ Gesamte Seite'],
+      ['🌙 Esti gondolatok','🌙 Evening Thoughts','🌙 Abendgedanken'],
+      ['✍️ Kreatív sarok','✍️ Creative Corner','✍️ Kreative Ecke'],
+      ['🎧 Zene és film','🎧 Music and Film','🎧 Musik und Film'],
+      ['💬 Közösségi beszélgetés','💬 Community Chat','💬 Gemeinschaftschat'],
+      ['🌐 Összes','🌐 All','🌐 Alle'],
+      ['Üzenetek betöltése...','Loading messages...','Nachrichten werden geladen...'],
+      ['Felhasználók (','Users (','Benutzer ('],
+      ['Webkamerám','My webcam','Meine Webcam'],
+      ['📷 Webkamera bekapcsolása','📷 Turn on webcam','📷 Webcam einschalten'],
+      ['Mindenkinek','Everyone','Alle'],
+      ['🔒 Suttog','🔒 Whisper','🔒 Flüstern'],
+      ['Kreatív sarok','Creative Corner','Kreative Ecke'],
+      ['Zene és film','Music and Film','Musik und Film'],
+      ['Közösségi beszélgetés','Community Chat','Gemeinschaftschat'],
+      ['📝 Sablon','📝 Template','📝 Vorlage'],
+      ['😊 Smile','😊 Emoji','😊 Emoji'],
+      ['🎨 Szín / Háttér','🎨 Colour / Background','🎨 Farbe / Hintergrund'],
+      ['🔊 Hang','🔊 Sound','🔊 Ton'],
+      ['📳 Rezgetés','📳 Nudge','📳 Anstupsen'],
+      ['🗣 Felolvas','🗣 Read','🗣 Vorlesen'],
+      ['Gyors sablonüzenetek','Quick message templates','Schnelle Nachrichtenvorlagen'],
+      ['Sziasztok! Mizujs a szobában?','Hi everyone! What is happening in the room?','Hallo zusammen! Was ist im Raum los?'],
+      ['Jó estét mindenkinek! 🌙','Good evening, everyone! 🌙','Guten Abend zusammen! 🌙'],
+      ['Milyen zenét hallgattok most? 🎧','What music are you listening to? 🎧','Welche Musik hört ihr gerade? 🎧'],
+      ['Mit olvastok vagy néztek mostanában?','What have you been reading or watching lately?','Was habt ihr in letzter Zeit gelesen oder geschaut?'],
+      ['Örülök, hogy összefutottunk itt! ✨','Glad we met here! ✨','Schön, dass wir uns hier treffen! ✨'],
+      ['Köszi a beszélgetést, sziasztok! 👋','Thanks for the chat, bye everyone! 👋','Danke für das Gespräch, tschüss zusammen! 👋'],
+      ['Smile kiválasztása','Choose an emoji','Emoji auswählen'],
+      ['Chat háttér és betűszín','Chat background and text colour','Chat-Hintergrund und Textfarbe'],
+      ['Háttér:','Background:','Hintergrund:'],
+      ['Alap fehér','Default white','Standard-Weiß'],
+      ['Pasztell menta','Pastel mint','Pastell-Minze'],
+      ['Meleg rózsaszín','Warm pink','Warmes Rosa'],
+      ['Égszínkék','Sky blue','Himmelblau'],
+      ['Betűszín:','Text colour:','Textfarbe:'],
+      ['Alap sötét','Default dark','Standard-Dunkel'],
+      ['Kék','Blue','Blau'],
+      ['Magenta','Magenta','Magenta'],
+      ['Zöld','Green','Grün'],
+      ['Lila','Purple','Lila'],
+      ['Chat hangjelzés és csengő','Chat sounds and alerts','Chat-Töne und Signale'],
+      ['🔔 Minden üzenetnél szóljon','🔔 Sound for every message','🔔 Ton bei jeder Nachricht'],
+      ['🎯 Csak névre szólónál / belépésnél','🎯 Only mentions / joins','🎯 Nur Erwähnungen / Beitritte'],
+      ['🔕 Néma mód','🔕 Silent mode','🔕 Stummmodus'],
+      ['Hangtípus:','Sound type:','Tonart:'],
+      ['MSN-szerű hangcsomag','MSN-style sound pack','MSN-ähnliches Klangpaket'],
+      ['Messenger-szerű pop','Messenger-style pop','Messenger-ähnlicher Pop-Ton'],
+      ['Lágy csippantás','Soft beep','Sanfter Piepton'],
+      ['Dupla csengő','Double chime','Doppelter Klang'],
+      ['Meleg harang','Warm bell','Warme Glocke'],
+      ['Hangerő:','Volume:','Lautstärke:'],
+      ['▶ Üzenet','▶ Message','▶ Nachricht'],
+      ['▶ Belépés','▶ Join','▶ Beitritt'],
+      ['▶ Rezgetés','▶ Nudge','▶ Anstupsen'],
+      ['Üzenet írása a dumaszobába','Write a message in the chat room','Nachricht im Chatraum schreiben'],
+      ['Írj üzenetet a dumaszobába...','Write a message in the chat room...','Schreibe eine Nachricht im Chatraum...'],
+      ['Küldhet','Send','Senden'],
+      ['Küldés','Send','Senden'],
+      ['🔒 Privát beszélgetések','🔒 Private conversations','🔒 Private Gespräche'],
+      ['A privát üzenetekhez jelentkezz be a „Belépés és fiók” menüpontban.','Log in using the “Log in / Register” menu item to use private messages.','Melde dich über „Anmelden / Registrieren“ an, um private Nachrichten zu nutzen.'],
+      ['Beszélgetés indítása taggal','Start a conversation with a member','Gespräch mit einem Mitglied starten'],
+      ['Válassz tagot...','Choose a member...','Mitglied auswählen...'],
+      ['Megnyitás','Open','Öffnen'],
+      ['Beszélgetéseim','My conversations','Meine Gespräche'],
+      ['Nincs kiválasztott beszélgetés','No conversation selected','Kein Gespräch ausgewählt'],
+      ['Privát üzenet...','Private message...','Private Nachricht...'],
+      ['Privát üzenet szövege','Private message text','Text der privaten Nachricht'],
+      ['🔥 Napi párbaj','🔥 Daily duel','🔥 Tägliches Duell'],
+      ['🌙 Csendes, meghitt beszélgetés','🌙 Quiet, cosy conversation','🌙 Ruhiges, gemütliches Gespräch'],
+      ['🎧 Pörgős zene és jókedv','🎧 Lively music and good mood','🎧 Lebhafte Musik und gute Laune'],
+      ['Még nem szavaztál.','You have not voted yet.','Du hast noch nicht abgestimmt.'],
+      ['❓ Napi körkérdés','❓ Daily question','❓ Tagesfrage'],
+      ['A) Személyesebb, saját ízlésre formálható profilok','A) More personal, customisable profiles','A) Persönlichere, anpassbare Profile'],
+      ['B) Zajtalan, reklámmentes, barátságos beszélgetések','B) Quiet, ad-free, friendly conversations','B) Ruhige, werbefreie, freundliche Gespräche'],
+      ['C) Közös játékok, kvízek és kreatív megosztások','C) Shared games, quizzes and creative posts','C) Gemeinsame Spiele, Quiz und kreative Beiträge'],
+      ['Még nem választottál.','You have not chosen yet.','Du hast noch nichts ausgewählt.'],
+      ['👤 Saját profilom','👤 My profile','👤 Mein Profil'],
+      ['Becenév','Nickname','Spitzname'],
+      ['Kedvenc idézet / mottó','Favourite quote / motto','Lieblingszitat / Motto'],
+      ['Profilkép feltöltése','Upload profile picture','Profilbild hochladen'],
+      ['Bemutatkozás','About me','Über mich'],
+      ['Profil háttere','Profile background','Profilhintergrund'],
+      ['Válassz kész hátteret, vagy tölts fel saját képet. A név mögé világos réteg kerül, hogy jól olvasható maradjon. A választás a Profil mentése gombbal rögzül.','Choose a ready-made background or upload your own image. A light layer behind your name keeps it readable. Save your choice with the Save profile button.','Wähle einen fertigen Hintergrund oder lade ein eigenes Bild hoch. Eine helle Ebene hinter deinem Namen hält ihn gut lesbar. Speichere die Auswahl mit „Profil speichern“.'],
+      ['🌲 Természet','🌲 Nature','🌲 Natur'],
+      ['🦁 Állatok','🦁 Animals','🦁 Tiere'],
+      ['💻 Technika','💻 Technology','💻 Technik'],
+      ['🌊 Tenger','🌊 Sea','🌊 Meer'],
+      ['🌌 Űr','🌌 Space','🌌 Weltraum'],
+      ['✨ Egyszerű','✨ Simple','✨ Einfach'],
+      ['Saját háttérkép feltöltése','Upload your own background','Eigenes Hintergrundbild hochladen'],
+      ['Profil mentése','Save profile','Profil speichern'],
+      ['🛟 Régi adatok ellenőrzése','🛟 Check old data','🛟 Alte Daten prüfen'],
+      ['Ez megmutatja, ebben a böngészőben hány régi poszt van, és hány poszt van már a közös adatbázisban.','This shows how many old posts are in this browser and how many are already in the shared database.','Dies zeigt, wie viele alte Beiträge in diesem Browser sind und wie viele bereits in der gemeinsamen Datenbank sind.'],
+      ['Ellenőrzés','Check','Prüfen'],
+      ['Régi adatok mentése fájlba','Save old data to a file','Alte Daten in Datei speichern'],
+      ['Régi poszt átköltöztetése','Move old post','Alten Beitrag übertragen'],
+      ['Még nem futott ellenőrzés.','No check has run yet.','Es wurde noch keine Prüfung durchgeführt.'],
+      ['🔑 Bejelentkezés','🔑 Log in','🔑 Anmelden'],
+      ['Lépj be a fiókodba az e-mail címeddel és a jelszavaddal.','Log in with your email address and password.','Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.'],
+      ['Új jelszó beállítása','Set a new password','Neues Passwort festlegen'],
+      ['A jelszó-visszaállító hivatkozással érkeztél. Adj meg egy új, legalább 10 karakteres jelszót.','You arrived using a password-reset link. Enter a new password of at least 10 characters.','Du bist über einen Link zum Zurücksetzen des Passworts gekommen. Gib ein neues Passwort mit mindestens 10 Zeichen ein.'],
+      ['Új jelszó','New password','Neues Passwort'],
+      ['Új jelszó újra','New password again','Neues Passwort wiederholen'],
+      ['Új jelszó mentése','Save new password','Neues Passwort speichern'],
+      ['Mégse','Cancel','Abbrechen'],
+      ['Bejelentkezés','Log in','Anmelden'],
+      ['Regisztráció','Register','Registrieren'],
+      ['Elfelejtett jelszó','Forgot password','Passwort vergessen'],
+      ['E-mail cím','Email address','E-Mail-Adresse'],
+      ['Jelszó','Password','Passwort'],
+      ['Visszaállító e-mail küldése','Send reset email','E-Mail zum Zurücksetzen senden'],
+      ['Elfelejtetted a jelszavad?','Forgot your password?','Passwort vergessen?'],
+      ['Megerősítő e-mail újraküldése','Resend confirmation email','Bestätigungs-E-Mail erneut senden'],
+      ['Kijelentkezés','Log out','Abmelden'],
+      ['📜 Közösségi szabályzat','📜 Community rules','📜 Gemeinschaftsregeln'],
+      ['Ingyenesség:','Free to use:','Kostenlos:'],
+      ['Reklámmentes, barátságos közösségi tér.','An ad-free, friendly community space.','Ein werbefreier, freundlicher Gemeinschaftsraum.'],
+      ['Tiszteletteljes hangnem:','Respectful tone:','Respektvoller Ton:'],
+      ['Zaklatás és személyeskedés tilos.','Harassment and personal attacks are not allowed.','Belästigung und persönliche Angriffe sind verboten.'],
+      ['Politikamentesség:','No politics:','Keine Politik:'],
+      ['Pártpolitikai tartalom nem engedélyezett.','Party-political content is not allowed.','Parteipolitische Inhalte sind nicht erlaubt.'],
+      ['18+-mentes tartalom:','No adult content:','Keine Inhalte ab 18:'],
+      ['Erotikus vagy 18 éven aluliaknak nem való tartalom tilos.','Erotic content or content unsuitable for under-18s is not allowed.','Erotische oder für Minderjährige ungeeignete Inhalte sind verboten.'],
+      ['Közösségi tagok','Community members','Gemeinschaftsmitglieder'],
+      ['Közösségi tagok és barátok betöltése...','Loading community members and friends...','Mitglieder und Freunde werden geladen...'],
+      ['Privát üzenetek megnyitása →','Open private messages →','Private Nachrichten öffnen →'],
+      ['Felhasználói menü','User menu','Benutzermenü'],
+      ['Fő nézetek','Main views','Hauptansichten'],
+      ['Dumaszoba megnyitása új böngészőlapon','Open chat room in a new browser tab','Chatraum in neuem Browser-Tab öffnen'],
+      ['Dumaszoba megnyitása külön böngészőlapon','Open chat room in a separate browser tab','Chatraum in separatem Browser-Tab öffnen'],
+      ['Rádió stream-cím','Radio stream address','Radio-Stream-Adresse'],
+      ['Szűrés','Filter','Filter'],
+      ['Bejegyzés létrehozása','Create a post','Beitrag erstellen'],
+      ['Beszélgetőszobák','Chat rooms','Chaträume'],
+      ['Szoba résztvevői és kamera','Room participants and camera','Raumteilnehmer und Kamera'],
+      ['Üzenet címzettje','Message recipient','Empfänger der Nachricht'],
+      ['Cél szoba','Destination room','Zielraum'],
+      ['Rezgetés küldése a kiválasztott tagnak vagy mindenkinek','Send a nudge to the selected member or everyone','Anstupsen an das ausgewählte Mitglied oder alle senden'],
+      ['Dumaszoba hangjelzés hangereje','Chat sound volume','Lautstärke der Chat-Töne'],
+      ['Napi körkérdés válaszai','Daily question answers','Antworten zur Tagesfrage'],
+      ['Kész profilhátterek','Ready-made profile backgrounds','Fertige Profilhintergründe'],
+      ['Fiókművelet kiválasztása','Choose account action','Kontoaktion auswählen'],
+      ['👑 Fejlesztő','👑 Developer','👑 Entwickler'],
+      ['Fejlesztő','Developer','Entwickler'],
+      ['Tulajdonos','Owner','Eigentümer'],
+      ['Fiókom','My account','Mein Konto'],
+      ['👤 Fiókom','👤 My account','👤 Mein Konto'],
+      ['Be vagy jelentkezve a Vellunára.','You are logged in to Velluna.','Du bist bei Velluna angemeldet.'],
+      ['Vendégként böngészel. A közös bejegyzésekhez jelentkezz be.','You are browsing as a guest. Log in to see shared posts.','Du surfst als Gast. Melde dich an, um gemeinsame Beiträge zu sehen.'],
+      ['A privát üzenetekhez jelentkezz be.','Log in to use private messages.','Melde dich an, um private Nachrichten zu nutzen.'],
+      ['A Dumaszobához jelentkezz be.','Log in to use the chat room.','Melde dich an, um den Chatraum zu nutzen.'],
+      ['Még nincs bejegyzés. Légy te az első, aki megoszt valamit!','No posts yet. Be the first to share something!','Noch keine Beiträge. Teile als Erste:r etwas!'],
+      ['Hozzászólás...','Write a comment...','Kommentar schreiben...'],
+      ['Komment','Comment','Kommentar'],
+      ['Válasz','Reply','Antworten'],
+      ['Törlés','Delete','Löschen'],
+      ['Videó törlése','Delete video','Video löschen'],
+      ['Megnyitás új lapon','Open in new tab','In neuem Tab öffnen'],
+      ['Nagyon vicces','Very funny','Sehr lustig'],
+      ['Imádom','Love it','Ich liebe es'],
+      ['Tetszik','Like','Gefällt mir'],
+      ['Velluna ajánlása • napi válogatás','Velluna picks • daily selection','Velluna-Empfehlungen • Tagesauswahl'],
+      ['Barátjelölés','Add friend','Freund hinzufügen'],
+      ['Felkérés elküldve','Request sent','Anfrage gesendet'],
+      ['Barát','Friend','Freund'],
+      ['Üzenet','Message','Nachricht'],
+      ['Online','Online','Online'],
+      ['Nincs online tag.','No members online.','Keine Mitglieder online.'],
+      ['A profil szerkesztéséhez előbb jelentkezz be.','Log in first to edit your profile.','Melde dich zuerst an, um dein Profil zu bearbeiten.'],
+      ['Profil mentve.','Profile saved.','Profil gespeichert.'],
+      ['Bejegyzés megosztva.','Post shared.','Beitrag geteilt.'],
+      ['Sikeres bejelentkezés.','Logged in successfully.','Erfolgreich angemeldet.'],
+      ['Kijelentkeztél erről az eszközről.','You have logged out on this device.','Du hast dich auf diesem Gerät abgemeldet.'],
+      ['🌐 Fordítás','🌐 Translate','🌐 Übersetzen'],
+      ['Eredeti mutatása','Show original','Original anzeigen']
+    ];
+    const VELLUNA_TRANSLATION_MAP = {
+      en: new Map(VELLUNA_TRANSLATIONS.map(([hu,en]) => [hu,en])),
+      de: new Map(VELLUNA_TRANSLATIONS.map(([hu,,de]) => [hu,de]))
+    };
+    const languageSelect = document.getElementById('languageSelect');
+    let currentLanguage = safeStorage.getItem('velluna_language') || '';
+    if (!['hu','en','de'].includes(currentLanguage)) {
+      const browserLanguage = (navigator.language || 'hu').toLowerCase();
+      currentLanguage = browserLanguage.startsWith('hu') ? 'hu' : (browserLanguage.startsWith('de') ? 'de' : 'en');
+    }
+    const originalTextNodes = new WeakMap();
+    const originalAttributes = new WeakMap();
+    let languageObserver = null;
+    let languageApplyTimer = null;
+
+    function translateDynamicText(text, language) {
+      if (language === 'hu') return text;
+      const exact = VELLUNA_TRANSLATION_MAP[language]?.get(text);
+      if (exact) return exact;
+      const patterns = language === 'en' ? [
+        [/^Bejelentkezve mint: (.+)$/,'Logged in as: $1'],
+        [/^(.+) • 👑 Fejlesztő \/ tulajdonos$/,'$1 • 👑 Developer / owner'],
+        [/^Ma (\d+) vicces videó van a kínálatban\. A sorrend naponta automatikusan frissül\.$/,'There are $1 funny videos today. Their order refreshes automatically every day.'],
+        [/^(\d+) bejegyzés$/,'$1 posts'],
+        [/^(\d+) hozzászólás$/,'$1 comments']
+      ] : [
+        [/^Bejelentkezve mint: (.+)$/,'Angemeldet als: $1'],
+        [/^(.+) • 👑 Fejlesztő \/ tulajdonos$/,'$1 • 👑 Entwickler / Eigentümer'],
+        [/^Ma (\d+) vicces videó van a kínálatban\. A sorrend naponta automatikusan frissül\.$/,'Heute gibt es $1 lustige Videos. Die Reihenfolge wird täglich automatisch aktualisiert.'],
+        [/^(\d+) bejegyzés$/,'$1 Beiträge'],
+        [/^(\d+) hozzászólás$/,'$1 Kommentare']
+      ];
+      for (const [pattern,replacement] of patterns) {
+        if (pattern.test(text)) return text.replace(pattern,replacement);
+      }
+      return text;
+    }
+
+    function shouldSkipTranslationNode(node) {
+      const parent = node.parentElement;
+      if (!parent) return true;
+      if (parent.closest('script,style,textarea,input,select,#languageSelect')) return true;
+      return false;
+    }
+
+    function applyLanguage() {
+      if (languageObserver) languageObserver.disconnect();
+      document.documentElement.lang = currentLanguage === 'hu' ? 'hu' : currentLanguage;
+      document.title = translateDynamicText('Velluna – Akadálymentes Közösségi Tér', currentLanguage);
+      if (languageSelect) languageSelect.value = currentLanguage;
+
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        if (shouldSkipTranslationNode(node)) continue;
+        const raw = node.nodeValue || '';
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        if (!originalTextNodes.has(node)) originalTextNodes.set(node, trimmed);
+        let original = originalTextNodes.get(node);
+        // Ha az alkalmazás új magyar feliratot írt ki, azt tekintjük új eredetinek.
+        if (trimmed !== original && trimmed !== translateDynamicText(original, currentLanguage)) {
+          original = trimmed;
+          originalTextNodes.set(node, original);
+        }
+        const translated = translateDynamicText(original, currentLanguage);
+        const leading = raw.match(/^\s*/)?.[0] || '';
+        const trailing = raw.match(/\s*$/)?.[0] || '';
+        const nextValue = leading + translated + trailing;
+        if (node.nodeValue !== nextValue) node.nodeValue = nextValue;
+      }
+
+      document.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => {
+        if (el.id === 'languageSelect') return;
+        let saved = originalAttributes.get(el);
+        if (!saved) { saved = {}; originalAttributes.set(el, saved); }
+        for (const attr of ['placeholder','title','aria-label']) {
+          const value = el.getAttribute(attr);
+          if (!value) continue;
+          if (!saved[attr]) saved[attr] = value;
+          if (value !== saved[attr] && value !== translateDynamicText(saved[attr], currentLanguage)) saved[attr] = value;
+          const translated = translateDynamicText(saved[attr], currentLanguage);
+          if (value !== translated) el.setAttribute(attr, translated);
+        }
+      });
+
+      if (languageObserver) {
+        languageObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    }
+
+    if (languageSelect) {
+      languageSelect.addEventListener('change', () => {
+        currentLanguage = languageSelect.value;
+        safeStorage.setItem('velluna_language', currentLanguage);
+        applyLanguage();
+      });
+    }
+    languageObserver = new MutationObserver(() => {
+      window.clearTimeout(languageApplyTimer);
+      languageApplyTimer = window.setTimeout(applyLanguage, 80);
+    });
+    applyLanguage();
+
 
     applyStandaloneDumaModeIfRequested();
 
