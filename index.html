@@ -1779,7 +1779,6 @@
         </div>
         <div class="profile-display-name" id="sideDisplayName">Velluna Tag</div>
         <div class="profile-handle" id="sideUserHandle">@velluna</div>
-        <button type="button" class="auth-entry-btn side-auth-btn" id="sideAuthBtn">🔑 Bejelentkezés / Regisztráció</button>
       </div>
 
       <nav class="side-nav" aria-label="Fő nézetek" role="tablist">
@@ -1822,7 +1821,6 @@
     <main class="center-column" id="main-content" tabindex="-1">
       <div class="feed-topbar">
         <h1 id="mainSectionTitle">Hírfolyam</h1>
-        <button type="button" class="auth-entry-btn" id="topAuthBtn">🔑 Bejelentkezés / Regisztráció</button>
         <div class="sub-filters" role="group" aria-label="Szűrés">
           <button type="button" class="filter-link-btn" data-filter="recents" aria-pressed="false">Legújabb</button>
           <button type="button" class="filter-link-btn" data-filter="friends" aria-pressed="true">Közösség</button>
@@ -2392,8 +2390,6 @@
     const loginBtn = document.getElementById('loginBtn');
     const registerBtn = document.getElementById('registerBtn');
     const logoutBtn = document.getElementById('logoutBtn');
-    const topAuthBtn = document.getElementById('topAuthBtn');
-    const sideAuthBtn = document.getElementById('sideAuthBtn');
     const authTabLabel = document.getElementById('authTabLabel');
     const authPanelTitle = document.getElementById('authPanelTitle');
     const authPanelDescription = document.getElementById('authPanelDescription');
@@ -2913,9 +2909,6 @@
     }
 
     function syncAuthEntryButtons() {
-      const label = currentUser ? `👤 Fiókom (${getDisplayNickname()})` : '🔑 Bejelentkezés / Regisztráció';
-      if (topAuthBtn) topAuthBtn.textContent = label;
-      if (sideAuthBtn) sideAuthBtn.textContent = label;
       if (authTabLabel) authTabLabel.textContent = currentUser ? 'Fiókom' : 'Bejelentkezés / Regisztráció';
     }
 
@@ -2971,8 +2964,6 @@
         if (authEmail) authEmail.focus();
       });
     });
-    if (topAuthBtn) topAuthBtn.addEventListener('click', () => openAuthPanel(currentUser ? 'login' : 'login'));
-    if (sideAuthBtn) sideAuthBtn.addEventListener('click', () => openAuthPanel('login'));
     if (forgotPasswordLink) forgotPasswordLink.addEventListener('click', () => {
       setAuthMode('forgot');
       if (authEmail) authEmail.focus();
