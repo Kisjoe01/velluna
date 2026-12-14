@@ -1792,6 +1792,10 @@
           <span class="nav-item-left"><span>✉️</span><span>Üzenetek</span></span>
           <span class="nav-badge" id="dmBadgeCount">0</span>
         </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-duma" aria-selected="false" aria-controls="panel-duma">
+          <span class="nav-item-left"><span>🗨️</span><span>Dumaszoba</span></span>
+          <span class="nav-badge live-chat-badge">LIVE</span>
+        </button>
         <button type="button" class="nav-item-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">
           <span class="nav-item-left"><span>💬</span><span>Kvíz és szobák</span></span>
         </button>
@@ -2002,7 +2006,10 @@
           </div>
         </section>
 
-        <!-- Élő Dumaszoba (HotDog-stílusú Live Chat) -->
+      </div>
+
+      <!-- KÜLÖN NÉZET: DUMASZOBA -->
+      <div id="panel-duma" role="tabpanel" aria-labelledby="tab-duma" hidden>
         <section class="pastel-card cream" id="dumaszoba-panel" aria-labelledby="dumaszoba-heading">
           <div class="daily-column-head" style="margin-bottom: 8px;">
             <div>
@@ -2761,9 +2768,12 @@
       });
     }
 
+    let unreadRoomCount = 0;
+
     const titlesByTab = {
       'tab-feed': 'Hírfolyam',
       'tab-dm': 'Privát üzenetek',
+      'tab-duma': 'Dumaszoba',
       'tab-quiz': 'Kvíz és közösség',
       'tab-profile': 'Profilom',
       'tab-auth': 'Belépés és fiók',
@@ -2778,6 +2788,11 @@
       const titleEl = document.getElementById('mainSectionTitle');
       if (titleEl && titlesByTab[tabId]) titleEl.textContent = titlesByTab[tabId];
       if (tabId === 'tab-dm' && currentUser) loadDmWorkspace();
+      if (tabId === 'tab-duma') {
+        unreadRoomCount = 0;
+        updateRoomTabBadge();
+        loadRoomMessages();
+      }
     }
 
     tabs.forEach((tab) => {
@@ -5012,17 +5027,15 @@
     // --- ÉLŐ LIVE CHAT (REALTIME + AUTOMATIKUS FRISSÍTÉS + JELZÉS) ---
     let roomRealtimeChannel = null;
     let roomPollInterval = null;
-    let unreadRoomCount = 0;
-
     function updateRoomTabBadge() {
-      const feedTab = document.getElementById('tab-feed');
-      if (!feedTab) return;
-      let badge = feedTab.querySelector('.live-chat-badge');
+      const dumaTab = document.getElementById('tab-duma');
+      if (!dumaTab) return;
+      let badge = dumaTab.querySelector('.live-chat-badge');
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'nav-badge live-chat-badge';
         badge.style.marginLeft = '6px';
-        feedTab.appendChild(badge);
+        dumaTab.appendChild(badge);
       }
       badge.textContent = unreadRoomCount > 0 ? String(unreadRoomCount) : 'LIVE';
     }
@@ -5178,6 +5191,7 @@
       if (requestedRoom) {
         selectRoom(requestedRoom);
       }
+      activateTab('tab-duma');
 
       document.querySelectorAll('.left-rail, .right-rail, .a11y-corner-wrap, .feed-topbar, .status-strip, .home-quick-bar, .home-stories-strip, .feed-composer-card, [aria-labelledby="member-feed-stream-title"], #memberFeedStream, [aria-labelledby="hero-welcome-title"], [aria-labelledby="mag-feed-heading"]').forEach((el) => {
         if (el) el.style.display = 'none';
