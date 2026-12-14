@@ -835,6 +835,15 @@
       color: #000000;
     }
     .auth-help-text { color: var(--text-muted); margin-bottom: 16px; }
+    .auth-message {
+      background: var(--card-cream);
+      border: 2px solid var(--pill-purple);
+      border-radius: 14px;
+      color: var(--text-main);
+      font-weight: 750;
+      margin-top: 14px;
+      padding: 12px 14px;
+    }
     .forgot-password-link {
       border: none;
       background: none;
@@ -2290,6 +2299,7 @@
               <button type="submit" class="send-pill-btn" id="forgotPasswordBtn" hidden>Visszaállító e-mail küldése</button>
               <button type="button" class="forgot-password-link" id="forgotPasswordLink">Elfelejtetted a jelszavad?</button>
             </div>
+            <p class="auth-message" id="authMessage" role="status" aria-live="polite" hidden></p>
           </form>
           <div id="signedInBox" style="display: none;">
             <p id="currentUserInfo" style="margin-bottom: 12px; font-weight: 700;"></p>
@@ -2359,6 +2369,7 @@
     const authNicknameField = document.getElementById('authNicknameField');
     const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
     const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    const authMessage = document.getElementById('authMessage');
     const passwordRecoveryBox = document.getElementById('passwordRecoveryBox');
     const newPassword = document.getElementById('newPassword');
     const newPasswordConfirm = document.getElementById('newPasswordConfirm');
@@ -2700,6 +2711,11 @@
 
     function setStatus(msg, shouldSpeak = false) {
       if (liveStatus) liveStatus.textContent = msg;
+      const authPanel = document.getElementById('panel-auth');
+      if (authMessage && authPanel && !authPanel.hidden) {
+        authMessage.textContent = msg;
+        authMessage.hidden = !msg;
+      }
       if (shouldSpeak) speak(msg);
     }
 
@@ -3168,7 +3184,7 @@
       });
       const copy = {
         login: ['🔑 Bejelentkezés', 'Lépj be a fiókodba az e-mail címeddel és a jelszavaddal.'],
-        register: ['✨ Regisztráció', 'Hozz létre fiókot e-mail címmel, legalább 6 karakteres jelszóval és becenévvel.'],
+        register: ['✨ Regisztráció', 'Hozz létre fiókot e-mail címmel, legalább 10 karakteres jelszóval és becenévvel.'],
         forgot: ['📧 Elfelejtett jelszó', 'Add meg a fiókod e-mail címét, és küldünk egy jelszó-visszaállító hivatkozást.']
       }[authMode];
       if (authPanelTitle) authPanelTitle.textContent = copy[0];
@@ -3177,7 +3193,13 @@
       if (authNicknameField) authNicknameField.hidden = authMode !== 'register';
       if (authPassword) {
         authPassword.required = authMode !== 'forgot';
+        authPassword.minLength = authMode === 'register' ? 10 : 0;
         authPassword.autocomplete = authMode === 'register' ? 'new-password' : 'current-password';
+      }
+      if (authNickname) authNickname.required = authMode === 'register';
+      if (authMessage) {
+        authMessage.textContent = '';
+        authMessage.hidden = true;
       }
       if (loginBtn) loginBtn.hidden = authMode !== 'login';
       if (registerBtn) registerBtn.hidden = authMode !== 'register';
@@ -3290,10 +3312,14 @@
       registerBtn.disabled = true;
       try {
         if (await isNicknameTaken(client, nick)) return setStatus('Ez a becenév már foglalt, válassz másikat.');
+        const signUpOptions = { data: { nickname: nick } };
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          signUpOptions.emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
+        }
         const { data, error } = await client.auth.signUp({
           email,
           password,
-          options: { data: { nickname: nick } }
+          options: signUpOptions
         });
         if (error) throw error;
         if (data.user && data.session) {
