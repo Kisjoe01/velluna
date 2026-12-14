@@ -3493,13 +3493,43 @@
     let lastQueuedAuthUserId = undefined;
     let explicitAuthActionCount = 0;
 
+    function withTimeout(promise, milliseconds, label) {
+      let timer = null;
+      const timeout = new Promise((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error(`${label} időtúllépés`)), milliseconds);
+      });
+      return Promise.race([Promise.resolve(promise), timeout]).finally(() => {
+        if (timer) window.clearTimeout(timer);
+      });
+    }
+
     async function performAuthUI(user, generation) {
       if (generation !== authUpdateGeneration) return;
       currentUser = user || null;
       if (currentUser) {
         if (signedOutBox) signedOutBox.style.display = 'none';
         if (signedInBox) signedInBox.style.display = 'block';
-        isOwner = await loadUserProfile(currentUser);
+        if (authModeRow) authModeRow.hidden = true;
+        if (currentUserInfo) {
+          currentUserInfo.textContent = `Bejelentkezve mint: ${getDisplayNickname()} (${currentUser.email || 'tag'})`;
+        }
+        syncAuthEntryButtons();
+        try {
+          isOwner = await withTimeout(loadUserProfile(currentUser), 8000, 'Profilbetöltés');
+        } catch (profileError) {
+          console.error('Profilbetöltési időtúllépés vagy hiba', profileError);
+          if (generation !== authUpdateGeneration) return;
+          profileLoadError = true;
+          currentProfile = currentProfile && currentProfile.id === currentUser.id ? currentProfile : {
+            id: currentUser.id,
+            nickname: getDisplayNickname(),
+            avatar_url: '',
+            quote: '',
+            bio: '',
+            role: 'member'
+          };
+          isOwner = false;
+        }
         if (generation !== authUpdateGeneration) return;
         syncOwnerUI();
         syncSidebarIdentity();
@@ -3514,26 +3544,28 @@
         if (typeof loadFriendsStateForCurrentUser === 'function') loadFriendsStateForCurrentUser();
         try { subscribeLiveRoomMessages(); } catch (err) { console.error('Dumaszoba élő kapcsolat hiba', err); }
         try { subscribeDumaPresence(); } catch (err) { console.error('Dumaszoba jelenlét hiba', err); }
-        await Promise.allSettled([
+        if (profileLoadError) {
+          setStatus('Be vagy jelentkezve, de a profilod betöltése lassú vagy nem sikerült. Nyisd meg a Profilom oldalt, és mentsd el újra.');
+        } else if (!passwordRecoveryMode) {
+          setStatus(`Bejelentkezve mint ${getDisplayNickname()}${roleLabel}.`);
+        }
+        // Az adatbetöltés ne tartsa fogva a bejelentkezést.
+        void Promise.allSettled([
           syncChatRoomsFromDb(),
           loadMemberFeed(),
           loadRoomMessages(),
           loadMagazinePosts(),
           loadDmWorkspace(),
           refreshDirectoryMembers()
-        ]);
-        if (generation !== authUpdateGeneration) return;
-        renderDumaUsersPanel();
-        if (profileLoadError) {
-          setStatus('Be vagy jelentkezve, de a profilod betöltése nem sikerült. Nyisd meg a Profilom oldalt, és mentsd el újra.');
-        } else if (!passwordRecoveryMode) {
-          setStatus(`Bejelentkezve mint ${getDisplayNickname()}${roleLabel}.`);
-        }
+        ]).then(() => {
+          if (generation === authUpdateGeneration) renderDumaUsersPanel();
+        });
       } else {
         isOwner = false;
         syncOwnerUI();
         if (signedOutBox) signedOutBox.style.display = passwordRecoveryMode ? 'none' : 'block';
         if (signedInBox) signedInBox.style.display = 'none';
+        if (authModeRow) authModeRow.hidden = passwordRecoveryMode;
         if (currentUserInfo) currentUserInfo.textContent = '';
         await loadUserProfile(null);
         if (generation !== authUpdateGeneration) return;
@@ -3547,10 +3579,10 @@
         directoryMembers = [];
         if (typeof renderFriendsAndMembersPanel === 'function') renderFriendsAndMembersPanel();
         renderDumaUsersPanel();
-        await Promise.allSettled([loadMemberFeed(), loadRoomMessages(), loadMagazinePosts()]);
         if (!passwordRecoveryMode && generation === authUpdateGeneration) {
           setStatus('Jelentkezz be, vagy regisztrálj a Vellunára.');
         }
+        void Promise.allSettled([loadMemberFeed(), loadRoomMessages(), loadMagazinePosts()]);
       }
     }
 
