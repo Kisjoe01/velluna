@@ -2284,6 +2284,15 @@
             <p id="profileSavedMsg" class="status-strip" role="status" aria-live="polite" style="display: none; margin-top: 10px;"></p>
           </form>
         </section>
+        <section class="pastel-card cream" aria-labelledby="dataCheckTitle">
+          <h2 id="dataCheckTitle" style="font-size: 1.15rem; font-weight: 850; margin-bottom: 8px;">🛟 Régi adatok ellenőrzése</h2>
+          <p class="auth-help-text">Ez megmutatja, ebben a böngészőben hány régi poszt van, és hány poszt van már a közös adatbázisban.</p>
+          <div class="btn-row">
+            <button type="button" class="send-pill-btn" id="dataCheckBtn">Ellenőrzés</button>
+            <button type="button" class="a11y-btn" id="exportLocalDataBtn">Régi adatok mentése fájlba</button>
+          </div>
+          <p id="dataCheckResult" class="status-strip" role="status" aria-live="polite" style="margin-top: 10px;">Még nem futott ellenőrzés.</p>
+        </section>
       </div>
 
       <!-- 5. NÉZET: BELÉPÉS ÉS FIÓK -->
@@ -2441,6 +2450,9 @@
     const roleBadgeShort = document.getElementById('roleBadgeShort');
 
     const profileForm = document.getElementById('profileForm');
+    const dataCheckBtn = document.getElementById('dataCheckBtn');
+    const exportLocalDataBtn = document.getElementById('exportLocalDataBtn');
+    const dataCheckResult = document.getElementById('dataCheckResult');
     const profileNick = document.getElementById('profileNick');
     const profileQuote = document.getElementById('profileQuote');
     const profileAvatarFile = document.getElementById('profileAvatarFile');
@@ -3835,6 +3847,54 @@
         } finally {
           logoutBtn.disabled = false;
         }
+      });
+    }
+
+    if (dataCheckBtn) {
+      dataCheckBtn.addEventListener('click', async () => {
+        dataCheckBtn.disabled = true;
+        if (dataCheckResult) dataCheckResult.textContent = 'Ellenőrzés folyamatban...';
+        try {
+          const localPosts = typeof readAllLocalFeedStore === 'function' ? readAllLocalFeedStore().posts : [];
+          const ownLocalPosts = typeof readLocalFeedStore === 'function' ? readLocalFeedStore().posts : [];
+          let dbCountText = 'nem ellenőrizhető';
+          const client = ensureSupabaseClient();
+          if (client && currentUser) {
+            const countResult = await client.from('feed_posts').select('id', { count: 'exact', head: true });
+            dbCountText = countResult.error ? `hiba (${countResult.error.code || 'ismeretlen'})` : String(countResult.count ?? 0);
+          }
+          const authors = [...new Set(localPosts.map((post) => post.author_name || 'névtelen'))].slice(0, 8).join(', ') || 'nincs';
+          if (dataCheckResult) {
+            dataCheckResult.textContent = `Cím: ${window.location.hostname} • Bejelentkezve: ${currentUser ? getDisplayNickname() : 'nem'} • Jogosultság: ${isOwner ? 'owner' : 'tag'} • Ebben a böngészőben régi poszt: ${localPosts.length} • Saját régi poszt: ${ownLocalPosts.length} • Közös adatbázisban poszt: ${dbCountText} • Profilkép az adatbázisból: ${currentAvatarUrl ? 'van' : 'nincs betöltve'} • Régi posztok szerzői: ${authors}`;
+          }
+        } catch (err) {
+          console.error('Adatellenőrzési hiba', err);
+          if (dataCheckResult) dataCheckResult.textContent = 'Az ellenőrzés nem sikerült. Próbáld újra bejelentkezve.';
+        } finally {
+          dataCheckBtn.disabled = false;
+        }
+      });
+    }
+
+    if (exportLocalDataBtn) {
+      exportLocalDataBtn.addEventListener('click', () => {
+        const localPosts = typeof readAllLocalFeedStore === 'function' ? readAllLocalFeedStore().posts : [];
+        const payload = {
+          exported_at: new Date().toISOString(),
+          origin: window.location.origin,
+          nickname: currentUser ? getDisplayNickname() : '',
+          posts: localPosts
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'velluna-regi-posztok.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (dataCheckResult) dataCheckResult.textContent = `Mentés elkészült: ${localPosts.length} régi poszt került a velluna-regi-posztok.json fájlba.`;
       });
     }
 
