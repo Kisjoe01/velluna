@@ -2060,7 +2060,7 @@
 
     /* Kis névnapi szalag a Languages és Akadálymentes gomb alatt */
     .nameday-ribbon-wrap { max-width: 1360px; margin: 0 auto 10px; position: relative; z-index: 150; }
-    .nameday-ribbon { width: 100%; min-height: 42px; border: 1px solid rgba(255,255,255,.75); border-radius: 999px; padding: 8px 16px; background: linear-gradient(90deg, rgba(255,111,181,.92), rgba(155,112,205,.94), rgba(92,140,220,.92)); color: #fff; box-shadow: 0 10px 24px rgba(34,26,62,.16); font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+    .nameday-ribbon { width: 100%; min-height: 40px; border: 1px solid rgba(255,255,255,.75); border-radius: 999px; padding: 7px 14px; background: linear-gradient(90deg, rgba(255,111,181,.92), rgba(155,112,205,.94), rgba(92,140,220,.92)); color: #fff; box-shadow: 0 10px 24px rgba(34,26,62,.16); font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
     .nameday-ribbon:hover, .nameday-ribbon:focus-visible { outline: 3px solid rgba(255,255,255,.9); outline-offset: 2px; }
     .nameday-ribbon-text { overflow-wrap: anywhere; }
     .nameday-ribbon-meaning { font-weight: 650; opacity: .96; }
@@ -2243,7 +2243,7 @@
           <form id="memberFeedForm">
             <div class="fb-composer-top">
               <div class="mini-avatar" id="feedComposerAvatar" aria-hidden="true">V</div>
-              <label for="feedPostText" class="skip-link">Bejegyzés szövege</label>
+              <label for="feedPostText" class="visually-hidden">Bejegyzés szövege</label>
               <textarea id="feedPostText" class="field-textarea" rows="2" maxlength="1200" placeholder="Mi jár a fejedben?"></textarea>
             </div>
 
@@ -8016,7 +8016,8 @@ ${linkUrl}`;
         strong.textContent = `Ma névnap: ${names.join(', ')}`;
         const span = document.createElement('span');
         span.className = 'nameday-ribbon-meaning';
-        span.textContent = ` • ${name} jelentése: ${meaning}`;
+        const shortMeaning = meaning.includes('jelentése:') ? meaning.split('jelentése:').pop().trim() : meaning;
+        span.textContent = ` • ${name}: ${shortMeaning}`;
         namedayRibbonText.append(strong, span);
       };
       showRibbonMeaning();
