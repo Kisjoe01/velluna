@@ -3264,7 +3264,16 @@
 
       const safeAvatarUrl = sanitizeImageUrl(currentAvatarUrl);
       if (safeAvatarUrl && sideAvatarImg && sideAvatarFallback) {
-        sideAvatarImg.src = safeAvatarUrl;
+        sideAvatarImg.onerror = () => {
+          sideAvatarImg.style.display = 'none';
+          sideAvatarFallback.style.display = 'inline';
+          sideAvatarFallback.textContent = initial;
+        };
+        sideAvatarImg.onload = () => {
+          sideAvatarImg.style.display = 'block';
+          sideAvatarFallback.style.display = 'none';
+        };
+        if (sideAvatarImg.src !== safeAvatarUrl) sideAvatarImg.src = safeAvatarUrl;
         sideAvatarImg.style.display = 'block';
         sideAvatarFallback.style.display = 'none';
       } else if (sideAvatarImg && sideAvatarFallback) {
