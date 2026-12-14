@@ -711,6 +711,89 @@
       outline: 1px solid #fff;
     }
 
+    .funny-video-grid {
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+      max-height: min(82vh, 820px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      padding: 4px 2px 18px;
+      scrollbar-width: thin;
+    }
+    .funny-video-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      width: min(100%, 430px);
+      height: min(76vh, 760px);
+      min-height: 520px;
+      scroll-snap-align: start;
+      background: #050608;
+      color: #fff;
+      border-radius: 26px;
+      box-shadow: 0 16px 36px rgba(24,26,32,0.28);
+    }
+    .funny-video-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    .funny-video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(circle at 30% 20%, #7c3aed, #111827 58%, #000);
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+    .funny-video-overlay {
+      position: absolute;
+      z-index: 2;
+      left: 0;
+      right: 76px;
+      bottom: 0;
+      padding: 54px 18px 18px;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.88));
+      pointer-events: none;
+    }
+    .funny-video-title { font-size: 1.12rem; font-weight: 900; margin: 0 0 6px; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+    .funny-video-meta { color: rgba(255,255,255,0.92); font-size: 0.86rem; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,0.85); }
+    .funny-video-actions {
+      position: absolute;
+      z-index: 3;
+      right: 10px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .funny-video-actions .a11y-btn {
+      min-width: 54px;
+      min-height: 54px;
+      padding: 8px 6px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.58);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      backdrop-filter: blur(8px);
+      font-weight: 900;
+      text-decoration: none;
+    }
+    .funny-video-actions .a11y-btn[aria-pressed="true"] { background: rgba(217,119,6,0.9); }
+    @media (max-width: 560px) {
+      .funny-video-grid { max-height: 80vh; }
+      .funny-video-card { height: 74vh; min-height: 500px; border-radius: 22px; }
+    }
+    body.high-contrast .funny-video-card { outline: 2px solid #fff; }
+
     .side-nav {
       display: flex;
       flex-direction: column;
@@ -2015,6 +2098,9 @@
         <button type="button" class="nav-item-btn" role="tab" id="tab-magazine" aria-selected="false" aria-controls="panel-magazine">
           <span class="nav-item-left"><span>📖</span><span>Rovatok</span></span>
         </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-videos" aria-selected="false" aria-controls="panel-videos">
+          <span class="nav-item-left"><span>😂</span><span>Vicces videók</span></span>
+        </button>
         <button type="button" class="nav-item-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">
           <span class="nav-item-left"><span>💬</span><span>Kvíz és szobák</span></span>
         </button>
@@ -2139,6 +2225,31 @@
           </div>
           <div id="magListContainer" style="display: grid; gap: 10px;">
             <div class="chat-line"><strong>MAGAZIN:</strong> Oszd meg gondolataidat és ajánlóidat nyugodt, barátságos hangnemben.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- KÜLÖN NÉZET: VICCES VIDEÓK -->
+      <div id="panel-videos" role="tabpanel" aria-labelledby="tab-videos" hidden>
+        <section class="pastel-card cream" aria-labelledby="funny-videos-heading">
+          <h2 id="funny-videos-heading" style="font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;">😂 Vicces videók</h2>
+          <p class="auth-help-text">Facebook Reels-szerű nézet: görgess lefelé a videók között. Ossz meg vicces YouTube Shorts, YouTube, TikTok, Facebook vagy Instagram videót. A videók nem indulnak el automatikusan hanggal.</p>
+          <form id="funnyVideoForm" style="margin: 14px 0;">
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="funnyVideoTitle">Videó címe</label>
+                <input type="text" id="funnyVideoTitle" class="field-input" maxlength="120" required placeholder="Például: Macska kontra uborka" />
+              </div>
+              <div>
+                <label class="field-label" for="funnyVideoUrl">Videó linkje</label>
+                <input type="url" id="funnyVideoUrl" class="field-input" maxlength="1000" required placeholder="https://youtube.com/shorts/..." />
+              </div>
+            </div>
+            <button type="submit" class="send-pill-btn" id="funnyVideoSubmitBtn">😂 Videó megosztása</button>
+            <p class="status-strip" id="funnyVideoStatus" role="status" aria-live="polite" style="margin-top: 10px;">Még nincs megosztott vicces videó.</p>
+          </form>
+          <div id="funnyVideoList" class="funny-video-grid">
+            <div class="chat-empty">Vicces videók betöltése...</div>
           </div>
         </section>
       </div>
@@ -3357,6 +3468,7 @@
       'tab-dm': 'Privát üzenetek',
       'tab-duma': 'Dumaszoba',
       'tab-magazine': 'Közösségi rovatok',
+      'tab-videos': 'Vicces videók',
       'tab-quiz': 'Kvíz és közösség',
       'tab-profile': 'Profilom',
       'tab-auth': 'Belépés és fiók',
@@ -3380,6 +3492,7 @@
       if (titleEl && titlesByTab[tabId]) titleEl.textContent = titlesByTab[tabId];
       const feedSubFilters = document.getElementById('feedSubFilters');
       if (feedSubFilters) feedSubFilters.hidden = tabId !== 'tab-feed';
+      if (tabId === 'tab-videos' && typeof loadFunnyVideos === 'function') void loadFunnyVideos();
       if (tabId === 'tab-dm' && currentUser) loadDmWorkspace();
       if (tabId === 'tab-duma') {
         unreadRoomCount = 0;
@@ -3804,6 +3917,7 @@
           migrateLegacyLocalPosts().then(() => loadMemberFeed()),
           loadRoomMessages(),
           loadMagazinePosts(),
+          loadFunnyVideos(),
           loadDmWorkspace(),
           refreshDirectoryMembers()
         ]).then(() => {
@@ -3831,7 +3945,7 @@
         if (!passwordRecoveryMode && generation === authUpdateGeneration) {
           setStatus('Jelentkezz be, vagy regisztrálj a Vellunára.');
         }
-        void Promise.allSettled([loadMemberFeed(), loadRoomMessages(), loadMagazinePosts()]);
+        void Promise.allSettled([loadMemberFeed(), loadRoomMessages(), loadMagazinePosts(), loadFunnyVideos()]);
       }
     }
 
@@ -6391,6 +6505,235 @@ ${linkUrl}`;
       });
     }
 
+    const funnyVideoForm = document.getElementById('funnyVideoForm');
+    const funnyVideoTitle = document.getElementById('funnyVideoTitle');
+    const funnyVideoUrl = document.getElementById('funnyVideoUrl');
+    const funnyVideoStatus = document.getElementById('funnyVideoStatus');
+    const funnyVideoList = document.getElementById('funnyVideoList');
+    const FUNNY_VIDEO_REACTIONS = [
+      { key: 'laugh', icon: '😂', label: 'Nagyon vicces' },
+      { key: 'love', icon: '❤️', label: 'Imádom' },
+      { key: 'like', icon: '👍', label: 'Tetszik' }
+    ];
+    let funnyVideosLoadGeneration = 0;
+    const CURATED_FUNNY_VIDEOS = [
+      ['Tofi meglátogatja Csokit 🐶🐱','https://www.youtube.com/shorts/pYSILwBj-VA'],
+      ['Tofi, a kis kertész 🐶🌱','https://www.youtube.com/shorts/5Td9XZklkwI'],
+      ['Vicces állatok – próbáld ki nevetés nélkül 😂','https://www.youtube.com/shorts/x_mPLX-MraU'],
+      ['A kutya dühös, a macskát nem érdekli 🐶🐱','https://www.youtube.com/shorts/ildUC5H4WLI'],
+      ['Corgi ölelni próbálja a macskát 😂','https://www.youtube.com/shorts/Bo6ThghgUG0'],
+      ['Bébi alpakák – tiszta boldogság 🦙','https://www.youtube.com/shorts/Ey6xn8ve8pw'],
+      ['Táncoló állatok és a mogorva macska 🐶🎧','https://www.youtube.com/shorts/kC6EN5O9Ka8'],
+      ['Öt vicces állatos pillanat 😂','https://www.youtube.com/shorts/v5L9Xdqu17Q'],
+      ['Állatok, akiknek nem sikerült komolynak maradni 🤣','https://www.youtube.com/shorts/NwCHDJgLgnQ'],
+      ['Kecskék tornya – aztán minden borul 🐐','https://www.youtube.com/shorts/0EL5VDUub9M'],
+      ['A kecske belökte a tóba 😂💦','https://www.youtube.com/shorts/Zl2nu6xqZ-o'],
+      ['A kisfiú gurul, a kecskék utánozzák 🐐','https://www.youtube.com/shorts/aCayVCQQ4zA'],
+      ['A cica és a születésnapi torta 🎂😹','https://www.youtube.com/shorts/7pZe43kB_gU'],
+      ['Állatok a legviccesebb hangokkal 😂','https://www.youtube.com/shorts/66yF-T3nUoI'],
+      ['Ki tudja megnevettetni az oroszlánt? 🦁','https://www.youtube.com/shorts/WKZ09f6BAqg'],
+      ['Macska kontra kutya: ki a főnök? 🐱🐶','https://www.youtube.com/shorts/LmMbPwOHxR8'],
+      ['Ellenségekből barátok 🐶🐱','https://www.youtube.com/shorts/vC40Ty8PrMA'],
+      ['A macska és a kutya sem bírt ellenállni a zenének 🎶','https://www.youtube.com/shorts/p5iHFYPKAhg']
+    ].map(([title, video_url], index) => ({
+      id: `curated-${index}-${video_url.split('/').pop()}`,
+      user_id: 'velluna-curated',
+      title,
+      video_url,
+      created_at: null,
+      curated: true
+    }));
+
+    function getDailyCuratedFunnyVideos() {
+      const now = new Date();
+      const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      let seed = 0;
+      for (const ch of dayKey) seed = ((seed * 31) + ch.charCodeAt(0)) >>> 0;
+      const shuffled = [...CURATED_FUNNY_VIDEOS];
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function getCuratedReactionState(videoId, reaction) {
+      try {
+        const saved = JSON.parse(safeStorage.getItem('velluna_curated_video_reactions') || '{}');
+        return Boolean(saved?.[videoId]?.[reaction]);
+      } catch (_err) { return false; }
+    }
+
+    function toggleCuratedReaction(videoId, reaction) {
+      let saved = {};
+      try { saved = JSON.parse(safeStorage.getItem('velluna_curated_video_reactions') || '{}'); } catch (_err) {}
+      saved[videoId] = saved[videoId] || {};
+      saved[videoId][reaction] = !saved[videoId][reaction];
+      safeStorage.setItem('velluna_curated_video_reactions', JSON.stringify(saved));
+      void loadFunnyVideos();
+    }
+
+    function isAllowedFunnyVideoUrl(url) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
+        const host = parsed.hostname.toLowerCase();
+        return ['youtube.com','www.youtube.com','m.youtube.com','youtu.be','tiktok.com','www.tiktok.com','vm.tiktok.com','facebook.com','www.facebook.com','m.facebook.com','instagram.com','www.instagram.com'].includes(host);
+      } catch (_err) { return false; }
+    }
+
+    async function toggleFunnyVideoReaction(videoId, reaction) {
+      if (String(videoId).startsWith('curated-')) { toggleCuratedReaction(videoId, reaction); return; }
+      if (!currentUser) { setStatus('Reagáláshoz előbb jelentkezz be.'); openAuthPanel('login'); return; }
+      const client = ensureSupabaseClient(); if (!client) return;
+      try {
+        const existing = await client.from('funny_video_reactions').select('video_id').eq('video_id', videoId).eq('user_id', currentUser.id).eq('reaction', reaction).maybeSingle();
+        if (existing.error) throw existing.error;
+        const result = existing.data
+          ? await client.from('funny_video_reactions').delete().eq('video_id', videoId).eq('user_id', currentUser.id).eq('reaction', reaction)
+          : await client.from('funny_video_reactions').insert({ video_id: videoId, user_id: currentUser.id, reaction });
+        if (result.error) throw result.error;
+        await loadFunnyVideos();
+      } catch (err) { console.error('Vicces videó reakció hiba', err); setStatus('A reakció mentése nem sikerült.'); }
+    }
+
+    async function deleteFunnyVideo(video) {
+      if (!currentUser || (String(video.user_id) !== String(currentUser.id) && !isOwner)) return;
+      if (!window.confirm('Biztosan törlöd ezt a vicces videót?')) return;
+      const client = ensureSupabaseClient(); if (!client) return;
+      try {
+        const { data, error } = await client.from('funny_videos').delete().eq('id', video.id).select('id');
+        if (error) throw error;
+        if (!data?.length) throw new Error('A törlés nem történt meg.');
+        setStatus('Vicces videó törölve.');
+        await loadFunnyVideos();
+      } catch (err) { console.error('Vicces videó törlési hiba', err); setStatus('A videó törlése nem sikerült.'); }
+    }
+
+    async function loadFunnyVideos() {
+      const generation = ++funnyVideosLoadGeneration;
+      if (!funnyVideoList) return;
+      const client = currentUser ? ensureSupabaseClient() : null;
+      try {
+        let memberVideos = [];
+        let reactions = [];
+        if (client) {
+          const [videosResult, reactionsResult] = await Promise.all([
+            client.from('funny_videos').select('id, user_id, title, video_url, created_at').order('created_at', { ascending: false }).limit(30),
+            client.from('funny_video_reactions').select('video_id, user_id, reaction').limit(1000)
+          ]);
+          if (!videosResult.error && Array.isArray(videosResult.data)) memberVideos = videosResult.data;
+          if (!reactionsResult.error && Array.isArray(reactionsResult.data)) reactions = reactionsResult.data;
+          if (videosResult.error) console.warn('Tagi vicces videók még nem érhetők el', videosResult.error);
+        }
+        if (generation !== funnyVideosLoadGeneration) return;
+        const seenUrls = new Set();
+        const videos = [...getDailyCuratedFunnyVideos(), ...memberVideos].filter((video) => {
+          const key = String(video.video_url || '').trim().toLowerCase();
+          if (!key || seenUrls.has(key)) return false;
+          seenUrls.add(key);
+          return true;
+        });
+        const authorIds = [...new Set(videos.filter((v) => !v.curated).map((v) => v.user_id).filter(Boolean))];
+        if (authorIds.length) {
+          const profilesResult = await client.from('profiles').select('id, nickname, role').in('id', authorIds);
+          (profilesResult.data || []).forEach((profile) => profilesById.set(profile.id, { ...(profilesById.get(profile.id) || {}), ...profile }));
+        }
+        funnyVideoList.innerHTML = '';
+        if (funnyVideoStatus) funnyVideoStatus.textContent = `Mai kínálat: ${videos.length} vicces videó. A sorrend naponta automatikusan frissül.${currentUser ? '' : ' Saját videó megosztásához jelentkezz be.'}`;
+        videos.forEach((video) => {
+          const card = document.createElement('article'); card.className = 'funny-video-card';
+          const overlay = document.createElement('div'); overlay.className = 'funny-video-overlay';
+          const title = document.createElement('h3'); title.className = 'funny-video-title'; title.textContent = video.title || 'Vicces videó'; overlay.appendChild(title);
+          const author = profilesById.get(video.user_id);
+          const meta = document.createElement('div'); meta.className = 'funny-video-meta';
+          const authorName = document.createElement('span'); authorName.textContent = video.curated ? 'Velluna ajánlása • napi válogatás' : `Megosztotta: ${author?.nickname || 'Velluna tag'}`; meta.appendChild(authorName);
+          if (!video.curated) appendDeveloperBadge(meta, video.user_id);
+          const dateText = video.created_at ? new Date(video.created_at).toLocaleString('hu-HU') : '';
+          if (dateText) meta.appendChild(document.createTextNode(` • ${dateText}`));
+          overlay.appendChild(meta);
+          const safeUrl = sanitizeHttpUrl(video.video_url || '');
+          const ytId = safeUrl ? extractYoutubeId(safeUrl) : '';
+          if (ytId) {
+            const iframe = document.createElement('iframe');
+            iframe.className = `funny-video-frame${safeUrl.includes('/shorts/') ? ' shorts' : ''}`;
+            iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+            iframe.loading = 'lazy'; iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+            iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+            iframe.title = video.title || 'Vicces YouTube videó';
+            iframe.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true; card.appendChild(iframe);
+          } else if (safeUrl) {
+            const placeholder = document.createElement('div'); placeholder.className = 'funny-video-placeholder';
+            placeholder.textContent = '▶ Koppints a megnyitás gombra a videóhoz';
+            card.appendChild(placeholder);
+          }
+          card.appendChild(overlay);
+          const actions = document.createElement('div'); actions.className = 'funny-video-actions';
+          FUNNY_VIDEO_REACTIONS.forEach((rx) => {
+            const curatedMine = video.curated ? getCuratedReactionState(video.id, rx.key) : false;
+            const count = video.curated ? (curatedMine ? 1 : 0) : reactions.filter((r) => String(r.video_id) === String(video.id) && r.reaction === rx.key).length;
+            const mine = video.curated ? curatedMine : reactions.some((r) => String(r.video_id) === String(video.id) && String(r.user_id) === String(currentUser?.id) && r.reaction === rx.key);
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'a11y-btn';
+            btn.setAttribute('aria-pressed', String(mine)); btn.setAttribute('aria-label', rx.label);
+            btn.textContent = `${rx.icon} ${count}`;
+            btn.addEventListener('click', () => toggleFunnyVideoReaction(video.id, rx.key));
+            actions.appendChild(btn);
+          });
+          if (safeUrl) {
+            const open = document.createElement('a'); open.className = 'a11y-btn'; open.href = safeUrl; open.target = '_blank';
+            open.rel = 'noopener noreferrer nofollow ugc'; open.referrerPolicy = 'no-referrer';
+            open.textContent = '▶'; open.title = ytId ? 'Megnyitás YouTube-on' : 'Videó megnyitása'; open.setAttribute('aria-label', open.title); actions.appendChild(open);
+          }
+          if (!video.curated && currentUser && (String(video.user_id) === String(currentUser.id) || isOwner)) {
+            const del = document.createElement('button'); del.type = 'button'; del.className = 'a11y-btn'; del.textContent = '🗑️'; del.title = 'Videó törlése'; del.setAttribute('aria-label', 'Videó törlése');
+            del.addEventListener('click', () => deleteFunnyVideo(video)); actions.appendChild(del);
+          }
+          card.appendChild(actions); funnyVideoList.appendChild(card);
+        });
+      } catch (err) {
+        if (generation !== funnyVideosLoadGeneration) return;
+        console.error('Vicces videók betöltési hiba', err);
+        funnyVideoList.innerHTML = '<div class="chat-empty">A vicces videók betöltése nem sikerült. Frissítsd az oldalt, vagy próbáld újra később.</div>';
+        if (funnyVideoStatus) funnyVideoStatus.textContent = 'A vicces videók betöltése nem sikerült.';
+      }
+    }
+
+    if (funnyVideoForm) {
+      funnyVideoForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) { setStatus('Videómegosztáshoz előbb jelentkezz be.'); openAuthPanel('login'); return; }
+        const title = (funnyVideoTitle?.value || '').trim().slice(0, 120);
+        const videoUrl = (funnyVideoUrl?.value || '').trim();
+        if (title.length < 3) { if (funnyVideoStatus) funnyVideoStatus.textContent = 'Adj legalább 3 karakteres címet a videónak.'; return; }
+        if (!isAllowedFunnyVideoUrl(videoUrl)) {
+          if (funnyVideoStatus) funnyVideoStatus.textContent = 'Csak YouTube, TikTok, Facebook vagy Instagram videólinket adj meg.';
+          return;
+        }
+        if (BLOCKED_PATTERNS.some((rx) => rx.test(title))) {
+          if (funnyVideoStatus) funnyVideoStatus.textContent = 'A Velluna szabályai miatt ez a cím nem tehető közzé.';
+          return;
+        }
+        if (!checkClientRateLimit('funny-video', 10000, 'Vicces videót 10 másodpercenként oszthatsz meg.')) return;
+        const client = ensureSupabaseClient(); if (!client) return;
+        const submitBtn = document.getElementById('funnyVideoSubmitBtn');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const { error } = await client.from('funny_videos').insert({ user_id: currentUser.id, title, video_url: videoUrl });
+          if (error) throw error;
+          if (funnyVideoTitle) funnyVideoTitle.value = '';
+          if (funnyVideoUrl) funnyVideoUrl.value = '';
+          if (funnyVideoStatus) funnyVideoStatus.textContent = 'Vicces videó megosztva. 😂';
+          setStatus('Vicces videó megosztva.');
+          await loadFunnyVideos();
+        } catch (err) {
+          console.error('Vicces videó mentési hiba', err);
+          if (funnyVideoStatus) funnyVideoStatus.textContent = 'A videó megosztása nem sikerült. Lehet, hogy még futtatni kell a velluna-vicces-videok.sql fájlt Supabase-ben.';
+        } finally { if (submitBtn) submitBtn.disabled = false; }
+      });
+    }
+
     const refreshAllBtn = document.getElementById('refreshAllBtn');
     if (refreshAllBtn) {
       refreshAllBtn.addEventListener('click', async () => {
@@ -6398,6 +6741,7 @@ ${linkUrl}`;
           loadMemberFeed(),
           loadRoomMessages(),
           loadMagazinePosts(),
+          loadFunnyVideos(),
           refreshDirectoryMembers(),
           currentUser ? loadDmWorkspace() : Promise.resolve()
         ]);
