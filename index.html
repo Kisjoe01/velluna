@@ -1753,6 +1753,23 @@
       color: #ffffff;
     }
 
+    @keyframes duma-shake {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-7px, 2px); }
+      20% { transform: translate(7px, -2px); }
+      30% { transform: translate(-6px, -3px); }
+      40% { transform: translate(6px, 3px); }
+      50% { transform: translate(-5px, 2px); }
+      60% { transform: translate(5px, -2px); }
+      70% { transform: translate(-3px, -1px); }
+      80% { transform: translate(3px, 1px); }
+      90% { transform: translate(-1px, 0); }
+    }
+
+    .duma-shake {
+      animation: duma-shake 0.48s ease-in-out;
+    }
+
     .duma-popover[hidden] {
       display: none;
     }
@@ -2031,6 +2048,7 @@
               <button type="button" class="duma-mini-btn" id="insertSmileBtn" aria-expanded="false" aria-controls="dumaSmilePop">😊 Smile</button>
               <button type="button" class="duma-mini-btn" id="dumaColorBtn" aria-expanded="false" aria-controls="dumaColorPop">🎨 Szín / Háttér</button>
               <button type="button" class="duma-mini-btn" id="dumaSoundModeBtn" aria-expanded="false" aria-controls="dumaSoundPop">🔊 Hang</button>
+              <button type="button" class="duma-mini-btn" id="dumaNudgeBtn" title="Rezgetés küldése a kiválasztott tagnak vagy mindenkinek">📳 Rezgetés</button>
               <button type="button" class="duma-mini-btn" id="speakLastChatBtn">🗣 Felolvas</button>
 
               <!-- Sablon popover -->
@@ -2095,7 +2113,8 @@
                 </div>
                 <label style="font-size:0.78rem; font-weight:700;">Hangtípus:
                   <select id="dumaToneSelect" class="field-select" style="margin-top:4px; padding:4px 8px;">
-                    <option value="pop" selected>Messenger-szerű pop</option>
+                    <option value="msn" selected>MSN-szerű hangcsomag</option>
+                    <option value="pop">Messenger-szerű pop</option>
                     <option value="chime">Lágy csippantás</option>
                     <option value="double">Dupla csengő</option>
                     <option value="soft">Meleg harang</option>
@@ -2105,7 +2124,11 @@
                   Hangerő: <span id="dumaVolumeValue">80%</span>
                   <input type="range" id="dumaVolumeRange" min="0" max="100" step="5" value="80" style="width:100%; margin-top:6px;" aria-label="Dumaszoba hangjelzés hangereje" />
                 </label>
-                <button type="button" class="duma-mini-btn" id="testDumaSoundBtn" style="width:100%; justify-content:center; margin-top:8px;">▶ Hang tesztelése</button>
+                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; margin-top:8px;">
+                  <button type="button" class="duma-mini-btn" data-msn-test="message" style="justify-content:center;">▶ Üzenet</button>
+                  <button type="button" class="duma-mini-btn" data-msn-test="join" style="justify-content:center;">▶ Belépés</button>
+                  <button type="button" class="duma-mini-btn" data-msn-test="nudge" style="justify-content:center;">▶ Rezgetés</button>
+                </div>
               </div>
             </div>
 
@@ -2563,15 +2586,57 @@
       toggleSoundBtn.textContent = soundEnabled ? '🔔 Hangjelzés: Be' : '🔕 Hangjelzés: Ki';
     }
 
-    function playChime(force = false) {
+    function playChime(force = false, eventType = 'message') {
+      if (typeof force === 'string') { const requestedEvent = force; force = eventType === true; eventType = requestedEvent; }
       if (!force && (!soundEnabled || dumaSoundMode === 'off' || document.body.classList.contains('reduced-motion'))) return;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const now = ctx.currentTime;
-      const tone = dumaToneType || 'pop';
+      const tone = dumaToneType || 'msn';
       const volume = Math.min(1, Math.max(0, dumaSoundVolume));
+
+      if (tone === 'msn') {
+        const note = (frequency, offset, duration, peak, type = 'sine') => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(frequency, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(peak * volume, now + offset + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + duration + 0.02);
+        };
+
+        if (eventType === 'join') {
+          note(659.25, 0, 0.22, 0.30, 'triangle');
+          note(880, 0.11, 0.24, 0.32, 'triangle');
+          note(1174.66, 0.22, 0.28, 0.34, 'triangle');
+          note(1567.98, 0.34, 0.38, 0.30, 'sine');
+          setTimeout(() => ctx.close().catch(() => {}), 900);
+        } else if (eventType === 'leave') {
+          note(880, 0, 0.2, 0.24, 'triangle');
+          note(659.25, 0.12, 0.22, 0.24, 'triangle');
+          note(523.25, 0.24, 0.3, 0.22, 'sine');
+          setTimeout(() => ctx.close().catch(() => {}), 700);
+        } else if (eventType === 'nudge') {
+          for (let i = 0; i < 7; i += 1) {
+            note(i % 2 ? 118 : 92, i * 0.065, 0.075, 0.42, 'sawtooth');
+          }
+          note(1244.51, 0.02, 0.16, 0.16, 'triangle');
+          note(1244.51, 0.24, 0.16, 0.16, 'triangle');
+          setTimeout(() => ctx.close().catch(() => {}), 700);
+        } else {
+          note(1046.5, 0, 0.18, 0.34, 'triangle');
+          note(1567.98, 0.09, 0.24, 0.36, 'sine');
+          setTimeout(() => ctx.close().catch(() => {}), 500);
+        }
+        return;
+      }
 
       if (tone === 'pop') {
         const osc = ctx.createOscillator();
@@ -3144,6 +3209,8 @@
     let dumaCamStream = null;
     let dumaPresenceChannel = null;
     let onlineRoomUsers = [];
+    let dumaPresenceSoundReadyAt = 0;
+    let lastDumaNudgeSentAt = 0;
 
     function closeAllDumaPopovers() {
       [dumaTemplatePop, dumaSmilePop, dumaColorPop, dumaSoundPop].forEach((pop) => {
@@ -3339,20 +3406,20 @@
 
     const dumaWhisperToggle = document.getElementById('dumaWhisperToggle');
     const dumaToneSelect = document.getElementById('dumaToneSelect');
-    let dumaToneType = safeStorage.getItem('velluna_duma_tone_v2') || 'pop';
+    let dumaToneType = safeStorage.getItem('velluna_duma_tone_v3') || 'msn';
 
     if (dumaToneSelect) {
       dumaToneSelect.value = dumaToneType;
       dumaToneSelect.addEventListener('change', () => {
-        dumaToneType = dumaToneSelect.value || 'pop';
-        safeStorage.setItem('velluna_duma_tone_v2', dumaToneType);
+        dumaToneType = dumaToneSelect.value || 'msn';
+        safeStorage.setItem('velluna_duma_tone_v3', dumaToneType);
         playChime(true);
       });
     }
 
     const dumaVolumeRange = document.getElementById('dumaVolumeRange');
     const dumaVolumeValue = document.getElementById('dumaVolumeValue');
-    const testDumaSoundBtn = document.getElementById('testDumaSoundBtn');
+
     function syncDumaVolumeUI() {
       const percent = Math.round(dumaSoundVolume * 100);
       if (dumaVolumeRange) dumaVolumeRange.value = String(percent);
@@ -3367,9 +3434,13 @@
       });
       dumaVolumeRange.addEventListener('change', () => playChime(true));
     }
-    if (testDumaSoundBtn) {
-      testDumaSoundBtn.addEventListener('click', () => playChime(true));
-    }
+    document.querySelectorAll('[data-msn-test]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const eventType = btn.getAttribute('data-msn-test') || 'message';
+        if (eventType === 'nudge') triggerDumaNudge(false);
+        else playChime(eventType, true);
+      });
+    });
 
     function parseTargetAndText(rawContent) {
       const text = String(rawContent || '');
@@ -3406,7 +3477,8 @@
       messages.forEach((msg) => {
         const row = document.createElement('div');
         const raw = String(msg.content || '');
-        const isSys = raw.startsWith('__SYS__:');
+        const isNudge = raw.startsWith('__NUDGE__:');
+        const isSys = raw.startsWith('__SYS__:') || isNudge;
         const parsedRow = parseTargetAndText(raw);
         row.className = isSys
           ? 'duma-msg-row is-system'
@@ -3416,7 +3488,7 @@
         main.className = 'duma-msg-main';
 
         if (isSys) {
-          main.textContent = raw.replace(/^__SYS__:\s*/, '');
+          main.textContent = isNudge ? `📳 ${msg.nickname || 'Egy tag'} rezgetést küldött ${raw.replace('__NUDGE__:', '') === 'Mindenkinek' ? 'mindenkinek' : `${raw.replace('__NUDGE__:', '')} részére`}` : raw.replace(/^__SYS__:\s*/, '');
         } else {
           const self = Boolean(currentUser && msg.user_id === currentUser.id);
           const nickSpan = document.createElement('span');
@@ -3472,7 +3544,15 @@
         const newestId = rows.length > 0 ? rows[rows.length - 1].id : null;
         if (initialMessagesLoaded && newestId && newestId !== lastSeenMessageId) {
           const lastMsg = rows[rows.length - 1];
-          if (!currentUser || lastMsg.user_id !== currentUser.id) playChime();
+          if (!currentUser || lastMsg.user_id !== currentUser.id) {
+            const rawContent = String(lastMsg.content || '');
+            if (rawContent.startsWith('__NUDGE__:')) {
+              const nudgeTarget = rawContent.replace('__NUDGE__:', '');
+              if (nudgeTarget === 'Mindenkinek' || nudgeTarget === getDisplayNickname()) triggerDumaNudge(false);
+            } else if (shouldPlayDumaSound(lastMsg)) {
+              playChime();
+            }
+          }
         }
         if (newestId) lastSeenMessageId = newestId;
         initialMessagesLoaded = true;
@@ -3663,6 +3743,64 @@
         if (sendChatBtn) sendChatBtn.disabled = false;
       }
     }
+
+    function triggerDumaNudge(playSound = true) {
+      const panel = document.getElementById('dumaszoba-panel');
+      if (panel && !document.body.classList.contains('reduced-motion')) {
+        panel.classList.remove('duma-shake');
+        void panel.offsetWidth;
+        panel.classList.add('duma-shake');
+        setTimeout(() => panel.classList.remove('duma-shake'), 550);
+      }
+      if (navigator.vibrate) navigator.vibrate([90, 45, 90]);
+      playChime('nudge', playSound);
+    }
+
+    async function sendDumaNudge() {
+      if (!currentUser) return setStatus('Rezgetés küldéséhez jelentkezz be.');
+      const nowMs = Date.now();
+      if (nowMs - lastDumaNudgeSentAt < 10000) {
+        return setStatus('Rezgetést 10 másodpercenként küldhetsz.');
+      }
+      const client = ensureSupabaseClient();
+      if (!client) return;
+      const target = (dumaTargetSelect ? dumaTargetSelect.value : dumaSelectedTarget) || 'Mindenkinek';
+      const targetRoom = normalizeRoom(chatRoomSelect ? chatRoomSelect.value : activeRoom) || 'Esti gondolatok';
+      const content = `__NUDGE__:${target}`;
+      const nick = getDisplayNickname();
+      const btn = document.getElementById('dumaNudgeBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const { error } = await insertRoomMessageSmart(client, {
+          room: targetRoom,
+          room_name: targetRoom,
+          nickname: nick,
+          author_nick: nick,
+          content,
+          message_text: content,
+          user_id: currentUser.id
+        }, [
+          { mode: 'drop_if_unknown', col: 'room_name' },
+          { mode: 'drop_if_unknown', col: 'author_nick' },
+          { mode: 'drop_if_unknown', col: 'nickname' },
+          { mode: 'drop_if_unknown', col: 'message_text' },
+          { mode: 'alias_if_notnull', col: 'message_text', value: content },
+          { mode: 'alias_if_notnull', col: 'room_name', value: targetRoom }
+        ]);
+        if (error) throw error;
+        lastDumaNudgeSentAt = nowMs;
+        triggerDumaNudge(true);
+        await loadRoomMessages();
+        setStatus(target === 'Mindenkinek' ? 'Rezgetés elküldve mindenkinek.' : `Rezgetés elküldve: ${target}.`);
+      } catch (err) {
+        reportError('Rezgetési hiba', err);
+      } finally {
+        if (btn) setTimeout(() => { btn.disabled = false; }, 10000);
+      }
+    }
+
+    const dumaNudgeBtn = document.getElementById('dumaNudgeBtn');
+    if (dumaNudgeBtn) dumaNudgeBtn.addEventListener('click', sendDumaNudge);
 
     if (chatForm) {
       chatForm.addEventListener('submit', async (e) => {
@@ -5044,6 +5182,7 @@
           dumaPresenceChannel = null;
         }
         const nick = getDisplayNickname();
+        dumaPresenceSoundReadyAt = Date.now() + 3000;
         const presenceKey = currentUser?.id || nick;
         dumaPresenceChannel = client.channel('velluna-dumaszoba-presence', {
           config: { presence: { key: presenceKey } }
@@ -5072,6 +5211,7 @@
                 presenceTime.textContent = formatTimeHu(new Date().toISOString());
                 row.append(presenceMain, presenceTime);
                 chatStream.appendChild(row);
+                if (Date.now() > dumaPresenceSoundReadyAt && dumaSoundMode !== 'off') playChime('join');
               }
             });
           })
@@ -5088,6 +5228,7 @@
                 presenceTime.textContent = formatTimeHu(new Date().toISOString());
                 row.append(presenceMain, presenceTime);
                 chatStream.appendChild(row);
+                if (Date.now() > dumaPresenceSoundReadyAt && dumaSoundMode === 'all') playChime('leave');
               }
             });
           })
@@ -5121,7 +5262,13 @@
                 unreadRoomCount += 1;
                 updateRoomTabBadge();
                 if (!currentUser || (row && row.user_id !== currentUser.id)) {
-                  playChime();
+                  const rawContent = String(row?.content || '');
+                  if (rawContent.startsWith('__NUDGE__:')) {
+                    const nudgeTarget = rawContent.replace('__NUDGE__:', '');
+                    if (nudgeTarget === 'Mindenkinek' || nudgeTarget === getDisplayNickname()) triggerDumaNudge(false);
+                  } else {
+                    playChime();
+                  }
                 }
               }
             }
