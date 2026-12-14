@@ -2372,6 +2372,7 @@
               <button type="submit" class="a11y-btn" id="registerBtn" hidden>Regisztráció</button>
               <button type="submit" class="send-pill-btn" id="forgotPasswordBtn" hidden>Visszaállító e-mail küldése</button>
               <button type="button" class="forgot-password-link" id="forgotPasswordLink">Elfelejtetted a jelszavad?</button>
+              <button type="button" class="a11y-btn" id="resendConfirmationBtn">Megerősítő e-mail újraküldése</button>
             </div>
             <p class="auth-message" id="authMessage" role="status" aria-live="polite" hidden></p>
           </form>
@@ -2458,6 +2459,7 @@
     const authNicknameField = document.getElementById('authNicknameField');
     const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
     const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    const resendConfirmationBtn = document.getElementById('resendConfirmationBtn');
     const authMessage = document.getElementById('authMessage');
     const passwordRecoveryBox = document.getElementById('passwordRecoveryBox');
     const newPassword = document.getElementById('newPassword');
@@ -3555,6 +3557,7 @@
       if (registerBtn) registerBtn.hidden = authMode !== 'register';
       if (forgotPasswordBtn) forgotPasswordBtn.hidden = authMode !== 'forgot';
       if (forgotPasswordLink) forgotPasswordLink.hidden = authMode !== 'login';
+      if (resendConfirmationBtn) resendConfirmationBtn.hidden = authMode === 'forgot';
     }
 
     function openAuthPanel(mode = 'login') {
@@ -3805,14 +3808,64 @@
           activateTab('tab-feed', { focusPanel: true });
         } else {
           setAuthMode('login');
-          setStatus('Regisztráció sikeres! Ha e-mailes megerősítést kér a rendszer, kattints a kapott hivatkozásra, majd jelentkezz be.');
+          setStatus('Regisztráció elküldve. Nézd meg az e-mail fiókodat és a Spam/Levélszemét mappát is, majd kattints a megerősítő hivatkozásra. Ha nem érkezik meg néhány percen belül, használd a „Megerősítő e-mail újraküldése” gombot.');
         }
-      } catch (_err) {
-        setStatus('A regisztráció nem sikerült. Ellenőrizd az adatokat, vagy próbálkozz később.');
+      } catch (err) {
+        console.error('Regisztrációs hiba', err);
+        const code = String(err?.code || '').toLowerCase();
+        const message = String(err?.message || '').toLowerCase();
+        if (code.includes('user_already_exists') || message.includes('already registered') || message.includes('already exists')) {
+          setStatus('Ezzel az e-mail címmel már van fiók. Próbálj bejelentkezni, vagy használd az Elfelejtett jelszó részt.');
+        } else if (code.includes('weak_password') || message.includes('password')) {
+          setStatus('A jelszó nem felel meg a követelményeknek. Legalább 10 karakteres jelszót adj meg.');
+        } else if (code.includes('rate_limit') || message.includes('rate limit') || message.includes('too many') || Number(err?.status) === 429) {
+          setStatus('Túl sok regisztrációs vagy e-mail-küldési próbálkozás történt. Várj néhány percet, majd próbáld újra.');
+        } else if (message.includes('invalid email') || code.includes('email_address_invalid')) {
+          setStatus('Az e-mail cím formátuma nem megfelelő. Ellenőrizd, nem maradt-e ki belőle karakter.');
+        } else {
+          setStatus('A regisztráció nem sikerült. Ellenőrizd az e-mail címet és a legalább 10 karakteres jelszót, vagy próbálkozz később.');
+        }
       } finally {
         if (authPassword) authPassword.value = '';
         registerBtn.disabled = false;
       }
+    }
+
+    async function handleResendConfirmation() {
+      const client = ensureSupabaseClient();
+      if (!client) return reportError('Megerősítő e-mail hiba', 'A Supabase kliens nem érhető el.');
+      const email = (authEmail ? authEmail.value : '').trim();
+      if (!email) {
+        setStatus('Add meg azt az e-mail címet, amellyel regisztráltál, majd koppints újra a „Megerősítő e-mail újraküldése” gombra.');
+        if (authEmail) authEmail.focus();
+        return;
+      }
+      if (!checkClientRateLimit('auth-resend-confirmation', 60000, 'Megerősítő e-mailt percenként egyszer kérhetsz újra.')) return;
+      if (resendConfirmationBtn) resendConfirmationBtn.disabled = true;
+      try {
+        const options = {};
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          options.emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
+        }
+        const { error } = await client.auth.resend({ type: 'signup', email, options });
+        if (error) throw error;
+        setStatus('Ha ezzel az e-mail címmel megerősítésre váró fiók van, újra elküldtük a megerősítő hivatkozást. Nézd meg a postaládádat és a Spam/Levélszemét mappát is.');
+      } catch (err) {
+        console.error('Megerősítő e-mail újraküldési hiba', err);
+        const code = String(err?.code || '').toLowerCase();
+        const message = String(err?.message || '').toLowerCase();
+        if (code.includes('rate_limit') || message.includes('rate limit') || message.includes('too many') || Number(err?.status) === 429) {
+          setStatus('Túl sok e-mail-küldési próbálkozás történt. Várj néhány percet, majd próbáld újra.');
+        } else {
+          setStatus('A megerősítő e-mail újraküldése nem sikerült. Ellenőrizd az e-mail címet, majd próbáld újra később.');
+        }
+      } finally {
+        if (resendConfirmationBtn) resendConfirmationBtn.disabled = false;
+      }
+    }
+
+    if (resendConfirmationBtn) {
+      resendConfirmationBtn.addEventListener('click', handleResendConfirmation);
     }
 
     async function handleForgotPassword() {
