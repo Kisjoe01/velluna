@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net https://translate.googleapis.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self' data: blob:" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net https://translate.googleapis.com https://hu.wikipedia.org; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self' data: blob:" />
   <title>Velluna – Akadálymentes Közösségi Tér</title>
   <meta name="theme-color" content="#7a57be" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2057,6 +2057,29 @@
     }
     body.high-contrast .duma-msg-time { color: var(--text-muted); }
     #profileForm [disabled] { opacity: 0.62; cursor: not-allowed; }
+
+    /* Kis névnapi szalag a Languages és Akadálymentes gomb alatt */
+    .nameday-ribbon-wrap { max-width: 1360px; margin: 0 auto 10px; position: relative; z-index: 150; }
+    .nameday-ribbon { width: 100%; min-height: 42px; border: 1px solid rgba(255,255,255,.75); border-radius: 999px; padding: 8px 16px; background: linear-gradient(90deg, rgba(255,111,181,.92), rgba(155,112,205,.94), rgba(92,140,220,.92)); color: #fff; box-shadow: 0 10px 24px rgba(34,26,62,.16); font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+    .nameday-ribbon:hover, .nameday-ribbon:focus-visible { outline: 3px solid rgba(255,255,255,.9); outline-offset: 2px; }
+    .nameday-ribbon-text { overflow-wrap: anywhere; }
+    .nameday-ribbon-meaning { font-weight: 650; opacity: .96; }
+    .nameday-details { margin-top: 8px; border: 1px solid var(--border-soft); border-radius: 20px; background: rgba(255,255,255,.96); color: var(--text-main); padding: 14px 16px; box-shadow: 0 16px 36px rgba(24,26,32,.16); }
+    .nameday-details[hidden] { display: none !important; }
+    .nameday-details h2 { margin: 0 0 8px; font-size: 1rem; }
+    .nameday-list { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+    .nameday-list li { background: var(--surface-soft); border-radius: 14px; padding: 9px 12px; }
+    .nameday-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .nameday-search input { flex: 1 1 180px; min-height: 42px; border: 1px solid var(--border-soft); border-radius: 999px; padding: 9px 14px; font: inherit; }
+    .nameday-search button { min-height: 42px; border: 0; border-radius: 999px; padding: 9px 16px; background: var(--pill-dark); color: var(--on-pill-dark); font: inherit; font-weight: 800; cursor: pointer; }
+    .nameday-search-result { margin-top: 10px; font-weight: 700; overflow-wrap: anywhere; }
+    body.high-contrast .nameday-ribbon { background: #050608; color: #fff; border-color: #fff; }
+    body.high-contrast .nameday-details { background: #050608; color: #fff; border-color: #fff; }
+    body.high-contrast .nameday-list li { background: #151923; }
+    @media (max-width: 640px) {
+      .nameday-ribbon { border-radius: 22px; padding: 8px 12px; font-size: .86rem; line-height: 1.35; }
+      .nameday-ribbon-meaning { display: block; }
+    }
   </style>
 </head>
 <body>
@@ -2103,6 +2126,25 @@
         <button type="button" class="a11y-btn" id="toggleSoundBtn" aria-pressed="true">🔔 Hangjelzés: Be</button>
       </div>
     </div>
+  </div>
+
+
+  <div class="nameday-ribbon-wrap">
+    <button type="button" class="nameday-ribbon" id="namedayRibbon" aria-expanded="false" aria-controls="namedayDetails">
+      <span aria-hidden="true">🎂</span>
+      <span class="nameday-ribbon-text" id="namedayRibbonText">Mai névnap betöltése...</span>
+      <span aria-hidden="true">▾</span>
+    </button>
+    <section class="nameday-details" id="namedayDetails" aria-labelledby="namedayDetailsTitle" hidden>
+      <h2 id="namedayDetailsTitle">🎂 Mai névnapok és jelentésük</h2>
+      <ul class="nameday-list" id="namedayList"></ul>
+      <form class="nameday-search" id="namedaySearchForm">
+        <label for="namedaySearchInput"><strong>Név keresése:</strong></label>
+        <input id="namedaySearchInput" type="search" placeholder="Írj be egy keresztnevet" autocomplete="off" />
+        <button type="submit">Keresés</button>
+      </form>
+      <div class="nameday-search-result" id="namedaySearchResult" role="status" aria-live="polite"></div>
+    </section>
   </div>
 
   <div class="app-shell">
@@ -7389,6 +7431,11 @@ ${linkUrl}`;
 
     // Nyelvválasztó: a felület fő feliratait fordítja, a tagok saját szövegeit nem.
     const VELLUNA_TRANSLATIONS = [
+      ['Mai névnap betöltése...', 'Loading today’s name day...', 'Heutiger Namenstag wird geladen...'],
+      ['🎂 Mai névnapok és jelentésük', '🎂 Today’s name days and meanings', '🎂 Heutige Namenstage und Bedeutungen'],
+      ['Név keresése:', 'Search a name:', 'Name suchen:'],
+      ['Írj be egy keresztnevet', 'Enter a first name', 'Vornamen eingeben'],
+      ['Keresés', 'Search', 'Suchen'],
       ['Velluna – Akadálymentes Közösségi Tér','Velluna – Accessible Community Space','Velluna – Barrierefreier Gemeinschaftsraum'],
       ['Ugrás a fő tartalomra','Skip to main content','Zum Hauptinhalt springen'],
       ['Akadálymentes','Accessibility','Barrierefreiheit'],
@@ -7777,6 +7824,265 @@ ${linkUrl}`;
     });
     applyLanguage();
 
+
+
+    // ===== Kis névnapi szalag: naponta automatikusan frissül =====
+    const VELLUNA_NAMEDAYS = [
+      "Alpár,Fruzsina,Bazil;Ábel,Gergely,Vazul;Genovéva,Gyöngyvér,Benjámin;Titusz,Leona,Angéla;Simon,Emília;Gáspár,Menyhért,Boldizsár;Attila,Etele,Ramóna;Gyöngyvér,Keve,Szeverin;Marcell,Juliánusz;Melánia,Vilmos,Vilma;Ágota,Honoráta;Ernő,Erneszta,Tatjána;Veronika,Csongor,Yvett;Bódog,Félix;Lóránt,Loránd,Pál;Gusztáv,Marcell;Antal,Antónia;Margit,Piroska;Sára,Márta,Márió;Fábián,Sebestyén;Ágnes,Agnéta;Vince,Artúr;Zelma,Rajmund,Emerencia;Timót,Ferenc;Pál,Henrik;Vanda,Paula,Timóteusz;Angéla,Angelika;Károly,Karola,Tamás;Adél,Valér;Martina,Gerda,Jácinta;Marcella,János",
+      "Ignác,Brigitta,Kincső;Karolina,Karola,Aida;Balázs,Oszkár,Celerina;Ráhel,Csenge,Veronika;Ágota,Ingrid,Etelka;Dorottya,Dóra,Doroti;Tódor,Rómeó,Richárd;Aranka,Jeromos;Abigél,Alex,Apollónia;Elvira;Bertold,Marietta;Lívia,Lídia,Eulália;Ella,Linda,Levente;Bálint,Valentin,Cirill;Kolos,Györgyi,Georgina;Julianna,Lilla,Filippa;Donát;Bernadett,Simon,Zenkő;Zsuzsanna,Eliza,Konrád;Aladár,Álmos,Leó;Eleonóra,Zelmira,Péter;Gerzson,Margit,Zétény;Alfréd,Polikárp,Mirtill;Mátyás,Jázmin;Géza,Cézár,Vanda;Viktor,Győző,Edina;Ákos,Bátor,Gábor;Elemér,Oszvald,Román",
+      "Albin,Albina,Leonita;Lujza,Ágnes,Henrik;Kornélia,Kunigunda,Frigyes;Kázmér,Lúciusz,Zorán;Adorján,Adrián;Leonóra,Inez,Koletta;Tamás,Perpétua,Ubul;János,Zoltán,Apolka;Franciska,Fanni;Ildikó,Emil,Gusztáv;Szilárd,Tímea,Konstantin;Gergely,Maximilián;Krisztián,Ajtony,Egyed;Matild,Matilda,Tilla;Kristóf,Kelemen;Henrietta,Herbert;Gertrúd,Patrik;Sándor,Ede,Cirill;József,Bánk;Klaudia,Alexandra;Benedek,Bence,Miklós;Beáta,Izolda,Lea;Emőke,Botond,Ottó;Gábor,Karina;Irén,Írisz,Lúcia;Emánuel,Lara,Larissza;Hajnalka,Lídia,Auguszta;Gedeon,Johanna;Auguszta,Bercel,Bertold;Zalán;Árpád,Benjámin,Benő",
+      "Hugó,Agád;Áron,Ferenc;Buda,Richárd,Hóvirág;Izidor;Vince,Irén,Teodóra;Vilmos,Bíborka,Taksony;Herman,János;Dénes,Valér,Valter;Erhard,Ákos,Döme;Zsolt,Ezékiel;Leó,Szaniszló,Glória;Gyula,Baldvin,Sába;Ida,Márton,Hermina;Tibor;Anasztázia,Tas,Oktávia;Csongor,Bernadett;Rudolf,Izidóra;Andrea,Ilma,Apolló;Emma,Malvin,Zseraldina;Tivadar,Tihamér,Töhötöm;Konrád,Zelmira,Anzelm;Csilla,Noémi,Kájusz;Béla,Adalbert;György,Fidél,Debóra;Márk,Ányos,Mohamed;Ervin,Klétusz;Zita,Mariann,Anasztáz;Valéria,Péter;Péter,Katalin,Roberta;Katalin,Kitti,Zsófia",
+      "Fülöp,Jakab,Zsaklin;Zsigmond,Idir,Zoé;Tímea,Irma,Jakab;Mónika,Flórián;Györgyi,Irén;Ivett,Frida,Judit;Gizella,Gusztáv,Bendegúz;Mihály,Győző;Gergely,Katinka,Alberta;Ármin,Pálma,Izidor;Ferenc,Sára;Pongrác;Szervác,Imola,Imelda;Bonifác,Gyöngyi;Bodza,Zsófia,Szonja;Mózes,Botond,János;Paszkál,Ditmár,Rezeda;Erik,Alexandra,János;Ivó,Iván,Milán;Bernát,Bernardin,Felícia;Konstantin,András;Júlia,Rita,Emil;Dezső,Vilmos,Renáta;Eszter,Eliza,Vanessza;Orbán,Gergely;Fülöp,Evelin;Hella,Pelbárt,Ágoston;Emil,Csanád,Vilmos;Magdolna,Magda,Ervin;Janka,Zsanett,Johanna;Angéla,Petronella",
+      "Tünde,Jusztinusz;Kármen,Anita,Péter;Klotild,Cecília,Károly;Bulcsú,Kerény,Kerubin;Frézia,Zenke,Fatime;Norbert,Norberta,Cintia;Róbert,Robertina,Arianna;Medárd,Helga;Félix,Előd,Annamária;Margit,Gréta;Barnabás,Barangó;Villő,Orfeusz,Adelaida;Antal,Anett;Vazul,Elizeus,Herta;Jolán,Vid,Viola;Jusztin,Jusztina,Auréliusz;Laura,Alida,Alina;Arnold,Levente,Doloróza;Gyárfás,Romuald,Azurea;Rafael,Dina;Alajos,Leila;Paulina,Tamás;Zoltán,Szultána;János,Iván;Vilmos,Viola,Vilma;János,Pál,Cirill;László,Sámson;Levente,Irén,Iréneusz;Péter,Pál,Adeliz;Pál",
+      "Tihamér,Annamária,Olivér;Ottó;Kornél,Soma,Tamás;Ulrik,Erzsébet,Fédra;Emese,Sarolta,Lotti;Csaba,Mária;Apollónia,Vilibald,Bene;Ellák,Edgár,Eperke;Lukrécia,Veronika,Hajnalka;Amália,Melina,Engelbert;Nóra,Lili,Nelli;Izabella,Dalma,Eleonóra;Jenő,Henrik;Örs,Stella,Kamil;Örkény,Henrik,Roland;Valter,Irma;Endre,Elek,András;Szömér,Frigyes,Milla;Emília;Illés,Margaréta;Dániel,Daniella,Lőrinc;Magdolna,Mária,Magda;Lenke,Brigitta,Apollinár;Kinga,Kunigunda,Kincső;Kristóf,Jakab;Panna,Anna,Anikó;Olga,Liliána,Natália;Szabolcs,Alina,Ince;Márta,Flóra;Judit,Xénia,Péter;Oszkár,Ignác,Bató",
+      "Boglárka,Nimród,Alfonz;Lehel;Hermina,Lídia,Kamélia;Domonkos,Dominik,János;Krisztina;Berta,Bettina;Ibolya;László,Domonkos;Emőd,Román;Lőrinc,Blanka,Csilla;Zsuzsanna,Tiborc,Klára;Klára,Hilária,Diána;Ipoly,Ince,Vitália;Marcell,Maximilián;Mária;Ábrahám,Rókus;Jácint,Réka,Hetény;Ilona,Rajnald;Huba,Marián,Emília;István,Bernát;Sámuel,Hajna,Piusz;Menyhért,Mirjam,Merse;Bence,Róza,Szidónia;Bertalan,Aliz,Detre;Lajos,Patrícia;Izsó,Tália,Natália;Gáspár,Mónika;Ágoston,Mózes;Beatrix,Erna;Rózsa,Róza,Félix;Erika,Bella,Arisztid",
+      "Egyed,Egon,Noémi;Rebeka,Dorina,Renáta;Hilda,Gergely;Rozália,Róza,Ida;Viktor,Lőrinc,Ofélia;Zakariás,Beáta,Brájen;Regina;Mária,Adrienn;Ádám,Péter;Nikolett,Hunor,Miklós;Teodóra,Jácint,Igor;Mária,Irma;Kornél,János;Szeréna,Roxána;Enikő,Melitta;Edit,Ciprián;Zsófia,Róbert;Diána,József;Vilhelmina,Januáriusz,Dorián;Friderika;Máté,Mirella,Jónás;Móric,Tamás;Tekla,Líviusz,Ila;Gellért,Gerda,Mercédesz;Eufrozina,Kende;Jusztina,Kozma,Damján;Adalbert,Vince;Vencel,Salamon;Mihály,Gábor,Rafael;Jeromos,Honória,Hunor",
+      "Malvin,Teréz;Petra,Örs;Helga,Évald;Ferenc,Hajnalka,Zorka;Aurél,Placid,Attila;Brúnó,Renáta,Renátó;Amália,Bekény;Koppány,Benedikta;Dénes,János;Gedeon,Ferenc,Bendegúz;Brigitta,Placida,Etel;Miksa,Rezső,Edvin;Kálmán,Ede,Edvárd;Helén,Kaldixtusz;Teréz,Aranka;Gál,Margit,Hedvig;Hedvig,Ignác,Rudolf;Lukács,Jusztusz;Nándor,János,Pál;Vendel,Irén,Kleopátra;Orsolya,Zsolt;Előd,Szalóme,Kordélia;Gyöngyvér,János,Gyöngyi;Salamon,Antal;Blanka,Bianka,Dália;Dömötör,Armand,Örs;Szabina,Antonietta;Simon,Szimonetta,Szimóna;Nárcisz,Melinda,Őzike;Alfonz,Zenóbia;Farkas,Rodrigó",
+      "Marianna;Achilles,Bató;Győző,Márton;Károly,Karola;Imre,Zakariás,Tétény;Lénárd;Csenger,Rezső,Ernő;Zsombor,Kolos,Gottfrid;Tivadar;Réka,András,Leó;Márton,Atád,Tódor;Jónás,Renátó,Jozafát;Szilvia,Szaniszló;Aliz,Vanda,Huba;Albert,Lipót;Ödön,Margit;Hortenzia,Gergő,Dénes;Jenő,Noé;Erzsébet;Jolán,Zsolt,Ödön;Olivér;Cecília,Filemon;Kelemen,Klementina,Kolumbán;Emma,Flóra,Virág;Katalin,Liza,Katinka;Virág,Szvetlana,Konrád;Virgil,Virgínia;Stefánia,Jakab;Taksony,Ilma,Filoména;András,Andor,Andrea",
+      "Elza,Blanka,Bonita;Melinda,Vivien,Aranka;Ferenc,Olívia;Borbála,Barbara,János;Vilma,Ünige,Csaba;Miklós,Csinszka,Gyopár;Ambrus,Ambrózia;Mária,Emőke;Natália,Valéria,Filótea;Judit,Loretta,Eulália;Árpád,Árpádina,Damazusz;Gabriella,Johanna,Franciska;Luca,Otília,Lúcia;Szilárda,Szilárd,János;Valér,Detre;Etelka,Aletta,Adelaida;Lázár,Olimpia;Auguszta,Gracián;Viola,Anasztáz;Teofil,Liberátusz;Tamás,Péter;Zénó,Flórián;Viktória,János;Ádám,Éva,Adél;Eugénia,Anasztázia,Noel;István;János,Teodor;Kamilla,Apor;Tamás,Tamara;Dávid,Hunor,Libériusz;Szilveszter,Donáta"
+    ].map((month) => month.split(';').map((day) => day.split(',')));
+
+    const VELLUNA_NAME_MEANINGS = {
+      'Szilárda': 'a Szilárd női alakja; jelentése: szilárd, állhatatos.',
+      'Szilárd': 'latin eredetű név magyarítása; jelentése: szilárd, állhatatos.',
+      'János': 'héber eredetű név; jelentése: Isten kegyelmes.',
+      'Mária': 'héber eredetű név; jelentését többféleképpen magyarázzák, gyakran: szeretett, úrnő.',
+      'István': 'görög eredetű név; jelentése: koszorú, korona.',
+      'Erika': 'germán eredetű név; jelentése: nagyra becsült uralkodó.',
+      'Katalin': 'görög eredetű név; jelentése: tiszta, szeplőtelen.',
+      'Anna': 'héber eredetű név; jelentése: kegyelem, kellem.',
+      'Péter': 'görög eredetű név; jelentése: kőszikla.',
+      'Pál': 'latin eredetű név; jelentése: kicsi, szerény.',
+      'László': 'szláv eredetű név; jelentése: dicsőséges uralkodó.',
+      'Zoltán': 'török eredetű régi magyar név; jelentése: fejedelem, uralkodó.',
+      'Attila': 'gót eredetű név; jelentése: atyácska.',
+      'Erzsébet': 'héber eredetű név; jelentése: Isten az én esküm.',
+      'József': 'héber eredetű név; jelentése: Isten gyarapítson.',
+      'Sándor': 'görög eredetű név; jelentése: embereket oltalmazó.',
+      'Ferenc': 'latin eredetű név; jelentése: francia, szabad ember.',
+      'Gábor': 'héber eredetű név; jelentése: Isten embere, Isten ereje.',
+      'Mihály': 'héber eredetű név; jelentése: ki olyan, mint Isten?',
+      'András': 'görög eredetű név; jelentése: férfi, férfias.',
+      'Tamás': 'arámi eredetű név; jelentése: iker.',
+      'Zsófia': 'görög eredetű név; jelentése: bölcsesség.',
+      'Judit': 'héber eredetű név; jelentése: dicsért, magasztalt.',
+      'Éva': 'héber eredetű név; jelentése: élet, életet adó.',
+      'Ádám': 'héber eredetű név; jelentése: ember, földből való.',
+      'Dávid': 'héber eredetű név; jelentése: szeretett.',
+      'Viktória': 'latin eredetű név; jelentése: győzelem.',
+      'Luca': 'latin eredetű név; jelentése: fény, világosság.',
+      'Miklós': 'görög eredetű név; jelentése: a nép győzelme.',
+      'Borbála': 'görög eredetű név; jelentése: idegen, barbár nő.',
+      'Ilona': 'görög eredetű név; jelentése: fény, napfény.',
+      'Margit': 'görög eredetű név; jelentése: gyöngy.',
+      'Róbert': 'germán eredetű név; jelentése: fényes hírnév.',
+      'Tibor': 'latin eredetű név; jelentése: Tiburból származó.',
+      'György': 'görög eredetű név; jelentése: földműves.',
+      'Béla': 'régi magyar név; jelentése bizonytalan, gyakran: előkelő, nemes.',
+      'Csaba': 'régi magyar név; jelentése: ajándék.',
+      'Emese': 'régi magyar név; jelentése: anyácska.',
+      'Réka': 'régi magyar név; jelentése bizonytalan, gyakran: patak, víz.',
+      'Boglárka': 'magyar név; a boglár ékszer nevéből, jelentése: díszes ékszer.',
+      'Árpád': 'régi magyar név; jelentése: árpácska, árpával kapcsolatos.',
+      'Géza': 'régi magyar név; jelentése bizonytalan, gyakran: herceg, méltóság.',
+      'Levente': 'régi magyar név; jelentése: létező, levő.',
+      'Hunor': 'magyar mondai név; jelentése: hun férfi.',
+      'Enikő': 'magyar név; jelentése: fiatal szarvasünő.',
+      'Tünde': 'magyar név; jelentése: tündér, varázslatos lény.',
+      'Kincső': 'magyar név; jelentése: kincs, drágaság.',
+      'Virág': 'magyar név; jelentése: virág.',
+      'Hajnalka': 'magyar név; jelentése: hajnal, hajnalka virág.',
+      'Ibolya': 'magyar név; jelentése: ibolya virág.',
+      'Rózsa': 'magyar név; jelentése: rózsa virág.',
+      'Viola': 'latin eredetű név; jelentése: ibolya.',
+      'Eszter': 'perzsa eredetű név; jelentése: csillag.',
+      'Sára': 'héber eredetű név; jelentése: fejedelemnő, úrnő.',
+      'Rebeka': 'héber eredetű név; jelentése: megkötöző, hűséges.',
+      'Dániel': 'héber eredetű név; jelentése: Isten a bírám.',
+      'Máté': 'héber eredetű név; jelentése: Isten ajándéka.',
+      'Lukács': 'görög eredetű név; jelentése: fényes, világos.',
+      'Márk': 'latin eredetű név; jelentése: Mars istenhez tartozó, harcias.',
+      'Kristóf': 'görög eredetű név; jelentése: Krisztust hordozó.',
+      'Benedek': 'latin eredetű név; jelentése: áldott.',
+      'Bence': 'latin eredetű név; jelentése: győztes.',
+      'Vince': 'latin eredetű név; jelentése: győztes.',
+      'Viktor': 'latin eredetű név; jelentése: győztes.',
+      'Győző': 'magyar név; jelentése: győztes.',
+      'Balázs': 'latin eredetű név; jelentése: királyi, fenséges.',
+      'Károly': 'germán eredetű név; jelentése: szabad ember, férfi.',
+      'Lajos': 'germán eredetű név; jelentése: híres harcos.',
+      'Imre': 'germán eredetű név; jelentése: hatalmas, uralkodó.',
+      'Ödön': 'germán eredetű név; jelentése: örökség őrzője.',
+      'Albert': 'germán eredetű név; jelentése: nemes, fényes.',
+      'Rudolf': 'germán eredetű név; jelentése: dicsőség és farkas.',
+      'Vilmos': 'germán eredetű név; jelentése: akarat és védősisak.',
+      'Henrik': 'germán eredetű név; jelentése: otthon ura.',
+      'Frigyes': 'germán eredetű név; jelentése: békés uralkodó.',
+      'Norbert': 'germán eredetű név; jelentése: északi fény.',
+      'Edit': 'germán eredetű név; jelentése: örökség, gazdagság és harc.',
+      'Emma': 'germán eredetű név; jelentése: egész, teljes.',
+      'Gizella': 'germán eredetű név; jelentése: kezes, zálog.',
+      'Hilda': 'germán eredetű név; jelentése: harc.',
+      'Olga': 'skandináv eredetű név; jelentése: szent, egészséges.',
+      'Natália': 'latin eredetű név; jelentése: születésnap, karácsony.',
+      'Valéria': 'latin eredetű név; jelentése: erős, egészséges.',
+      'Krisztina': 'latin eredetű név; jelentése: Krisztushoz tartozó.',
+      'Gabriella': 'héber eredetű név; jelentése: Isten ereje.',
+      'Johanna': 'héber eredetű név; jelentése: Isten kegyelmes.',
+      'Franciska': 'latin eredetű név; jelentése: francia, szabad.',
+      'Klára': 'latin eredetű név; jelentése: világos, fényes.',
+      'Diána': 'latin eredetű név; jelentése: isteni, fényes.',
+      'Cecília': 'latin eredetű név; jelentése: vak, homályos látású.',
+      'Teréz': 'görög eredetű név; jelentése: vadász, arató.',
+      'Orsolya': 'latin eredetű név; jelentése: kis medve.',
+      'Szilvia': 'latin eredetű név; jelentése: erdőből való.',
+      'Melinda': 'görög eredetű név; jelentése: méz, édes.',
+      'Vivien': 'latin eredetű név; jelentése: élő, eleven.',
+      'Olívia': 'latin eredetű név; jelentése: olajfa.',
+      'Noel': 'francia eredetű név; jelentése: karácsony.',
+      'Szilveszter': 'latin eredetű név; jelentése: erdei, erdőhöz tartozó.'
+    };
+
+    const namedayRibbon = document.getElementById('namedayRibbon');
+    const namedayRibbonText = document.getElementById('namedayRibbonText');
+    const namedayDetails = document.getElementById('namedayDetails');
+    const namedayList = document.getElementById('namedayList');
+    const namedaySearchForm = document.getElementById('namedaySearchForm');
+    const namedaySearchInput = document.getElementById('namedaySearchInput');
+    const namedaySearchResult = document.getElementById('namedaySearchResult');
+    const namedayMeaningCache = new Map();
+    let namedayCurrentKey = '';
+    let namedayRotationTimer = null;
+    let namedayRotationIndex = 0;
+
+    function getNamedayNames(date = new Date()) {
+      const month = date.getMonth();
+      let day = date.getDate();
+      const leap = date.getFullYear() % 4 === 0 && (date.getFullYear() % 100 !== 0 || date.getFullYear() % 400 === 0);
+      if (leap && month === 1 && day === 24) return [];
+      if (leap && month === 1 && day > 24) day -= 1;
+      return VELLUNA_NAMEDAYS[month]?.[day - 1] || [];
+    }
+
+    function formatNamedayDate(date) {
+      return date.toLocaleDateString('hu-HU', { month: 'long', day: 'numeric' });
+    }
+
+    async function fetchNameMeaning(name) {
+      if (VELLUNA_NAME_MEANINGS[name]) return VELLUNA_NAME_MEANINGS[name];
+      if (namedayMeaningCache.has(name)) return namedayMeaningCache.get(name);
+      let meaning = 'jelentése többféleképpen magyarázható; koppints a szalagra, és keresd meg a nevet.';
+      try {
+        const response = await fetch(`https://hu.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`, {
+          credentials: 'omit', referrerPolicy: 'no-referrer'
+        });
+        if (response.ok) {
+          const data = await response.json();
+          const extract = String(data.extract || '').replace(/\s+/g, ' ').trim();
+          const first = extract.split(/(?<=[.!?])\s+/)[0] || '';
+          if (first && /(név|jelentése|eredetű|származik)/i.test(first) && first.length <= 260) {
+            meaning = first.replace(new RegExp(`^A ${name}\\s+`, 'i'), '').replace(new RegExp(`^${name}\\s+`, 'i'), '');
+            if (meaning) meaning = meaning.charAt(0).toLowerCase() + meaning.slice(1);
+          }
+        }
+      } catch (_e) {}
+      namedayMeaningCache.set(name, meaning);
+      return meaning;
+    }
+
+    async function renderNamedayRibbon(force = false) {
+      if (!namedayRibbonText || !namedayList) return;
+      const now = new Date();
+      const key = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      if (!force && key === namedayCurrentKey) return;
+      namedayCurrentKey = key;
+      namedayRotationIndex = 0;
+      const names = getNamedayNames(now);
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const tomorrowNames = getNamedayNames(tomorrow);
+      if (!names.length) {
+        namedayRibbonText.textContent = `🎂 Ma (${formatNamedayDate(now)}) szökőnap van, nincs névnap. Holnap: ${tomorrowNames.join(', ')}`;
+        namedayList.innerHTML = '';
+        const li = document.createElement('li');
+        li.textContent = 'Ma szökőnap van, ezért nincs névnap.';
+        namedayList.appendChild(li);
+        return;
+      }
+      const meanings = await Promise.all(names.map(async (name) => [name, await fetchNameMeaning(name)]));
+      const showRibbonMeaning = () => {
+        const [name, meaning] = meanings[namedayRotationIndex % meanings.length];
+        namedayRibbonText.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = `Ma névnap: ${names.join(', ')}`;
+        const span = document.createElement('span');
+        span.className = 'nameday-ribbon-meaning';
+        span.textContent = ` • ${name} jelentése: ${meaning}`;
+        namedayRibbonText.append(strong, span);
+      };
+      showRibbonMeaning();
+      namedayList.innerHTML = '';
+      meanings.forEach(([name, meaning]) => {
+        const li = document.createElement('li');
+        const strong = document.createElement('strong');
+        strong.textContent = `${name}: `;
+        li.append(strong, document.createTextNode(meaning));
+        namedayList.appendChild(li);
+      });
+      const tomorrowLi = document.createElement('li');
+      tomorrowLi.innerHTML = '';
+      const tomorrowStrong = document.createElement('strong');
+      tomorrowStrong.textContent = `Holnap (${formatNamedayDate(tomorrow)}): `;
+      tomorrowLi.append(tomorrowStrong, document.createTextNode(tomorrowNames.join(', ') || 'nincs névnap'));
+      namedayList.appendChild(tomorrowLi);
+      if (namedayRotationTimer) window.clearInterval(namedayRotationTimer);
+      if (meanings.length > 1 && !document.body.classList.contains('reduced-motion')) {
+        namedayRotationTimer = window.setInterval(() => {
+          namedayRotationIndex += 1;
+          showRibbonMeaning();
+        }, 7000);
+      }
+    }
+
+    function findNamedayDates(searchName) {
+      const wanted = searchName.trim().toLocaleLowerCase('hu-HU');
+      const found = [];
+      VELLUNA_NAMEDAYS.forEach((month, monthIndex) => {
+        month.forEach((names, dayIndex) => {
+          if (names.some((name) => name.toLocaleLowerCase('hu-HU') === wanted)) {
+            found.push(new Date(2026, monthIndex, dayIndex + 1));
+          }
+        });
+      });
+      return found;
+    }
+
+    if (namedayRibbon && namedayDetails) {
+      namedayRibbon.addEventListener('click', () => {
+        const open = namedayDetails.hidden;
+        namedayDetails.hidden = !open;
+        namedayRibbon.setAttribute('aria-expanded', String(open));
+        if (open) namedaySearchInput?.focus({ preventScroll: true });
+      });
+    }
+    if (namedaySearchForm) {
+      namedaySearchForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const rawName = namedaySearchInput?.value.trim() || '';
+        if (!rawName) return;
+        const name = rawName.charAt(0).toLocaleUpperCase('hu-HU') + rawName.slice(1);
+        namedaySearchResult.textContent = 'Keresés...';
+        const dates = findNamedayDates(name);
+        const meaning = await fetchNameMeaning(name);
+        namedaySearchResult.textContent = dates.length
+          ? `🎂 ${name} névnapja: ${dates.map(formatNamedayDate).join(', ')}. Jelentése: ${meaning}`
+          : `A ${name} név nem szerepel a Velluna névnaptárában. Jelentése: ${meaning}`;
+      });
+    }
+    renderNamedayRibbon(true);
+    window.setInterval(() => renderNamedayRibbon(false), 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') renderNamedayRibbon(false);
+    });
 
     applyStandaloneDumaModeIfRequested();
 
