@@ -4424,8 +4424,10 @@
       const nick = nickCheck.nickname;
       explicitAuthActionCount += 1;
       registerBtn.disabled = true;
+      let registerStage = 'nickname-check';
       try {
         if (await isNicknameTaken(client, nick)) return setStatus('Ez a becenév már foglalt, válassz másikat.');
+        registerStage = 'sign-up';
         const signUpOptions = { data: { nickname: nick } };
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
           signUpOptions.emailRedirectTo = `${window.location.origin}${window.location.pathname}`;
@@ -4446,17 +4448,34 @@
       } catch (err) {
         console.error('Regisztrációs hiba', err);
         const code = String(err?.code || '').toLowerCase();
-        const message = String(err?.message || '').toLowerCase();
-        if (code.includes('user_already_exists') || message.includes('already registered') || message.includes('already exists')) {
+        const rawMessage = String(err?.message || '').trim();
+        const message = rawMessage.toLowerCase();
+        const status = Number(err?.status) || 0;
+        const diagnostic = [code, status ? `HTTP ${status}` : ''].filter(Boolean).join(', ');
+        const diagnosticText = diagnostic ? ` Hibakód: ${diagnostic}.` : '';
+        if (registerStage === 'nickname-check') {
+          setStatus(`A becenév ellenőrzése nem sikerült. Ellenőrizd az internetkapcsolatot, majd próbáld újra.${diagnosticText}`);
+        } else if (code.includes('user_already_exists') || message.includes('already registered') || message.includes('already exists')) {
           setStatus('Ezzel az e-mail címmel már van fiók. Próbálj bejelentkezni, vagy használd az Elfelejtett jelszó részt.');
         } else if (code.includes('weak_password') || message.includes('password')) {
           setStatus('A jelszó nem felel meg a követelményeknek. Legalább 10 karakteres jelszót adj meg.');
-        } else if (code.includes('rate_limit') || message.includes('rate limit') || message.includes('too many') || Number(err?.status) === 429) {
+        } else if (code.includes('rate_limit') || message.includes('rate limit') || message.includes('too many') || status === 429) {
           setStatus('Túl sok regisztrációs vagy e-mail-küldési próbálkozás történt. Várj néhány percet, majd próbáld újra.');
-        } else if (message.includes('invalid email') || code.includes('email_address_invalid')) {
-          setStatus('Az e-mail cím formátuma nem megfelelő. Ellenőrizd, nem maradt-e ki belőle karakter.');
+        } else if (message.includes('invalid email') || code.includes('email_address_invalid') || code.includes('validation_failed')) {
+          setStatus('Az e-mail cím formátuma nem megfelelő. Ellenőrizd, nem maradt-e ki belőle karakter, és nincs-e szóköz a címben.');
+        } else if (code.includes('email_address_not_authorized') || message.includes('not authorized') || message.includes('error sending confirmation email') || message.includes('error sending email')) {
+          setStatus(`A megerősítő e-mail elküldése nem sikerült. Ez az oldal e-mail-beállításának hibája lehet, jelezd Kisjoe-nak.${diagnosticText}`);
+        } else if (code.includes('signup_disabled') || message.includes('signups not allowed') || message.includes('signup is disabled')) {
+          setStatus(`Az új regisztráció jelenleg ki van kapcsolva. Jelezd Kisjoe-nak.${diagnosticText}`);
+        } else if (code.includes('captcha') || message.includes('captcha')) {
+          setStatus(`A biztonsági ellenőrzés nem sikerült. Frissítsd az oldalt, majd próbáld újra.${diagnosticText}`);
+        } else if (code.includes('unexpected_failure') || message.includes('database error') || status >= 500) {
+          setStatus(`A regisztráció az oldal belső adatbázis-hibája miatt nem sikerült. Készíts képernyőképet erről az üzenetről, és küldd el Kisjoe-nak.${diagnosticText}`);
+        } else if (message.includes('failed to fetch') || message.includes('network') || message.includes('load failed')) {
+          setStatus('A regisztráció kapcsolati hiba miatt nem sikerült. Ellenőrizd az internetet, majd próbáld újra.');
         } else {
-          setStatus('A regisztráció nem sikerült. Ellenőrizd az e-mail címet és a legalább 10 karakteres jelszót, vagy próbálkozz később.');
+          const safeDetail = rawMessage.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 140);
+          setStatus(`A regisztráció nem sikerült. Ellenőrizd az e-mail címet és a legalább 10 karakteres jelszót, vagy próbálkozz később.${diagnosticText}${safeDetail ? ` Részlet: ${safeDetail}` : ''}`);
         }
       } finally {
         if (authPassword) authPassword.value = '';
