@@ -2025,7 +2025,7 @@
       outline: 3px solid var(--focus-color);
       outline-offset: 2px;
     }
-    .languages-wrap { position: fixed; top: 14px; left: 14px; z-index: 1200; }
+    .languages-wrap { position: absolute; top: 14px; left: 14px; z-index: 1200; }
     @media (max-width: 640px) {
       .a11y-corner-wrap { padding-left: 158px; }
       .a11y-trigger-btn { padding: 8px 12px; font-size: 0.82rem; white-space: nowrap; }
@@ -3378,11 +3378,18 @@
 
     async function isNicknameTaken(client, nickname, exceptUserId = '') {
       if (!client) return false;
-      const { data, error } = await client.from('profiles').select('id, nickname').ilike('nickname', nickname).limit(5);
-      if (error) throw error;
-      if (!Array.isArray(data)) return false;
-      return data.some((profile) => String(profile.id) !== String(exceptUserId)
-        && String(profile.nickname || '').toLocaleLowerCase('hu-HU') === nickname.toLocaleLowerCase('hu-HU'));
+      // Vendégként a profiles tábla szándékosan nem olvasható közvetlenül,
+      // ezért egy csak igen/nem választ adó adatbázis-függvény ellenőrzi a becenevet.
+      const { data, error } = await client.rpc('velluna_nickname_taken', {
+        p_nickname: nickname,
+        p_except_user_id: isUuid(exceptUserId) ? exceptUserId : null
+      });
+      if (!error) return data === true;
+      const code = String(error?.code || '');
+      // Ha a javító SQL még nincs lefuttatva, ne akadjon el a regisztráció:
+      // az egyedi becenév-index továbbra is védi az adatbázist.
+      if (['42501', '42883', 'PGRST202'].includes(code)) return false;
+      throw error;
     }
 
     function sanitizeImageUrl(rawUrl) {
