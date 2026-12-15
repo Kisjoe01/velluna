@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net https://translate.googleapis.com https://hu.wikipedia.org https://cloudflareinsights.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self' data: blob:" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net https://translate.googleapis.com https://hu.wikipedia.org https://cloudflareinsights.com https://tessdata.projectnaptha.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self' data: blob:" />
   <title>Velluna – Akadálymentes Közösségi Tér</title>
   <meta name="description" content="A Velluna egy barátságos, akadálymentes magyar közösségi oldal: Közösségi fal, Dumaszoba MSN-szerű hangokkal és rezgetéssel, privát üzenetek, vicces videók és felolvasás. A regisztráció ingyenes." />
   <meta property="og:type" content="website" />
@@ -3239,16 +3239,25 @@
     }
 
     let tesseractLoadPromise = null;
+    function withTimeout(promise, ms, message) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms))
+      ]);
+    }
     function loadTesseract() {
       if (window.Tesseract) return Promise.resolve(window.Tesseract);
       if (tesseractLoadPromise) return tesseractLoadPromise;
-      tesseractLoadPromise = new Promise((resolve, reject) => {
+      tesseractLoadPromise = withTimeout(new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
         script.async = true;
         script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR betöltési hiba'));
         script.onerror = () => reject(new Error('OCR betöltési hiba'));
         document.head.appendChild(script);
+      }), 20000, 'OCR betöltési időtúllépés').catch((err) => {
+        tesseractLoadPromise = null;
+        throw err;
       });
       return tesseractLoadPromise;
     }
@@ -3264,16 +3273,26 @@
       return `velluna_ocr_${post.id}_${(hash >>> 0).toString(36)}_${source.length}`;
     }
 
-    async function recognizePostImageText(post) {
+    async function recognizePostImageText(post, button) {
       const imageUrl = sanitizeImageUrl(post.image_url || '');
       if (!imageUrl) return '';
       const cacheKey = getOcrCacheKey(post);
       const cached = cacheKey ? safeStorage.getItem(cacheKey) : '';
-      if (cached) return cached;
+      if (cached) return cached === '__NO_TEXT__' ? '' : cached;
       const Tesseract = await loadTesseract();
-      const result = await Tesseract.recognize(imageUrl, 'hun');
+      const result = await withTimeout(
+        Tesseract.recognize(imageUrl, 'hun', {
+          logger: (m) => {
+            if (button && m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              button.textContent = `⏳${Math.round(m.progress * 100)}%`;
+            }
+          }
+        }),
+        60000,
+        'OCR időtúllépés'
+      );
       const text = String(result?.data?.text || '').replace(/\s+/g, ' ').trim();
-      if (cacheKey && text) safeStorage.setItem(cacheKey, text.slice(0, 4000));
+      if (cacheKey) safeStorage.setItem(cacheKey, text ? text.slice(0, 4000) : '__NO_TEXT__');
       return text;
     }
 
@@ -3287,9 +3306,34 @@
       const content = String(post.content || '').trim();
       const meaningfulContent = content && !['Megosztott kép', 'Megosztott link'].includes(content) ? content : '';
       const cacheKey = getOcrCacheKey(post);
-      const cachedImageText = cacheKey ? (safeStorage.getItem(cacheKey) || '') : '';
+      const cachedRaw = cacheKey ? (safeStorage.getItem(cacheKey) || '') : '';
+      const cachedImageText = cachedRaw === '__NO_TEXT__' ? '' : cachedRaw;
+      const ocrAlreadyChecked = Boolean(cachedRaw);
 
-      if (post.image_url && !cachedImageText) {
+      // Ha van írott szöveg, azt azonnal felolvassuk; a kép szövegét
+      // közben a háttérben ismerjük fel, hogy ne a homokórára kelljen várni.
+      if (meaningfulContent && post.image_url && !ocrAlreadyChecked) {
+        showSpeechToast('Felolvasás indul, a kép szövegét közben felismerem...');
+        setStatus('Bejegyzés felolvasása...');
+        speak(`${post.author_name || 'Tag'} bejegyzése. ${meaningfulContent}`);
+        if (button) {
+          button.disabled = true;
+          button.textContent = '⏳';
+        }
+        recognizePostImageText(post, button).then((imageText) => {
+          if (!button) return;
+          button.disabled = false;
+          button.textContent = imageText ? '▶️' : '🔊';
+          if (imageText) showSpeechToast('A kép szövege is megvan. Koppints a ▶️ gombra a felolvasásához.');
+        }).catch(() => {
+          if (!button) return;
+          button.disabled = false;
+          button.textContent = '🔊';
+        });
+        return;
+      }
+
+      if (post.image_url && !ocrAlreadyChecked) {
         if (button) {
           button.disabled = true;
           button.textContent = '⏳';
@@ -3298,7 +3342,7 @@
         showSpeechToast('A kép szövegének felismerése folyamatban...');
         setStatus('Kép szövegének felismerése, kérlek várj...');
         try {
-          const imageText = await recognizePostImageText(post);
+          const imageText = await recognizePostImageText(post, button);
           if (button) {
             button.disabled = false;
             button.textContent = imageText ? '▶️' : '🔊';
