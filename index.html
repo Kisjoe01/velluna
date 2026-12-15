@@ -2092,6 +2092,7 @@
     .owner-stats-card { display: none; margin-top: 14px; border: 1px solid rgba(217,119,6,.35); border-radius: 20px; background: linear-gradient(135deg, rgba(255,251,235,.98), rgba(254,243,199,.92)); padding: 12px; box-shadow: 0 10px 24px rgba(146,64,14,.12); }
     .owner-stats-btn { width: 100%; min-height: 46px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #d97706); color: #fff; font: inherit; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; }
     .owner-stats-count { min-width: 34px; border-radius: 999px; background: rgba(255,255,255,.24); padding: 2px 9px; text-align: center; }
+    .owner-analytics-link { box-sizing: border-box; margin-top: 8px; text-decoration: none; }
     .owner-stats-details { margin-top: 10px; color: #451a03; font-size: .92rem; }
     .owner-stats-details[hidden] { display: none !important; }
     .owner-stats-details p { margin: 6px 0; }
@@ -2231,6 +2232,10 @@
           <span>👑 Regisztráltak száma</span>
           <span class="owner-stats-count" id="ownerStatsCount">…</span>
         </button>
+        <a class="owner-stats-btn owner-analytics-link" href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener noreferrer">
+          <span>📊 Látogatottság</span>
+          <span aria-hidden="true">↗</span>
+        </a>
         <div class="owner-stats-details" id="ownerStatsDetails" hidden>
           <p id="ownerStatsSummary" role="status" aria-live="polite">Betöltés...</p>
           <ul class="owner-stats-names" id="ownerStatsNames"></ul>
@@ -7626,6 +7631,7 @@ ${linkUrl}`;
       ['Már van fiókom', 'I already have an account', 'Ich habe schon ein Konto'],
       ['A regisztráció ingyenes és körülbelül egy perc. Csak becenév, e-mail cím és jelszó kell hozzá.', 'Registration is free and takes about one minute. You only need a nickname, email address and password.', 'Die Registrierung ist kostenlos und dauert etwa eine Minute. Du brauchst nur einen Spitznamen, eine E-Mail-Adresse und ein Passwort.'],
       ['👑 Regisztráltak száma', '👑 Registered members', '👑 Registrierte Mitglieder'],
+      ['📊 Látogatottság', '📊 Visits', '📊 Besuche'],
       ['🔄 Frissítés', '🔄 Refresh', '🔄 Aktualisieren'],
       ['Mai névnap betöltése...', 'Loading today’s name day...', 'Heutiger Namenstag wird geladen...'],
       ['🎂 Mai névnapok és jelentésük', '🎂 Today’s name days and meanings', '🎂 Heutige Namenstage und Bedeutungen'],
