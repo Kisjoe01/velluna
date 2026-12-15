@@ -6,6 +6,14 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net https://translate.googleapis.com https://hu.wikipedia.org; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self' data: blob:" />
   <title>Velluna – Akadálymentes Közösségi Tér</title>
+  <meta name="description" content="A Velluna egy barátságos, akadálymentes magyar közösségi oldal: Közösségi fal, Dumaszoba MSN-szerű hangokkal és rezgetéssel, privát üzenetek, vicces videók és felolvasás. A regisztráció ingyenes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Velluna" />
+  <meta property="og:title" content="Velluna – Akadálymentes Közösségi Tér" />
+  <meta property="og:description" content="Gyere dumálni a Vellunára! Közösségi fal, Dumaszoba MSN-szerű hangokkal, privát üzenetek, vicces videók, névnap és felolvasás. Ingyenes regisztráció." />
+  <meta property="og:url" content="https://velluna.pages.dev/" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#7a57be" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2091,6 +2099,17 @@
     .owner-stats-refresh { min-height: 40px; border: 1px solid rgba(146,64,14,.35); border-radius: 999px; background: #fff; color: #92400e; font: inherit; font-weight: 800; padding: 7px 13px; cursor: pointer; }
     body.high-contrast .owner-stats-card { background: #050608; color: #fff; border-color: #facc15; }
     body.high-contrast .owner-stats-details { color: #fff; }
+
+    .guest-welcome-card { display: none; margin-bottom: 16px; border-radius: 24px; padding: 20px; color: #fff; background: linear-gradient(135deg, #6d28d9, #db2777 58%, #2563eb); box-shadow: 0 16px 36px rgba(109,40,217,.28); }
+    .guest-welcome-card h2 { margin: 0 0 8px; font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.15; }
+    .guest-welcome-card p { margin: 0 0 14px; font-size: 1.02rem; line-height: 1.5; }
+    .guest-feature-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+    .guest-feature-list li { border-radius: 999px; background: rgba(255,255,255,.18); padding: 6px 11px; font-weight: 750; }
+    .guest-welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .guest-register-btn { min-height: 50px; border: 0; border-radius: 999px; background: #fff; color: #6d28d9; font: inherit; font-size: 1.05rem; font-weight: 950; padding: 12px 20px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+    .guest-login-btn { min-height: 50px; border: 2px solid rgba(255,255,255,.85); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-weight: 850; padding: 10px 17px; cursor: pointer; }
+    .guest-welcome-note { margin-top: 12px !important; margin-bottom: 0 !important; font-size: .92rem !important; opacity: .95; }
+    body.high-contrast .guest-welcome-card { background: #050608; border: 2px solid #facc15; }
   </style>
 </head>
 <body>
@@ -2261,6 +2280,24 @@
 
       <!-- 1. FŐ NÉZET: KÖZÖSSÉGI FAL (mintakép szerinti pasztell kártyák + tagi hírfolyam + élő szobaüzenetek + alsó írósor) -->
       <div id="panel-feed" role="tabpanel" aria-labelledby="tab-feed">
+
+        <section class="guest-welcome-card" id="guestWelcomeCard" aria-labelledby="guestWelcomeTitle">
+          <h2 id="guestWelcomeTitle">🌙 Üdv a Vellunán!</h2>
+          <p>Egy barátságos, nyugodt magyar közösségi oldal, ahol dumálhatsz, bejegyzéseket oszthatsz meg, és új ismerősöket találhatsz.</p>
+          <ul class="guest-feature-list">
+            <li>🗨️ Dumaszoba MSN-hangokkal</li>
+            <li>📰 Közösségi fal</li>
+            <li>✉️ Privát üzenetek</li>
+            <li>😂 Vicces videók</li>
+            <li>🔊 Felolvasás</li>
+            <li>🎂 Névnap minden nap</li>
+          </ul>
+          <div class="guest-welcome-actions">
+            <button type="button" class="guest-register-btn" id="guestRegisterBtn">✨ Ingyen regisztrálok</button>
+            <button type="button" class="guest-login-btn" id="guestLoginBtn">Már van fiókom</button>
+          </div>
+          <p class="guest-welcome-note">A regisztráció ingyenes és körülbelül egy perc. Csak becenév, e-mail cím és jelszó kell hozzá.</p>
+        </section>
         <!-- Egyszerű, Facebook-szerű bejegyzésíró -->
         <section class="pastel-card feed-composer-card" aria-label="Bejegyzés létrehozása">
           <span id="feedSortLabel" hidden>Közösség</span>
@@ -2897,6 +2934,9 @@
     const composerAvatar = document.getElementById('composerAvatar');
     const feedComposerAvatar = document.getElementById('feedComposerAvatar');
     const roleBadgeShort = document.getElementById('roleBadgeShort');
+    const guestWelcomeCard = document.getElementById('guestWelcomeCard');
+    const guestRegisterBtn = document.getElementById('guestRegisterBtn');
+    const guestLoginBtn = document.getElementById('guestLoginBtn');
     const ownerStatsCard = document.getElementById('ownerStatsCard');
     const ownerStatsBtn = document.getElementById('ownerStatsBtn');
     const ownerStatsCount = document.getElementById('ownerStatsCount');
@@ -4146,7 +4186,11 @@
       window.setTimeout(() => { if (authEmail) authEmail.focus(); }, 80);
     }
 
+    if (guestRegisterBtn) guestRegisterBtn.addEventListener('click', () => openAuthPanel('register'));
+    if (guestLoginBtn) guestLoginBtn.addEventListener('click', () => openAuthPanel('login'));
+
     function syncAuthEntryButtons() {
+      if (guestWelcomeCard) guestWelcomeCard.style.display = currentUser ? 'none' : 'block';
       if (authTabLabel) authTabLabel.textContent = currentUser ? 'Fiókom' : 'Bejelentkezés / Regisztráció';
       if (currentUser && !passwordRecoveryMode) {
         if (authPanelTitle) authPanelTitle.textContent = '👤 Fiókom';
@@ -7570,6 +7614,17 @@ ${linkUrl}`;
 
     // Nyelvválasztó: a felület fő feliratait fordítja, a tagok saját szövegeit nem.
     const VELLUNA_TRANSLATIONS = [
+      ['🌙 Üdv a Vellunán!', '🌙 Welcome to Velluna!', '🌙 Willkommen bei Velluna!'],
+      ['Egy barátságos, nyugodt magyar közösségi oldal, ahol dumálhatsz, bejegyzéseket oszthatsz meg, és új ismerősöket találhatsz.', 'A friendly, calm community where you can chat, share posts and meet new people.', 'Eine freundliche, ruhige Community, in der du chatten, Beiträge teilen und neue Leute kennenlernen kannst.'],
+      ['🗨️ Dumaszoba MSN-hangokkal', '🗨️ Chat room with MSN sounds', '🗨️ Chatraum mit MSN-Sounds'],
+      ['📰 Közösségi fal', '📰 Community wall', '📰 Community-Wand'],
+      ['✉️ Privát üzenetek', '✉️ Private messages', '✉️ Private Nachrichten'],
+      ['😂 Vicces videók', '😂 Funny videos', '😂 Lustige Videos'],
+      ['🔊 Felolvasás', '🔊 Read aloud', '🔊 Vorlesen'],
+      ['🎂 Névnap minden nap', '🎂 Name days every day', '🎂 Namenstage jeden Tag'],
+      ['✨ Ingyen regisztrálok', '✨ Register for free', '✨ Kostenlos registrieren'],
+      ['Már van fiókom', 'I already have an account', 'Ich habe schon ein Konto'],
+      ['A regisztráció ingyenes és körülbelül egy perc. Csak becenév, e-mail cím és jelszó kell hozzá.', 'Registration is free and takes about one minute. You only need a nickname, email address and password.', 'Die Registrierung ist kostenlos und dauert etwa eine Minute. Du brauchst nur einen Spitznamen, eine E-Mail-Adresse und ein Passwort.'],
       ['👑 Regisztráltak száma', '👑 Registered members', '👑 Registrierte Mitglieder'],
       ['🔄 Frissítés', '🔄 Refresh', '🔄 Aktualisieren'],
       ['Mai névnap betöltése...', 'Loading today’s name day...', 'Heutiger Namenstag wird geladen...'],
