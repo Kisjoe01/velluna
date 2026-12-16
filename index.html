@@ -2116,6 +2116,18 @@
     .guest-login-btn { min-height: 50px; border: 2px solid rgba(255,255,255,.85); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-weight: 850; padding: 10px 17px; cursor: pointer; }
     .guest-welcome-note { margin-top: 12px !important; margin-bottom: 0 !important; font-size: .92rem !important; opacity: .95; }
     body.high-contrast .guest-welcome-card { background: #050608; border: 2px solid #facc15; }
+    .guest-gift-line { margin-top: 12px !important; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.18); font-weight: 800; }
+    .guest-quiz { margin-top: 14px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.94); color: #171923; }
+    .guest-quiz h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .guest-quiz p { margin: 0 0 10px; font-size: .95rem; }
+    .guest-quiz-answers { display: grid; gap: 8px; }
+    .guest-quiz-answer { min-height: 44px; border: 2px solid #ddd6fe; border-radius: 12px; background: #fff; color: #171923; font: inherit; font-weight: 800; cursor: pointer; text-align: left; padding: 9px 12px; }
+    .guest-quiz-answer.correct { border-color: #16a34a; background: #dcfce7; }
+    .guest-quiz-answer.wrong { border-color: #dc2626; background: #fee2e2; }
+    .founding-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg,#fde68a,#f59e0b); color: #451a03; font-size: .72rem; font-weight: 900; vertical-align: middle; white-space: nowrap; }
+    .avatar-frame-gold { box-shadow: 0 0 0 3px #f59e0b, 0 0 0 6px #fde68a !important; }
+    .avatar-frame-purple { box-shadow: 0 0 0 3px #7c3aed, 0 0 0 6px #ddd6fe !important; }
+    .avatar-frame-rainbow { box-shadow: 0 0 0 3px #db2777, 0 0 0 6px #2563eb !important; }
   </style>
 </head>
 <body>
@@ -2305,6 +2317,13 @@
           <div class="guest-welcome-actions">
             <button type="button" class="guest-register-btn" id="guestRegisterBtn">✨ Ingyen regisztrálok</button>
             <button type="button" class="guest-login-btn" id="guestLoginBtn">Már van fiókom</button>
+          </div>
+          <p class="guest-gift-line">🎁 Újtag-ajándék: aki 2027. január 31-ig regisztrál, ⭐ Alapító tag jelvényt és választható profilkeretet kap!</p>
+          <div class="guest-quiz" id="guestQuiz">
+            <h3>🎮 Próbajáték vendégeknek</h3>
+            <p>Játssz egy rövid napi kvízt regisztráció nélkül! A tagi tartalmakat csak regisztráció után láthatod.</p>
+            <button type="button" class="guest-register-btn" id="guestQuizStartBtn">▶️ Játék indítása</button>
+            <div id="guestQuizBody" aria-live="polite"></div>
           </div>
           <p class="guest-welcome-note">A regisztráció ingyenes és körülbelül egy perc. Csak becenév, e-mail cím és jelszó kell hozzá.</p>
         </section>
@@ -2676,6 +2695,16 @@
               <input type="file" id="profileCoverFile" class="field-input" accept="image/*" />
               <p class="auth-help-text" id="profileCoverStatus" role="status" aria-live="polite"></p>
             </div>
+            <div>
+              <label class="field-label" for="profileFrameSelect">🎁 Profilkeret (újtag-ajándék)</label>
+              <select id="profileFrameSelect" class="field-input">
+                <option value="">Nincs keret</option>
+                <option value="gold">⭐ Arany keret</option>
+                <option value="purple">💜 Lila keret</option>
+                <option value="rainbow">🌈 Színes keret</option>
+              </select>
+              <p class="auth-help-text">A keret a profilképed körül jelenik meg. A választás a Profil mentése gombbal rögzül.</p>
+            </div>
             <button type="submit" class="send-pill-btn">Profil mentése</button>
             <p id="profileSavedMsg" class="status-strip" role="status" aria-live="polite" style="display: none; margin-top: 10px;"></p>
           </form>
@@ -2968,6 +2997,7 @@
     const profileQuote = document.getElementById('profileQuote');
     const profileAvatarFile = document.getElementById('profileAvatarFile');
     const profileCoverFile = document.getElementById('profileCoverFile');
+    const profileFrameSelect = document.getElementById('profileFrameSelect');
     const profileCoverStatus = document.getElementById('profileCoverStatus');
     const profileHeaderBox = document.getElementById('profileHeaderBox');
     const profileBio = document.getElementById('profileBio');
@@ -3068,6 +3098,7 @@
     let currentAvatarUrl = '';
     let currentCoverUrl = '';
     let selectedCoverUrl = '';
+    let currentFrameStyle = '';
     let activeRoom = 'Esti gondolatok';
     let fontScale = 1;
     let soundEnabled = safeStorage.getItem('velluna_sound_enabled') !== 'false';
@@ -3123,8 +3154,36 @@
       return badge;
     }
 
+    const FOUNDING_MEMBER_CUTOFF = new Date('2027-01-31T23:59:59+01:00').getTime();
+    function isFoundingProfile(userId) {
+      const id = String(userId || '');
+      if (!id) return false;
+      let created = '';
+      if (currentUser && id === String(currentUser.id)) created = currentProfile?.created_at || currentUser.created_at || '';
+      if (!created) created = profilesById.get(id)?.created_at || '';
+      if (!created) {
+        const member = (directoryMembers || []).find((m) => String(m.id) === id);
+        created = member?.created_at || '';
+      }
+      const t = created ? new Date(created).getTime() : NaN;
+      return Number.isFinite(t) && t <= FOUNDING_MEMBER_CUTOFF;
+    }
+    function createFoundingBadge() {
+      const badge = document.createElement('span');
+      badge.className = 'founding-badge';
+      badge.textContent = '⭐ Alapító tag';
+      badge.title = 'A Velluna alapító tagja';
+      return badge;
+    }
     function appendDeveloperBadge(parent, userId) {
-      if (parent && isDeveloperProfile(userId)) parent.appendChild(createDeveloperBadge());
+      if (!parent) return;
+      if (isDeveloperProfile(userId)) parent.appendChild(createDeveloperBadge());
+      else if (isFoundingProfile(userId)) parent.appendChild(createFoundingBadge());
+    }
+    function applyAvatarFrame(el, frameStyle) {
+      if (!el) return;
+      el.classList.remove('avatar-frame-gold','avatar-frame-purple','avatar-frame-rainbow');
+      if (['gold','purple','rainbow'].includes(frameStyle)) el.classList.add(`avatar-frame-${frameStyle}`);
     }
 
     function formatTimeHu(isoString) {
@@ -3879,6 +3938,7 @@
       if (sideDisplayName) {
         sideDisplayName.textContent = nick;
         if (currentUser && isOwner) sideDisplayName.appendChild(createDeveloperBadge());
+        else if (currentUser && isFoundingProfile(currentUser.id)) sideDisplayName.appendChild(createFoundingBadge());
       }
       if (sideUserHandle) {
         const slug = nick.toLowerCase().replace(/[^a-z0-9áéíóöőúüű]+/gi, '').slice(0, 16) || 'velluna';
@@ -3888,6 +3948,7 @@
         roleBadgeShort.textContent = isOwner ? '👑 Fejlesztő' : 'Tag';
       }
       applyProfileCover(selectedCoverUrl || currentCoverUrl);
+      applyAvatarFrame(sideAvatarImg?.parentElement, currentFrameStyle);
       syncProfileCoverSelection();
       const initial = nick.charAt(0).toUpperCase() || 'V';
       if (composerAvatar) composerAvatar.textContent = initial;
@@ -3940,14 +4001,14 @@
         .from('profiles')
         .update(fields)
         .eq('id', user.id)
-        .select('id, nickname, avatar_url, cover_url, quote, bio, role')
+        .select('id, nickname, avatar_url, cover_url, quote, bio, role, frame_style, created_at')
         .maybeSingle();
       if (updateResult.error) throw updateResult.error;
       if (updateResult.data) return updateResult.data;
       const insertResult = await client
         .from('profiles')
         .insert({ id: user.id, ...fields })
-        .select('id, nickname, avatar_url, cover_url, quote, bio, role')
+        .select('id, nickname, avatar_url, cover_url, quote, bio, role, frame_style, created_at')
         .single();
       if (!insertResult.error) return insertResult.data;
       if (String(insertResult.error.code || '') === '23505') {
@@ -3955,7 +4016,7 @@
           .from('profiles')
           .update(fields)
           .eq('id', user.id)
-          .select('id, nickname, avatar_url, cover_url, quote, bio, role')
+          .select('id, nickname, avatar_url, cover_url, quote, bio, role, frame_style, created_at')
           .maybeSingle();
         if (!retry.error && retry.data) return retry.data;
       }
@@ -3965,7 +4026,7 @@
     async function ensureUserProfile(client, user) {
       const existingResult = await client
         .from('profiles')
-        .select('id, nickname, avatar_url, cover_url, quote, bio, role')
+        .select('id, nickname, avatar_url, cover_url, quote, bio, role, frame_style, created_at')
         .eq('id', user.id)
         .maybeSingle();
       if (existingResult.error) {
@@ -3986,14 +4047,14 @@
         const insertResult = await client
           .from('profiles')
           .insert({ id: user.id, nickname, avatar_url: '', quote: '', bio: '' })
-          .select('id, nickname, avatar_url, cover_url, quote, bio, role')
+          .select('id, nickname, avatar_url, cover_url, quote, bio, role, frame_style, created_at')
           .single();
         if (!insertResult.error) return insertResult.data;
         lastError = insertResult.error;
         if (String(insertResult.error.code || '') !== '23505') break;
         const racedProfile = await client
           .from('profiles')
-          .select('id, nickname, avatar_url, cover_url, quote, bio, role')
+          .select('id, nickname, avatar_url, cover_url, quote, bio, role, frame_style, created_at')
           .eq('id', user.id)
           .maybeSingle();
         if (racedProfile.data) return racedProfile.data;
@@ -4009,7 +4070,7 @@
 
     function syncProfileFormState() {
       const disabled = !currentUser;
-      [profileNick, profileQuote, profileBio, profileAvatarFile, profileCoverFile].forEach((field) => {
+      [profileNick, profileQuote, profileBio, profileAvatarFile, profileCoverFile, profileFrameSelect].forEach((field) => {
         if (field) field.disabled = disabled;
       });
       const submitBtn = profileForm?.querySelector('button[type="submit"]');
@@ -4027,6 +4088,8 @@
         currentAvatarUrl = '';
         currentCoverUrl = '';
         selectedCoverUrl = '';
+        currentFrameStyle = '';
+        if (profileFrameSelect) profileFrameSelect.value = '';
         if (profileNick) profileNick.value = '';
         if (profileQuote) profileQuote.value = '';
         if (profileBio) profileBio.value = '';
@@ -4051,6 +4114,8 @@
         currentAvatarUrl = String(data?.avatar_url || '').trim();
         currentCoverUrl = String(data?.cover_url || '').trim();
         selectedCoverUrl = currentCoverUrl;
+        currentFrameStyle = String(data?.frame_style || '').trim();
+        if (profileFrameSelect) profileFrameSelect.value = currentFrameStyle;
         if (profileNick) profileNick.value = currentNickname;
         if (profileQuote) profileQuote.value = data?.quote || '';
         if (profileBio) profileBio.value = data?.bio || '';
@@ -4246,6 +4311,79 @@
       if (panel) panel.scrollIntoView({ behavior: document.body.classList.contains('reduced-motion') ? 'auto' : 'smooth', block: 'start' });
       window.setTimeout(() => { if (authEmail) authEmail.focus(); }, 80);
     }
+
+    const GUEST_QUIZ_QUESTIONS = [
+      ['Melyik bolygó a Naprendszer legnagyobb bolygója?', ['Mars','Jupiter','Vénusz'], 1],
+      ['Hány lába van egy póknak?', ['6','8','10'], 1],
+      ['Melyik a leghosszabb folyó Magyarországon?', ['Tisza','Duna','Dráva'], 1],
+      ['Melyik állat a „dzsungel királya”?', ['Tigris','Oroszlán','Elefánt'], 1],
+      ['Hány perc van két órában?', ['100','120','140'], 1],
+      ['Melyik szín keveredik ki kékből és sárgából?', ['Lila','Zöld','Narancs'], 1],
+      ['Melyik hónapban van karácsony?', ['November','December','Január'], 1],
+      ['Mi a víz kémiai jele?', ['CO2','H2O','O2'], 1],
+      ['Hány oldala van egy háromszögnek?', ['3','4','5'], 0],
+      ['Melyik madár nem tud repülni?', ['Pingvin','Fecske','Sas'], 0],
+      ['Melyik a legnagyobb óceán?', ['Atlanti','Csendes','Indiai'], 1],
+      ['Hány nap van egy szökőévben?', ['365','366','364'], 1],
+      ['Melyik hangszernek vannak billentyűi?', ['Gitár','Zongora','Dob'], 1],
+      ['Melyik gyümölcsöt hívják a „gyümölcsök királyának” is?', ['Alma','Mangó','Körte'], 1],
+      ['Hány kontinens van a Földön?', ['5','6','7'], 2]
+    ];
+    function initGuestQuiz() {
+      const startBtn = document.getElementById('guestQuizStartBtn');
+      const body = document.getElementById('guestQuizBody');
+      if (!startBtn || !body) return;
+      startBtn.addEventListener('click', () => {
+        const daySeed = Math.floor(Date.now() / 86400000);
+        const pool = GUEST_QUIZ_QUESTIONS.map((q, i) => [((i + 1) * 2654435761 + daySeed * 97) % 100000, q])
+          .sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, 5);
+        let idx = 0;
+        let score = 0;
+        startBtn.style.display = 'none';
+        const renderQuestion = () => {
+          body.innerHTML = '';
+          if (idx >= pool.length) {
+            safeStorage.setItem('velluna_guest_quiz_score', String(score));
+            const done = document.createElement('p');
+            done.textContent = `🏆 Kész! ${score}/${pool.length} pontot értél el. Regisztrálj ingyen, mentsd el az eredményed, és versenyezz a tagokkal!`;
+            const cta = document.createElement('button');
+            cta.type = 'button';
+            cta.className = 'guest-register-btn';
+            cta.textContent = '✨ Ingyen regisztrálok és játszom tovább';
+            cta.addEventListener('click', () => openAuthPanel('register'));
+            body.appendChild(done);
+            body.appendChild(cta);
+            return;
+          }
+          const [question, answers, correct] = pool[idx];
+          const qEl = document.createElement('p');
+          qEl.textContent = `${idx + 1}/${pool.length}. ${question}`;
+          body.appendChild(qEl);
+          const wrap = document.createElement('div');
+          wrap.className = 'guest-quiz-answers';
+          answers.forEach((answer, ai) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'guest-quiz-answer';
+            btn.textContent = answer;
+            btn.addEventListener('click', () => {
+              wrap.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+              if (ai === correct) { score += 1; btn.classList.add('correct'); }
+              else {
+                btn.classList.add('wrong');
+                wrap.children[correct]?.classList.add('correct');
+              }
+              idx += 1;
+              setTimeout(renderQuestion, 900);
+            });
+            wrap.appendChild(btn);
+          });
+          body.appendChild(wrap);
+        };
+        renderQuestion();
+      });
+    }
+    initGuestQuiz();
 
     if (guestRegisterBtn) guestRegisterBtn.addEventListener('click', () => openAuthPanel('register'));
     if (guestLoginBtn) guestLoginBtn.addEventListener('click', () => openAuthPanel('login'));
@@ -4821,11 +4959,12 @@
               quote,
               bio,
               avatar_url: avatarUrl,
-              cover_url: selectedCoverUrl || ''
+              cover_url: selectedCoverUrl || '',
+              frame_style: profileFrameSelect ? profileFrameSelect.value : ''
             });
           } catch (coverError) {
             const coverMessage = String(coverError?.message || '').toLowerCase();
-            if (!coverMessage.includes('cover_url')) throw coverError;
+            if (!coverMessage.includes('cover_url') && !coverMessage.includes('frame_style')) throw coverError;
             coverSaveFailed = true;
             savedProfile = await saveProfileRecord(client, currentUser, {
               nickname: nick,
@@ -4839,6 +4978,8 @@
           currentCoverUrl = coverSaveFailed ? currentCoverUrl : String(savedProfile?.cover_url ?? selectedCoverUrl ?? '').trim();
           selectedCoverUrl = coverSaveFailed ? selectedCoverUrl : currentCoverUrl;
           isOwner = String(savedProfile?.role || '').toLowerCase() === 'owner';
+          currentFrameStyle = String(savedProfile?.frame_style ?? (profileFrameSelect ? profileFrameSelect.value : '')).trim();
+          currentProfile = savedProfile || currentProfile;
           profileLoadError = null;
           if (profileNick) profileNick.value = currentNickname;
           if (profileAvatarFile) profileAvatarFile.value = '';
@@ -5541,7 +5682,7 @@
       const client = ensureSupabaseClient();
       if (!client || !currentUser) return;
       try {
-        const { data, error } = await client.from('profiles').select('id, nickname, role').order('nickname', { ascending: true });
+        const { data, error } = await client.from('profiles').select('id, nickname, role, frame_style, created_at').order('nickname', { ascending: true });
         if (error) throw error;
         profilesById = new Map();
         (data || []).forEach((p) => profilesById.set(p.id, p));
@@ -6166,6 +6307,7 @@ ${linkUrl}`;
         const avatar = document.createElement('div');
         avatar.className = 'mini-avatar';
         avatar.textContent = ((post.author_name || 'T').trim().charAt(0) || 'T').toUpperCase();
+        applyAvatarFrame(avatar, String(profilesById.get(String(post.author_id || ''))?.frame_style || (currentUser && String(post.author_id || '') === String(currentUser.id) ? currentFrameStyle : '')));
 
         const metaWrap = document.createElement('div');
         const nameEl = document.createElement('div');
@@ -6414,7 +6556,7 @@ ${linkUrl}`;
               .in('post_id', postIds)
               .limit(1000),
             authorIds.length
-              ? client.from('profiles').select('id, nickname, role').in('id', authorIds)
+              ? client.from('profiles').select('id, nickname, role, frame_style, created_at').in('id', authorIds)
               : Promise.resolve({ data: [], error: null })
           ]);
           if (commentsResult.error) console.error('Kommentek betöltési hiba', commentsResult.error);
@@ -6428,7 +6570,7 @@ ${linkUrl}`;
           });
           const commentAuthorIds = [...new Set(dbComments.map((comment) => comment.author_id).filter((id) => id && !profilesById.has(id)))];
           if (commentAuthorIds.length) {
-            const commentProfilesResult = await client.from('profiles').select('id, nickname, role').in('id', commentAuthorIds);
+            const commentProfilesResult = await client.from('profiles').select('id, nickname, role, frame_style, created_at').in('id', commentAuthorIds);
             if (!commentProfilesResult.error) {
               (commentProfilesResult.data || []).forEach((profile) => {
                 const existing = profilesById.get(profile.id) || {};
@@ -7135,7 +7277,7 @@ ${linkUrl}`;
         });
         const authorIds = [...new Set(videos.filter((v) => !v.curated).map((v) => v.user_id).filter(Boolean))];
         if (authorIds.length) {
-          const profilesResult = await client.from('profiles').select('id, nickname, role').in('id', authorIds);
+          const profilesResult = await client.from('profiles').select('id, nickname, role, frame_style, created_at').in('id', authorIds);
           (profilesResult.data || []).forEach((profile) => profilesById.set(profile.id, { ...(profilesById.get(profile.id) || {}), ...profile }));
         }
         funnyVideoList.innerHTML = '';
