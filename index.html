@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https: blob:; font-src 'self' data:; connect-src 'self' https://iyzancuquycqnvazwuqw.supabase.co wss://iyzancuquycqnvazwuqw.supabase.co https://cdn.jsdelivr.net https://translate.googleapis.com https://hu.wikipedia.org https://cloudflareinsights.com https://tessdata.projectnaptha.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self' data: blob:" />
-  <title>Velluna – Akadálymentes Közösségi Tér</title>
-  <meta name="description" content="A Velluna egy barátságos, akadálymentes magyar közösségi oldal: Közösségi fal, Dumaszoba MSN-szerű hangokkal és rezgetéssel, privát üzenetek, vicces videók és felolvasás. A regisztráció ingyenes." />
+  <title>Velluna – Barátságos Közösségi Tér</title>
+  <meta name="description" content="A Velluna egy barátságos magyar közösségi oldal: Közösségi fal, Dumaszoba MSN-szerű hangokkal és rezgetéssel, privát üzenetek, vicces videók és felolvasás. A regisztráció ingyenes." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Velluna" />
-  <meta property="og:title" content="Velluna – Akadálymentes Közösségi Tér" />
+  <meta property="og:title" content="Velluna – Barátságos Közösségi Tér" />
   <meta property="og:description" content="Gyere dumálni a Vellunára! Közösségi fal, Dumaszoba MSN-szerű hangokkal, privát üzenetek, vicces videók, névnap és felolvasás. Ingyenes regisztráció." />
   <meta property="og:url" content="https://velluna.pages.dev/" />
   <meta property="og:image" content="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
@@ -17,7 +17,7 @@
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://velluna.pages.dev/" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebSite","name":"Velluna","alternateName":"Velluna – Akadálymentes Közösségi Tér","url":"https://velluna.pages.dev/","inLanguage":"hu","description":"Barátságos, akadálymentes magyar közösségi oldal: Közösségi fal, Dumaszoba MSN-szerű hangokkal, privát üzenetek, vicces videók, névnap és felolvasás. A regisztráció ingyenes."}
+  {"@context":"https://schema.org","@type":"WebSite","name":"Velluna","alternateName":"Velluna – Barátságos Közösségi Tér","url":"https://velluna.pages.dev/","inLanguage":"hu","description":"Barátságos magyar közösségi oldal: Közösségi fal, Dumaszoba MSN-szerű hangokkal, privát üzenetek, vicces videók, névnap és felolvasás. A regisztráció ingyenes."}
   </script>
   <meta name="theme-color" content="#7a57be" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2168,14 +2168,14 @@
       aria-expanded="false"
       aria-controls="a11yPopover"
     >
-      <span aria-hidden="true">♿</span>
-      <span>Akadálymentes</span>
+      <span aria-hidden="true">⚙️</span>
+      <span>Beállítások</span>
     </button>
 
-    <div class="a11y-popover" id="a11yPopover" role="region" aria-label="Akadálymentességi beállítások" hidden>
+    <div class="a11y-popover" id="a11yPopover" role="region" aria-label="Megjelenítési beállítások" hidden>
       <div class="a11y-popover-head">
-        <span>Akadálymentes beállítások</span>
-        <button type="button" class="a11y-btn" id="a11yMenuClose" aria-label="Akadálymentes menü bezárása">✕</button>
+        <span>Megjelenítési beállítások</span>
+        <button type="button" class="a11y-btn" id="a11yMenuClose" aria-label="Beállítások bezárása">✕</button>
       </div>
       <div class="a11y-group">
         <span style="font-weight: 700; margin-right: 4px;">Betűméret:</span>
@@ -7707,7 +7707,7 @@ ${linkUrl}`;
       shareVellunaBtn.addEventListener('click', async () => {
         if (navigator.share) {
           try {
-            await navigator.share({ title: 'Velluna – Akadálymentes Közösségi Tér', text: VELLUNA_INVITE_TEXT, url: VELLUNA_INVITE_URL });
+            await navigator.share({ title: 'Velluna – Barátságos Közösségi Tér', text: VELLUNA_INVITE_TEXT, url: VELLUNA_INVITE_URL });
             if (inviteStatus) inviteStatus.textContent = 'Meghívó elküldve. Köszönjük, hogy segítesz közösséget építeni!';
           } catch (err) {
             if (err?.name !== 'AbortError') await copyVellunaInvite();
@@ -8429,12 +8429,12 @@ ${linkUrl}`;
       ['Név keresése:', 'Search a name:', 'Name suchen:'],
       ['Írj be egy keresztnevet', 'Enter a first name', 'Vornamen eingeben'],
       ['Keresés', 'Search', 'Suchen'],
-      ['Velluna – Akadálymentes Közösségi Tér','Velluna – Accessible Community Space','Velluna – Barrierefreier Gemeinschaftsraum'],
+      ['Velluna – Barátságos Közösségi Tér','Velluna – Friendly Community Space','Velluna – Freundlicher Gemeinschaftsraum'],
       ['Ugrás a fő tartalomra','Skip to main content','Zum Hauptinhalt springen'],
-      ['Akadálymentes','Accessibility','Barrierefreiheit'],
-      ['Akadálymentes beállítások','Accessibility settings','Einstellungen zur Barrierefreiheit'],
-      ['Akadálymentességi beállítások','Accessibility settings','Einstellungen zur Barrierefreiheit'],
-      ['Akadálymentes menü bezárása','Close accessibility menu','Menü zur Barrierefreiheit schließen'],
+      ['Beállítások','Settings','Einstellungen'],
+      ['Megjelenítési beállítások','Display settings','Anzeigeeinstellungen'],
+      ['Megjelenítési beállítások','Display settings','Anzeigeeinstellungen'],
+      ['Beállítások bezárása','Close settings','Einstellungen schließen'],
       ['Betűméret:','Font size:','Schriftgröße:'],
       ['Betűméret csökkentése','Decrease font size','Schrift verkleinern'],
       ['Alap betűméret visszaállítása','Reset font size','Schriftgröße zurücksetzen'],
@@ -8737,7 +8737,7 @@ ${linkUrl}`;
     function applyLanguage() {
       if (languageObserver) languageObserver.disconnect();
       document.documentElement.lang = currentLanguage === 'hu' ? 'hu' : currentLanguage;
-      document.title = translateDynamicText('Velluna – Akadálymentes Közösségi Tér', currentLanguage);
+      document.title = translateDynamicText('Velluna – Barátságos Közösségi Tér', currentLanguage);
       languageOptionBtns.forEach((button) => {
         const active = button.dataset.language === currentLanguage;
         button.setAttribute('aria-checked', String(active));
