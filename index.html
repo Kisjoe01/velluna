@@ -2128,6 +2128,24 @@
     .avatar-frame-gold { box-shadow: 0 0 0 3px #f59e0b, 0 0 0 6px #fde68a !important; }
     .avatar-frame-purple { box-shadow: 0 0 0 3px #7c3aed, 0 0 0 6px #ddd6fe !important; }
     .avatar-frame-rainbow { box-shadow: 0 0 0 3px #db2777, 0 0 0 6px #2563eb !important; }
+    .game-picker { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 8px; margin: 12px 0 16px; }
+    .game-pick-btn { min-height: 52px; border: 2px solid #ddd6fe; border-radius: 16px; background: #fff; color: #171923; font: inherit; font-weight: 900; cursor: pointer; padding: 10px; }
+    .game-pick-btn.active { background: linear-gradient(135deg,#6d28d9,#db2777); color: #fff; border-color: transparent; }
+    .game-box h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    .game-status { margin: 0 0 12px; font-weight: 700; }
+    .game-canvas { display: block; width: min(100%,360px); height: auto; margin: 0 auto 12px; border-radius: 18px; background: #171923; touch-action: none; }
+    .chess-board { display: grid; grid-template-columns: repeat(8,1fr); width: min(100%,440px); aspect-ratio: 1; margin: 0 auto 12px; border-radius: 14px; overflow: hidden; border: 3px solid #7c3aed; }
+    .chess-square { border: 0; padding: 0; font-size: clamp(1.35rem,7vw,2.2rem); line-height: 1; cursor: pointer; display: grid; place-items: center; aspect-ratio: 1; }
+    .chess-square.light { background: #f5e6c8; }
+    .chess-square.dark { background: #b07d4f; }
+    .chess-square.selected { box-shadow: inset 0 0 0 4px #16a34a; }
+    .chess-square.hint { box-shadow: inset 0 0 0 4px rgba(37,99,235,.75); }
+    .memory-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; width: min(100%,420px); margin: 0 auto 12px; }
+    .memory-card { aspect-ratio: 1; border: 2px solid #ddd6fe; border-radius: 16px; background: linear-gradient(135deg,#6d28d9,#2563eb); color: #fff; font-size: clamp(1.5rem,8vw,2.3rem); cursor: pointer; }
+    .memory-card.open { background: #fff; }
+    .memory-card.matched { background: #dcfce7; border-color: #16a34a; }
+    .snake-controls { display: grid; grid-template-columns: repeat(3,64px); gap: 6px; justify-content: center; margin: 0 auto 12px; }
+    .snake-controls button { min-height: 52px; border: 2px solid #ddd6fe; border-radius: 14px; background: #fff; font-size: 1.25rem; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -2233,6 +2251,9 @@
         </button>
         <button type="button" class="nav-item-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">
           <span class="nav-item-left"><span>💬</span><span>Kvíz és szobák</span></span>
+        </button>
+        <button type="button" class="nav-item-btn" role="tab" id="tab-games" aria-selected="false" aria-controls="panel-games">
+          <span class="nav-item-left"><span>🎮</span><span>Játékok</span></span>
         </button>
         <button type="button" class="nav-item-btn" role="tab" id="tab-profile" aria-selected="false" aria-controls="panel-profile">
           <span class="nav-item-left"><span>👥</span><span>Profilom</span></span>
@@ -2656,6 +2677,53 @@
       </div>
 
       <!-- 4. NÉZET: PROFILOM -->
+      <div id="panel-games" role="tabpanel" aria-labelledby="tab-games" hidden>
+        <section class="pastel-card cream">
+          <h2 style="font-size:1.25rem;font-weight:900;margin:0 0 6px;">🎮 Játékok</h2>
+          <p class="auth-help-text">Válassz játékot! Vendégként is játszhatsz, bejelentkezve a pontszámod megmarad ezen az eszközön.</p>
+          <div class="game-picker" role="group" aria-label="Játék választása">
+            <button type="button" class="game-pick-btn" data-game="chess">♟️ Sakk</button>
+            <button type="button" class="game-pick-btn" data-game="bubble">🫧 Buboréklövő</button>
+            <button type="button" class="game-pick-btn" data-game="memory">🧠 Memóriajáték</button>
+            <button type="button" class="game-pick-btn" data-game="snake">🐍 Kígyós játék</button>
+          </div>
+
+          <div class="game-box" id="game-chess">
+            <h3>♟️ Sakk a gép ellen</h3>
+            <p class="game-status" id="chessStatus">Te vagy a világossal. Koppints egy bábura, majd a célmezőre.</p>
+            <div class="chess-board" id="chessBoard" aria-label="Sakktábla"></div>
+            <button type="button" class="send-pill-btn" id="chessRestartBtn">🔄 Új parti</button>
+          </div>
+
+          <div class="game-box" id="game-bubble" hidden>
+            <h3>🫧 Buboréklövő</h3>
+            <p class="game-status" id="bubbleStatus">Célozz koppintással vagy húzással, engedd el a lövéshez. Három egyforma golyó eltűnik!</p>
+            <canvas id="bubbleCanvas" width="360" height="500" class="game-canvas" aria-label="Buboréklövő játék"></canvas>
+            <button type="button" class="send-pill-btn" id="bubbleRestartBtn">🔄 Új játék</button>
+          </div>
+
+          <div class="game-box" id="game-memory" hidden>
+            <h3>🧠 Memóriajáték</h3>
+            <p class="game-status" id="memoryStatus">Találd meg mind a 8 párt!</p>
+            <div class="memory-grid" id="memoryGrid" aria-label="Memóriakártyák"></div>
+            <button type="button" class="send-pill-btn" id="memoryRestartBtn">🔄 Új játék</button>
+          </div>
+
+          <div class="game-box" id="game-snake" hidden>
+            <h3>🐍 Kígyós játék</h3>
+            <p class="game-status" id="snakeStatus">Gyűjtsd az almákat! Irányíts a gombokkal vagy húzással a táblán.</p>
+            <canvas id="snakeCanvas" width="360" height="360" class="game-canvas" aria-label="Kígyós játék"></canvas>
+            <div class="snake-controls" aria-label="Kígyó irányítása">
+              <span></span><button type="button" data-snake-dir="up">⬆️</button><span></span>
+              <button type="button" data-snake-dir="left">⬅️</button>
+              <button type="button" data-snake-dir="down">⬇️</button>
+              <button type="button" data-snake-dir="right">➡️</button>
+            </div>
+            <button type="button" class="send-pill-btn" id="snakeRestartBtn">▶️ Játék indítása</button>
+          </div>
+        </section>
+      </div>
+
       <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
         <section class="pastel-card mint">
           <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 12px;">👤 Saját profilom</h2>
@@ -4311,6 +4379,512 @@
       if (panel) panel.scrollIntoView({ behavior: document.body.classList.contains('reduced-motion') ? 'auto' : 'smooth', block: 'start' });
       window.setTimeout(() => { if (authEmail) authEmail.focus(); }, 80);
     }
+
+    // ===== Velluna Játékok =====
+    (function initVellunaGames() {
+      const pickBtns = document.querySelectorAll('.game-pick-btn');
+      if (!pickBtns.length) return;
+      pickBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pickBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          ['chess','bubble','memory','snake'].forEach((name) => {
+            const box = document.getElementById(`game-${name}`);
+            if (box) box.hidden = name !== btn.dataset.game;
+          });
+          if (btn.dataset.game === 'bubble') drawBubble();
+          if (btn.dataset.game === 'snake') drawSnake();
+        });
+      });
+      pickBtns[0].classList.add('active');
+
+      // ---------- SAKK ----------
+      const CHESS_GLYPH = { K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟' };
+      const CHESS_VALUE = { p:100,n:320,b:330,r:500,q:900,k:20000 };
+      let chessBoard, chessTurn, chessSelected, chessHints, chessOver, chessCastle, chessEnPassant;
+      const chessBoardEl = document.getElementById('chessBoard');
+      const chessStatus = document.getElementById('chessStatus');
+      const inB = (r,c) => r>=0 && r<8 && c>=0 && c<8;
+      const isWhiteP = (p) => p && p === p.toUpperCase();
+      function chessReset() {
+        chessBoard = [
+          'rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'
+        ].map((row) => row.split('').map((ch) => ch === '.' ? '' : ch));
+        chessTurn = 'w'; chessSelected = null; chessHints = []; chessOver = false;
+        chessCastle = { K:true,Q:true,k:true,q:true }; chessEnPassant = null;
+        renderChess('Te vagy a világossal. Koppints egy bábura, majd a célmezőre.');
+      }
+      function pseudoMoves(board, r, c, castle, enPassant) {
+        const p = board[r][c]; if (!p) return [];
+        const white = isWhiteP(p); const type = p.toLowerCase(); const moves = [];
+        const add = (tr,tc,extra) => { if (inB(tr,tc)) moves.push({ from:[r,c], to:[tr,tc], ...(extra||{}) }); };
+        if (type === 'p') {
+          const dir = white ? -1 : 1; const startRow = white ? 6 : 1;
+          if (inB(r+dir,c) && !board[r+dir][c]) {
+            add(r+dir,c);
+            if (r === startRow && !board[r+2*dir][c]) add(r+2*dir,c,{ double:true });
+          }
+          [-1,1].forEach((dc) => {
+            const tr=r+dir, tc=c+dc; if (!inB(tr,tc)) return;
+            const t = board[tr][tc];
+            if (t && isWhiteP(t) !== white) add(tr,tc);
+            if (enPassant && enPassant[0]===tr && enPassant[1]===tc) add(tr,tc,{ enPassant:true });
+          });
+        } else if (type === 'n' || type === 'k') {
+          const deltas = type === 'n'
+            ? [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+            : [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+          deltas.forEach(([dr,dc]) => {
+            const tr=r+dr,tc=c+dc; if (!inB(tr,tc)) return;
+            const t=board[tr][tc]; if (!t || isWhiteP(t)!==white) add(tr,tc);
+          });
+          if (type === 'k' && castle) {
+            const home = white ? 7 : 0;
+            if (r===home && c===4) {
+              const ks = white ? castle.K : castle.k, qs = white ? castle.Q : castle.q;
+              if (ks && !board[home][5] && !board[home][6]) add(home,6,{ castle:'K' });
+              if (qs && !board[home][3] && !board[home][2] && !board[home][1]) add(home,2,{ castle:'Q' });
+            }
+          }
+        } else {
+          const dirs = [];
+          if (type==='b'||type==='q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          if (type==='r'||type==='q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          dirs.forEach(([dr,dc]) => {
+            let tr=r+dr,tc=c+dc;
+            while (inB(tr,tc)) {
+              const t=board[tr][tc];
+              if (!t) add(tr,tc);
+              else { if (isWhiteP(t)!==white) add(tr,tc); break; }
+              tr+=dr; tc+=dc;
+            }
+          });
+        }
+        return moves;
+      }
+      function applyChessMove(board, move, castle) {
+        const nb = board.map((row) => row.slice());
+        const [fr,fc]=move.from,[tr,tc]=move.to;
+        const piece = nb[fr][fc];
+        nb[fr][fc]='';
+        if (move.enPassant) nb[fr][tc]='';
+        nb[tr][tc] = piece.toLowerCase()==='p' && (tr===0||tr===7) ? (isWhiteP(piece)?'Q':'q') : piece;
+        if (move.castle==='K') { nb[tr][5]=nb[tr][7]; nb[tr][7]=''; }
+        if (move.castle==='Q') { nb[tr][3]=nb[tr][0]; nb[tr][0]=''; }
+        const nc = castle ? { ...castle } : null;
+        if (nc) {
+          if (piece==='K') { nc.K=false; nc.Q=false; }
+          if (piece==='k') { nc.k=false; nc.q=false; }
+          if (piece==='R' && fr===7 && fc===0) nc.Q=false;
+          if (piece==='R' && fr===7 && fc===7) nc.K=false;
+          if (piece==='r' && fr===0 && fc===0) nc.q=false;
+          if (piece==='r' && fr===0 && fc===7) nc.k=false;
+        }
+        return { board:nb, castle:nc, enPassant: move.double ? [(fr+tr)/2, fc] : null };
+      }
+      function kingAttacked(board, white) {
+        let kr=-1,kc=-1;
+        for (let r=0;r<8;r++) for (let c=0;c<8;c++) if (board[r][c]===(white?'K':'k')) { kr=r;kc=c; }
+        if (kr<0) return true;
+        for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+          const p=board[r][c];
+          if (p && isWhiteP(p)!==white) {
+            if (pseudoMoves(board,r,c,null,null).some((m)=>m.to[0]===kr&&m.to[1]===kc)) return true;
+          }
+        }
+        return false;
+      }
+      function legalMoves(board, white, castle, enPassant) {
+        const out=[];
+        for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+          const p=board[r][c];
+          if (!p || isWhiteP(p)!==white) continue;
+          pseudoMoves(board,r,c,castle,enPassant).forEach((m)=>{
+            if (m.castle) {
+              const step = m.castle==='K'?1:-1;
+              if (kingAttacked(board,white)) return;
+              const mid = applyChessMove(board,{from:m.from,to:[m.from[0],4+step]},castle);
+              if (kingAttacked(mid.board,white)) return;
+            }
+            const res=applyChessMove(board,m,castle);
+            if (!kingAttacked(res.board,white)) out.push(m);
+          });
+        }
+        return out;
+      }
+      function evaluateChess(board) {
+        let score=0;
+        for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+          const p=board[r][c]; if(!p) continue;
+          const v=CHESS_VALUE[p.toLowerCase()] + (p.toLowerCase()==='p' ? (isWhiteP(p)?(6-r)*6:(r-1)*6) : 0)
+            + ((r>=2&&r<=5&&c>=2&&c<=5)?8:0);
+          score += isWhiteP(p)?v:-v;
+        }
+        return score;
+      }
+      function chessAiMove() {
+        const moves=legalMoves(chessBoard,false,chessCastle,chessEnPassant);
+        if (!moves.length) return null;
+        let best=null,bestScore=Infinity;
+        const shuffled=moves.slice().sort(()=>Math.random()-0.5);
+        shuffled.forEach((m)=>{
+          const res=applyChessMove(chessBoard,m,chessCastle);
+          const replies=legalMoves(res.board,true,res.castle,res.enPassant);
+          let worst;
+          if (!replies.length) worst = kingAttacked(res.board,true) ? -100000 : 0;
+          else {
+            worst=-Infinity;
+            replies.forEach((rm)=>{
+              const r2=applyChessMove(res.board,rm,res.castle);
+              worst=Math.max(worst,evaluateChess(r2.board));
+            });
+          }
+          if (worst<bestScore) { bestScore=worst; best=m; }
+        });
+        return best;
+      }
+      function renderChess(statusText) {
+        if (statusText && chessStatus) chessStatus.textContent=statusText;
+        if (!chessBoardEl) return;
+        chessBoardEl.innerHTML='';
+        for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+          const btn=document.createElement('button');
+          btn.type='button';
+          btn.className=`chess-square ${(r+c)%2===0?'light':'dark'}`;
+          if (chessSelected && chessSelected[0]===r && chessSelected[1]===c) btn.classList.add('selected');
+          if (chessHints.some((m)=>m.to[0]===r&&m.to[1]===c)) btn.classList.add('hint');
+          const p=chessBoard[r][c];
+          btn.textContent=p?CHESS_GLYPH[p]:'';
+          btn.style.color=isWhiteP(p)?'#fff':'#111';
+          btn.style.textShadow=isWhiteP(p)?'0 1px 2px #000':'0 1px 1px rgba(255,255,255,.5)';
+          btn.setAttribute('aria-label',`${'abcdefgh'[c]}${8-r}${p?' '+CHESS_GLYPH[p]:''}`);
+          btn.addEventListener('click',()=>chessClick(r,c));
+          chessBoardEl.appendChild(btn);
+        }
+      }
+      function chessEndCheck(whiteToMove) {
+        const moves=legalMoves(chessBoard,whiteToMove,chessCastle,chessEnPassant);
+        if (moves.length) return false;
+        chessOver=true;
+        const inCheck=kingAttacked(chessBoard,whiteToMove);
+        renderChess(inCheck
+          ? (whiteToMove?'♟️ Sakk-matt! A gép nyert. Indíts új partit!':'🏆 Sakk-matt! Te nyertél, gratulálunk!')
+          : '🤝 Patt! Döntetlen lett a parti.');
+        return true;
+      }
+      function chessClick(r,c) {
+        if (chessOver || chessTurn!=='w') return;
+        const hint=chessHints.find((m)=>m.to[0]===r&&m.to[1]===c);
+        if (chessSelected && hint) {
+          const res=applyChessMove(chessBoard,hint,chessCastle);
+          chessBoard=res.board; chessCastle=res.castle; chessEnPassant=res.enPassant;
+          chessSelected=null; chessHints=[]; chessTurn='b';
+          renderChess('A gép gondolkodik…');
+          if (chessEndCheck(false)) return;
+          setTimeout(()=>{
+            const ai=chessAiMove();
+            if (!ai) { chessEndCheck(false); return; }
+            const r2=applyChessMove(chessBoard,ai,chessCastle);
+            chessBoard=r2.board; chessCastle=r2.castle; chessEnPassant=r2.enPassant;
+            chessTurn='w';
+            if (!chessEndCheck(true)) {
+              renderChess(kingAttacked(chessBoard,true)?'⚠️ Sakk! Védd meg a királyodat.':'Te lépsz világossal.');
+            }
+          },350);
+          return;
+        }
+        const p=chessBoard[r][c];
+        if (p && isWhiteP(p)) {
+          chessSelected=[r,c];
+          chessHints=legalMoves(chessBoard,true,chessCastle,chessEnPassant)
+            .filter((m)=>m.from[0]===r&&m.from[1]===c);
+          renderChess(chessHints.length?'Válaszd ki a kékkel jelölt célmezőt.':'Ez a bábu most nem léphet.');
+        } else {
+          chessSelected=null; chessHints=[]; renderChess();
+        }
+      }
+      document.getElementById('chessRestartBtn')?.addEventListener('click',chessReset);
+      chessReset();
+
+      // ---------- BUBORÉKLÖVŐ ----------
+      const bubbleCanvas=document.getElementById('bubbleCanvas');
+      const bubbleStatus=document.getElementById('bubbleStatus');
+      const BUBBLE_COLORS=['#ef4444','#3b82f6','#22c55e','#eab308','#a855f7'];
+      const B_R=18,B_COLS=9;
+      let bubbleGrid,bubbleCurrent,bubbleNext,bubbleScore,bubbleShots,bubbleFlying,bubbleAim,bubbleOver;
+      function bubbleReset() {
+        bubbleGrid=[];
+        for (let r=0;r<5;r++) {
+          const row=[];
+          const cols=r%2?B_COLS-1:B_COLS;
+          for (let c=0;c<B_COLS;c++) row.push(c<cols?Math.floor(Math.random()*BUBBLE_COLORS.length):-1);
+          bubbleGrid.push(row);
+        }
+        bubbleCurrent=Math.floor(Math.random()*BUBBLE_COLORS.length);
+        bubbleNext=Math.floor(Math.random()*BUBBLE_COLORS.length);
+        bubbleScore=0;bubbleShots=0;bubbleFlying=null;bubbleAim=-Math.PI/2;bubbleOver=false;
+        if (bubbleStatus) bubbleStatus.textContent='Célozz koppintással vagy húzással, engedd el a lövéshez. Három egyforma golyó eltűnik!';
+        drawBubble();
+      }
+      const bubbleX=(r,c)=>B_R+4+c*(B_R*2)+(r%2?B_R:0);
+      const bubbleY=(r)=>B_R+4+r*(B_R*1.72);
+      function drawBubbleBall(ctx,x,y,colorIdx) {
+        ctx.beginPath();ctx.arc(x,y,B_R-1,0,Math.PI*2);
+        ctx.fillStyle=BUBBLE_COLORS[colorIdx];ctx.fill();
+        ctx.beginPath();ctx.arc(x-6,y-6,5,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,.65)';ctx.fill();
+      }
+      function drawBubble() {
+        if (!bubbleCanvas) return;
+        const ctx=bubbleCanvas.getContext('2d');
+        ctx.fillStyle='#171923';ctx.fillRect(0,0,360,500);
+        bubbleGrid.forEach((row,r)=>row.forEach((v,c)=>{ if(v>=0) drawBubbleBall(ctx,bubbleX(r,c),bubbleY(r),v); }));
+        const sx=180,sy=462;
+        ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.setLineDash([6,6]);
+        ctx.beginPath();ctx.moveTo(sx,sy);
+        ctx.lineTo(sx+Math.cos(bubbleAim)*90,sy+Math.sin(bubbleAim)*90);ctx.stroke();ctx.setLineDash([]);
+        if (!bubbleFlying && !bubbleOver) drawBubbleBall(ctx,sx,sy,bubbleCurrent);
+        drawBubbleBall(ctx,322,462,bubbleNext);
+        ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+        ctx.fillText('Következő',322,438);
+        ctx.textAlign='left';ctx.font='bold 17px sans-serif';
+        ctx.fillText(`Pont: ${bubbleScore}`,14,472);
+        if (bubbleFlying) drawBubbleBall(ctx,bubbleFlying.x,bubbleFlying.y,bubbleFlying.color);
+        if (bubbleOver) {
+          ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,190,360,110);
+          ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 26px sans-serif';
+          ctx.fillText('Vége a játéknak!',180,232);
+          ctx.font='bold 19px sans-serif';ctx.fillText(`Pontszámod: ${bubbleScore}`,180,264);
+        }
+      }
+      function bubbleNeighbors(r,c) {
+        const odd=r%2===1;
+        const cand=odd?[[r,c-1],[r,c+1],[r-1,c],[r-1,c+1],[r+1,c],[r+1,c+1]]
+                      :[[r,c-1],[r,c+1],[r-1,c-1],[r-1,c],[r+1,c-1],[r+1,c]];
+        return cand.filter(([nr,nc])=>nr>=0&&nr<bubbleGrid.length&&nc>=0&&nc<B_COLS);
+      }
+      function bubbleSnap(x,y,color) {
+        let best=null,bestD=Infinity;
+        for (let r=0;r<14;r++) {
+          while (bubbleGrid.length<=r) bubbleGrid.push(Array(B_COLS).fill(-1));
+          const cols=r%2?B_COLS-1:B_COLS;
+          for (let c=0;c<cols;c++) {
+            if (bubbleGrid[r][c]>=0) continue;
+            const d=(bubbleX(r,c)-x)**2+(bubbleY(r)-y)**2;
+            if (d<bestD) { bestD=d;best=[r,c]; }
+          }
+          if (r>0 && bubbleY(r)>y+B_R*2) break;
+        }
+        const [r,c]=best;
+        bubbleGrid[r][c]=color;
+        const seen=new Set([`${r},${c}`]);const stack=[[r,c]];const group=[];
+        while (stack.length) {
+          const [cr,cc]=stack.pop();group.push([cr,cc]);
+          bubbleNeighbors(cr,cc).forEach(([nr,nc])=>{
+            const k=`${nr},${nc}`;
+            if (!seen.has(k)&&bubbleGrid[nr][nc]===color){seen.add(k);stack.push([nr,nc]);}
+          });
+        }
+        let popped=0;
+        if (group.length>=3) {
+          group.forEach(([gr,gc])=>{bubbleGrid[gr][gc]=-1;});
+          popped=group.length;
+          const keep=new Set();const st=[];
+          bubbleGrid[0].forEach((v,cc)=>{if(v>=0){keep.add(`0,${cc}`);st.push([0,cc]);}});
+          while(st.length){
+            const [cr,cc]=st.pop();
+            bubbleNeighbors(cr,cc).forEach(([nr,nc])=>{
+              const k=`${nr},${nc}`;
+              if(!keep.has(k)&&bubbleGrid[nr][nc]>=0){keep.add(k);st.push([nr,nc]);}
+            });
+          }
+          bubbleGrid.forEach((row,rr)=>row.forEach((v,cc)=>{
+            if(v>=0&&!keep.has(`${rr},${cc}`)){bubbleGrid[rr][cc]=-1;popped+=1;}
+          }));
+          bubbleScore+=popped*10;
+        }
+        bubbleShots+=1;
+        if (bubbleShots%6===0 && !bubbleOver) {
+          bubbleGrid.unshift(Array.from({length:B_COLS},(_,cc)=>
+            cc<B_COLS-1?Math.floor(Math.random()*BUBBLE_COLORS.length):-1));
+        }
+        while (bubbleGrid.length&&bubbleGrid[bubbleGrid.length-1].every((v)=>v<0)) bubbleGrid.pop();
+        const lowest=bubbleGrid.length-1;
+        if (lowest>=0 && bubbleY(lowest)>420) {
+          bubbleOver=true;
+          if (bubbleStatus) bubbleStatus.textContent=`Vége a játéknak! Pontszámod: ${bubbleScore}.`;
+          try {
+            const prev=Number(safeStorage.getItem('velluna_bubble_best')||0);
+            if (bubbleScore>prev) safeStorage.setItem('velluna_bubble_best',String(bubbleScore));
+          } catch(_e) {}
+        } else if (bubbleStatus) {
+          bubbleStatus.textContent=popped?`Szép! ${popped} golyó eltűnt. Pont: ${bubbleScore}`:`Pont: ${bubbleScore}`;
+        }
+        bubbleCurrent=bubbleNext;
+        bubbleNext=Math.floor(Math.random()*BUBBLE_COLORS.length);
+        drawBubble();
+      }
+      function bubbleShoot() {
+        if (bubbleFlying||bubbleOver) return;
+        bubbleFlying={x:180,y:462,vx:Math.cos(bubbleAim)*9,vy:Math.sin(bubbleAim)*9,color:bubbleCurrent};
+        const step=()=>{
+          if(!bubbleFlying) return;
+          bubbleFlying.x+=bubbleFlying.vx;bubbleFlying.y+=bubbleFlying.vy;
+          if (bubbleFlying.x<B_R+2||bubbleFlying.x>360-B_R-2) bubbleFlying.vx*=-1;
+          let hit=bubbleFlying.y<=B_R+4;
+          if(!hit){
+            outer: for(let r=0;r<bubbleGrid.length;r++) for(let c=0;c<B_COLS;c++){
+              if(bubbleGrid[r][c]<0) continue;
+              const d=(bubbleX(r,c)-bubbleFlying.x)**2+(bubbleY(r)-bubbleFlying.y)**2;
+              if(d<(B_R*1.85)**2){hit=true;break outer;}
+            }
+          }
+          if(hit){
+            const f=bubbleFlying;bubbleFlying=null;
+            bubbleSnap(Math.max(B_R+2,Math.min(358-B_R,f.x)),Math.max(B_R+4,f.y),f.color);
+            return;
+          }
+          drawBubble();requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+      if (bubbleCanvas) {
+        const setAim=(e)=>{
+          const rect=bubbleCanvas.getBoundingClientRect();
+          const x=(e.clientX-rect.left)*(360/rect.width);
+          const y=(e.clientY-rect.top)*(500/rect.height);
+          let ang=Math.atan2(y-462,x-180);
+          ang=Math.max(-Math.PI+0.25,Math.min(-0.25,ang));
+          bubbleAim=ang;drawBubble();
+        };
+        bubbleCanvas.addEventListener('pointerdown',(e)=>{e.preventDefault();setAim(e);});
+        bubbleCanvas.addEventListener('pointermove',(e)=>{if(e.buttons)setAim(e);});
+        bubbleCanvas.addEventListener('pointerup',(e)=>{e.preventDefault();setAim(e);bubbleShoot();});
+      }
+      document.getElementById('bubbleRestartBtn')?.addEventListener('click',bubbleReset);
+      bubbleReset();
+
+      // ---------- MEMÓRIA ----------
+      const memoryGrid=document.getElementById('memoryGrid');
+      const memoryStatus=document.getElementById('memoryStatus');
+      let memoryOpen,memoryMatched,memoryMoves,memoryLock;
+      function memoryReset() {
+        const icons=['🍎','🐶','🌙','⭐','🎈','🚗','🌸','⚽'];
+        const cards=icons.concat(icons).sort(()=>Math.random()-0.5);
+        memoryOpen=[];memoryMatched=0;memoryMoves=0;memoryLock=false;
+        if (memoryStatus) memoryStatus.textContent='Találd meg mind a 8 párt!';
+        if (!memoryGrid) return;
+        memoryGrid.innerHTML='';
+        cards.forEach((icon)=>{
+          const btn=document.createElement('button');
+          btn.type='button';btn.className='memory-card';btn.textContent='❓';
+          btn.dataset.icon=icon;
+          btn.addEventListener('click',()=>{
+            if(memoryLock||btn.classList.contains('open')||btn.classList.contains('matched')) return;
+            btn.classList.add('open');btn.textContent=icon;memoryOpen.push(btn);
+            if(memoryOpen.length<2) return;
+            memoryMoves+=1;
+            const [a,b]=memoryOpen;memoryOpen=[];
+            if(a.dataset.icon===b.dataset.icon){
+              a.classList.add('matched');b.classList.add('matched');memoryMatched+=1;
+              if(memoryStatus) memoryStatus.textContent=memoryMatched===8
+                ?`🏆 Kész! ${memoryMoves} lépésből megtaláltad az összes párt!`
+                :`Pár megvan! (${memoryMatched}/8) Lépések: ${memoryMoves}`;
+            } else {
+              memoryLock=true;
+              setTimeout(()=>{
+                a.classList.remove('open');b.classList.remove('open');
+                a.textContent='❓';b.textContent='❓';memoryLock=false;
+              },800);
+              if(memoryStatus) memoryStatus.textContent=`Lépések: ${memoryMoves}`;
+            }
+          });
+          memoryGrid.appendChild(btn);
+        });
+      }
+      document.getElementById('memoryRestartBtn')?.addEventListener('click',memoryReset);
+      memoryReset();
+
+      // ---------- KÍGYÓ ----------
+      const snakeCanvas=document.getElementById('snakeCanvas');
+      const snakeStatus=document.getElementById('snakeStatus');
+      const S_CELL=20,S_N=18;
+      let snake,snakeDir,snakeNextDir,snakeFood,snakeScore,snakeTimer,snakeRunning;
+      function snakePlaceFood() {
+        while(true){
+          const f=[Math.floor(Math.random()*S_N),Math.floor(Math.random()*S_N)];
+          if(!snake.some(([x,y])=>x===f[0]&&y===f[1])){snakeFood=f;return;}
+        }
+      }
+      function snakeReset() {
+        snake=[[9,9],[8,9],[7,9]];snakeDir=[1,0];snakeNextDir=[1,0];snakeScore=0;snakeRunning=false;
+        snakePlaceFood();
+        if(snakeTimer) clearInterval(snakeTimer);
+        if(snakeStatus) snakeStatus.textContent='Gyűjtsd az almákat! Irányíts a gombokkal vagy húzással a táblán.';
+        drawSnake();
+      }
+      function drawSnake() {
+        if(!snakeCanvas||!snake) return;
+        const ctx=snakeCanvas.getContext('2d');
+        ctx.fillStyle='#14532d';ctx.fillRect(0,0,360,360);
+        ctx.fillStyle='rgba(255,255,255,.06)';
+        for(let i=0;i<S_N;i++)for(let j=0;j<S_N;j++) if((i+j)%2===0) ctx.fillRect(i*S_CELL,j*S_CELL,S_CELL,S_CELL);
+        ctx.font='17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText('🍎',snakeFood[0]*S_CELL+10,snakeFood[1]*S_CELL+11);
+        snake.forEach(([x,y],i)=>{
+          ctx.fillStyle=i===0?'#4ade80':'#22c55e';
+          ctx.beginPath();
+          ctx.roundRect(x*S_CELL+1,y*S_CELL+1,S_CELL-2,S_CELL-2,6);
+          ctx.fill();
+        });
+        ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='left';
+        ctx.fillText(`Pont: ${snakeScore}`,10,18);
+      }
+      function snakeStep() {
+        snakeDir=snakeNextDir;
+        const head=[snake[0][0]+snakeDir[0],snake[0][1]+snakeDir[1]];
+        if(head[0]<0||head[0]>=S_N||head[1]<0||head[1]>=S_N||
+           snake.some(([x,y])=>x===head[0]&&y===head[1])){
+          snakeRunning=false;clearInterval(snakeTimer);
+          if(snakeStatus) snakeStatus.textContent=`Vége! Pontszámod: ${snakeScore}. Koppints a Játék indítása gombra az új körhöz.`;
+          try{
+            const prev=Number(safeStorage.getItem('velluna_snake_best')||0);
+            if(snakeScore>prev) safeStorage.setItem('velluna_snake_best',String(snakeScore));
+          }catch(_e){}
+          return;
+        }
+        snake.unshift(head);
+        if(head[0]===snakeFood[0]&&head[1]===snakeFood[1]){
+          snakeScore+=10;snakePlaceFood();
+          if(snakeStatus) snakeStatus.textContent=`Pont: ${snakeScore}`;
+        } else snake.pop();
+        drawSnake();
+      }
+      function snakeStart() {
+        snakeReset();snakeRunning=true;
+        snakeTimer=setInterval(snakeStep,170);
+        if(snakeStatus) snakeStatus.textContent='Megy a játék! Pont: 0';
+      }
+      const SNAKE_DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+      document.querySelectorAll('[data-snake-dir]').forEach((btn)=>{
+        btn.addEventListener('click',()=>{
+          const d=SNAKE_DIRS[btn.dataset.snakeDir];
+          if(d && !(d[0]===-snakeDir[0]&&d[1]===-snakeDir[1])) snakeNextDir=d;
+        });
+      });
+      if(snakeCanvas){
+        let touchStart=null;
+        snakeCanvas.addEventListener('pointerdown',(e)=>{touchStart=[e.clientX,e.clientY];});
+        snakeCanvas.addEventListener('pointerup',(e)=>{
+          if(!touchStart) return;
+          const dx=e.clientX-touchStart[0],dy=e.clientY-touchStart[1];touchStart=null;
+          if(Math.max(Math.abs(dx),Math.abs(dy))<18) return;
+          const d=Math.abs(dx)>Math.abs(dy)?(dx>0?[1,0]:[-1,0]):(dy>0?[0,1]:[0,-1]);
+          if(!(d[0]===-snakeDir[0]&&d[1]===-snakeDir[1])) snakeNextDir=d;
+        });
+      }
+      document.getElementById('snakeRestartBtn')?.addEventListener('click',snakeStart);
+      snakeReset();
+    })();
 
     const GUEST_QUIZ_QUESTIONS = [
       ['Melyik bolygó a Naprendszer legnagyobb bolygója?', ['Mars','Jupiter','Vénusz'], 1],
@@ -7880,6 +8454,7 @@ ${linkUrl}`;
       ['Vicces videók','Funny Videos','Lustige Videos'],
       ['😂 Vicces videók','😂 Funny Videos','😂 Lustige Videos'],
       ['Kvíz és szobák','Quiz and Rooms','Quiz und Räume'],
+      ['Játékok','Games','Spiele'],
       ['Profilom','My Profile','Mein Profil'],
       ['Tag','Member','Mitglied'],
       ['Szabályzat','Rules','Regeln'],
