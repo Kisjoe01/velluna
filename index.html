@@ -2124,6 +2124,18 @@
     .guest-quiz-answer { min-height: 44px; border: 2px solid #ddd6fe; border-radius: 12px; background: #fff; color: #171923; font: inherit; font-weight: 800; cursor: pointer; text-align: left; padding: 9px 12px; }
     .guest-quiz-answer.correct { border-color: #16a34a; background: #dcfce7; }
     .guest-quiz-answer.wrong { border-color: #dc2626; background: #fee2e2; }
+    .guest-wheel { margin-top: 14px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.94); color: #171923; text-align: center; }
+    .guest-wheel h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    .guest-wheel p { margin: 0 0 10px; font-size: .95rem; }
+    .guest-wheel-wrap { position: relative; width: min(260px, 74vw); aspect-ratio: 1; margin: 18px auto 12px; }
+    .guest-wheel-pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 2; font-size: 1.5rem; line-height: 1; color: #db2777; text-shadow: 0 2px 4px rgba(0,0,0,.25); }
+    .guest-wheel-disc { position: absolute; inset: 0; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 10px 24px rgba(0,0,0,.25), inset 0 0 0 3px rgba(0,0,0,.08); background: conic-gradient(#f59e0b 0 60deg, #7c3aed 60deg 120deg, #db2777 120deg 180deg, #2563eb 180deg 240deg, #16a34a 240deg 300deg, #ea580c 300deg 360deg); transition: transform 4.2s cubic-bezier(.12,.8,.08,1); }
+    .guest-wheel-label { position: absolute; top: 50%; left: 50%; width: 44%; margin-left: -22%; text-align: center; color: #fff; font-size: .72rem; font-weight: 900; line-height: 1.15; text-shadow: 0 1px 3px rgba(0,0,0,.45); transform-origin: center; pointer-events: none; }
+    .guest-wheel-hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 2; width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+    .guest-wheel-result { font-weight: 900; min-height: 1.4em; }
+    .guest-wheel .guest-register-btn { background: linear-gradient(135deg,#6d28d9,#db2777); color: #fff; margin-top: 8px; }
+    .guest-wheel .guest-register-btn:disabled { opacity: .55; cursor: default; }
+    body.reduced-motion .guest-wheel-disc { transition: none; }
     .founding-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg,#fde68a,#f59e0b); color: #451a03; font-size: .72rem; font-weight: 900; vertical-align: middle; white-space: nowrap; }
     .avatar-frame-gold { box-shadow: 0 0 0 3px #f59e0b, 0 0 0 6px #fde68a !important; }
     .avatar-frame-purple { box-shadow: 0 0 0 3px #7c3aed, 0 0 0 6px #ddd6fe !important; }
@@ -2340,6 +2352,18 @@
             <button type="button" class="guest-login-btn" id="guestLoginBtn">Már van fiókom</button>
           </div>
           <p class="guest-gift-line">🎁 Újtag-ajándék: aki 2027. január 31-ig regisztrál, ⭐ Alapító tag jelvényt és választható profilkeretet kap!</p>
+          <div class="guest-wheel" id="guestWheel">
+            <h3>🎡 Velluna szerencsekerék</h3>
+            <p>Pörgesd meg regisztráció nélkül, és nyerj Alapító tag jelvényt vagy különleges profilkeretet! A nyereményedet regisztráció után automatikusan beállítjuk a profilodon. Naponta egyszer pörgethetsz.</p>
+            <div class="guest-wheel-wrap">
+              <div class="guest-wheel-pointer" aria-hidden="true">▼</div>
+              <div class="guest-wheel-disc" id="guestWheelDisc" role="img" aria-label="Szerencsekerék Alapító tag jelvény és profilkeret nyereményekkel"></div>
+              <div class="guest-wheel-hub" aria-hidden="true">🌙</div>
+            </div>
+            <button type="button" class="guest-register-btn" id="guestWheelSpinBtn">🎡 Pörgetem a kereket!</button>
+            <p class="guest-wheel-result" id="guestWheelResult" role="status" aria-live="polite"></p>
+            <button type="button" class="guest-register-btn" id="guestWheelRegisterBtn" style="display:none;">✨ Regisztrálok a nyereményemért</button>
+          </div>
           <div class="guest-quiz" id="guestQuiz">
             <h3>🎮 Próbajáték vendégeknek</h3>
             <p>Játssz egy rövid napi kvízt regisztráció nélkül! A tagi tartalmakat csak regisztráció után láthatod.</p>
@@ -4233,6 +4257,7 @@
         if (profileBio) profileBio.value = data?.bio || '';
         syncSidebarIdentity();
         syncProfileFormState();
+        claimGuestWheelPrize(client, user);
         return String(data?.role || '').toLowerCase() === 'owner';
       } catch (err) {
         profileLoadError = err;
@@ -5012,6 +5037,113 @@
       });
     }
     initGuestQuiz();
+
+    const GUEST_WHEEL_PRIZES = [
+      { key: 'badge', label: '⭐ Alapító tag jelvény', short: '⭐ Alapító jelvény' },
+      { key: 'gold', label: '🥇 Arany profilkeret', short: '🥇 Arany keret' },
+      { key: 'purple', label: '💜 Lila profilkeret', short: '💜 Lila keret' },
+      { key: 'rainbow', label: '🌈 Színes profilkeret', short: '🌈 Színes keret' },
+      { key: 'badge', label: '⭐ Alapító tag jelvény', short: '⭐ Alapító jelvény' },
+      { key: 'gold', label: '🥇 Arany profilkeret', short: '🥇 Arany keret' }
+    ];
+    const GUEST_WHEEL_STORAGE_KEY = 'velluna_guest_wheel_prize';
+    let guestWheelClaimInFlight = false;
+    function guestWheelToday() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function readGuestWheelPrize() {
+      try {
+        const parsed = JSON.parse(safeStorage.getItem(GUEST_WHEEL_STORAGE_KEY) || 'null');
+        if (parsed && typeof parsed === 'object' && parsed.prize && parsed.day) return parsed;
+      } catch (_err) {}
+      return null;
+    }
+    function initGuestWheel() {
+      const disc = document.getElementById('guestWheelDisc');
+      const spinBtn = document.getElementById('guestWheelSpinBtn');
+      const result = document.getElementById('guestWheelResult');
+      const registerBtn = document.getElementById('guestWheelRegisterBtn');
+      if (!disc || !spinBtn || !result || !registerBtn) return;
+      GUEST_WHEEL_PRIZES.forEach((prize, i) => {
+        const label = document.createElement('span');
+        label.className = 'guest-wheel-label';
+        label.textContent = prize.short;
+        label.style.transform = `translateY(-50%) rotate(${i * 60 + 30}deg) translateY(calc(min(260px, 74vw) * -0.36))`;
+        disc.appendChild(label);
+      });
+      let rotation = 0;
+      let spinning = false;
+      const showPrize = (record) => {
+        result.textContent = `🎉 Nyertél: ${record.label}! Regisztrálj ingyen, és a nyereményedet automatikusan beállítjuk a profilodon.`;
+        registerBtn.style.display = 'inline-block';
+        spinBtn.disabled = true;
+        spinBtn.textContent = 'Ma már pörgettél – holnap újra!';
+      };
+      const existing = readGuestWheelPrize();
+      if (existing && existing.day === guestWheelToday() && !existing.claimed) showPrize(existing);
+      registerBtn.addEventListener('click', () => openAuthPanel('register'));
+      spinBtn.addEventListener('click', () => {
+        if (spinning) return;
+        const todayRecord = readGuestWheelPrize();
+        if (todayRecord && todayRecord.day === guestWheelToday() && !todayRecord.claimed) { showPrize(todayRecord); return; }
+        spinning = true;
+        spinBtn.disabled = true;
+        registerBtn.style.display = 'none';
+        result.textContent = 'Pörög a kerék…';
+        const index = Math.floor(Math.random() * GUEST_WHEEL_PRIZES.length);
+        const prize = GUEST_WHEEL_PRIZES[index];
+        const centerAngle = index * 60 + 30;
+        const jitter = Math.floor(Math.random() * 41) - 20;
+        const target = 360 - centerAngle + jitter;
+        const currentMod = ((rotation % 360) + 360) % 360;
+        rotation += 360 * 5 + ((target - currentMod) + 360) % 360;
+        disc.style.transform = `rotate(${rotation}deg)`;
+        const reduced = document.body.classList.contains('reduced-motion');
+        window.setTimeout(() => {
+          spinning = false;
+          const record = { prize: prize.key, label: prize.label, day: guestWheelToday(), claimed: false };
+          safeStorage.setItem(GUEST_WHEEL_STORAGE_KEY, JSON.stringify(record));
+          showPrize(record);
+        }, reduced ? 60 : 4300);
+      });
+    }
+    initGuestWheel();
+
+    async function claimGuestWheelPrize(client, user) {
+      if (!client || !user || guestWheelClaimInFlight) return;
+      const record = readGuestWheelPrize();
+      if (!record || record.claimed) return;
+      guestWheelClaimInFlight = true;
+      try {
+        let prizeKey = record.prize;
+        if (prizeKey === 'badge') {
+          const created = new Date(user.created_at || '').getTime();
+          if (Number.isFinite(created) && created <= FOUNDING_MEMBER_CUTOFF) {
+            record.claimed = true;
+            safeStorage.setItem(GUEST_WHEEL_STORAGE_KEY, JSON.stringify(record));
+            showSpeechToast('🎡 A szerencsekerék-nyereményed megvan: ⭐ Alapító tag jelvény a neved mellett!');
+            return;
+          }
+          prizeKey = 'rainbow';
+          record.label = '🌈 Színes profilkeret';
+        }
+        if (!['gold', 'purple', 'rainbow'].includes(prizeKey)) return;
+        const { error } = await client.from('profiles').update({ frame_style: prizeKey }).eq('id', user.id);
+        if (error) throw error;
+        record.claimed = true;
+        safeStorage.setItem(GUEST_WHEEL_STORAGE_KEY, JSON.stringify(record));
+        currentFrameStyle = prizeKey;
+        if (profileFrameSelect) profileFrameSelect.value = prizeKey;
+        if (currentProfile) currentProfile.frame_style = prizeKey;
+        syncSidebarIdentity();
+        showSpeechToast(`🎡 A szerencsekerék-nyereményedet beállítottuk: ${record.label}!`);
+      } catch (err) {
+        console.error('Szerencsekerék-nyeremény beállítása nem sikerült', err);
+      } finally {
+        guestWheelClaimInFlight = false;
+      }
+    }
 
     if (guestRegisterBtn) guestRegisterBtn.addEventListener('click', () => openAuthPanel('register'));
     if (guestLoginBtn) guestLoginBtn.addEventListener('click', () => openAuthPanel('login'));
@@ -8475,6 +8607,10 @@ ${linkUrl}`;
       ['✨ Ingyen regisztrálok', '✨ Register for free', '✨ Kostenlos registrieren'],
       ['Már van fiókom', 'I already have an account', 'Ich habe schon ein Konto'],
       ['A regisztráció ingyenes és körülbelül egy perc. Csak becenév, e-mail cím és jelszó kell hozzá.', 'Registration is free and takes about one minute. You only need a nickname, email address and password.', 'Die Registrierung ist kostenlos und dauert etwa eine Minute. Du brauchst nur einen Spitznamen, eine E-Mail-Adresse und ein Passwort.'],
+      ['🎡 Velluna szerencsekerék', '🎡 Velluna fortune wheel', '🎡 Velluna Glücksrad'],
+      ['Pörgesd meg regisztráció nélkül, és nyerj Alapító tag jelvényt vagy különleges profilkeretet! A nyereményedet regisztráció után automatikusan beállítjuk a profilodon. Naponta egyszer pörgethetsz.', 'Spin without registering and win a Founding Member badge or a special profile frame! Your prize is set on your profile automatically after registration. One spin per day.', 'Drehe ohne Registrierung und gewinne ein Gründungsmitglied-Abzeichen oder einen besonderen Profilrahmen! Dein Gewinn wird nach der Registrierung automatisch in deinem Profil eingestellt. Ein Dreh pro Tag.'],
+      ['🎡 Pörgetem a kereket!', '🎡 Spin the wheel!', '🎡 Rad drehen!'],
+      ['✨ Regisztrálok a nyereményemért', '✨ Register to claim my prize', '✨ Registrieren und Gewinn sichern'],
       ['👑 Regisztráltak száma', '👑 Registered members', '👑 Registrierte Mitglieder'],
       ['📊 Látogatottság', '📊 Visits', '📊 Besuche'],
       ['🔄 Frissítés', '🔄 Refresh', '🔄 Aktualisieren'],
